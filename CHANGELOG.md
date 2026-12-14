@@ -1,0 +1,100 @@
+# Buscador Movie · Changelog
+
+La versión se ve al lado del título del buscador. Para publicar una nueva:
+1. Cambiá el número en `<meta name="version" content="...">` dentro de `movie-buscador.html`.
+2. Anotá los cambios acá arriba de todo.
+3. Corré `node test-core.mjs`.
+
+Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
+
+## 2.1.1 — 2026-12-14
+- Barrita de carga con porcentaje en todo lo que avanza de a pasos: buscar funciones, contar asientos y la carga del asistente. El lector de pantalla también lee el porcentaje.
+- Arreglo: la barra de búsqueda compartía estilo con la mini barra de ideales y quedaba de 54 px.
+
+## 2.1.0 — 2026-12-14
+- Nuevo paso opcional en el asistente: **¿QUÉ SALA Y CÓMO PAGÁS?** con los tipos de sala, idiomas y formas de pago reales de esa película (filtrados por el complejo y las fechas elegidas), con botón "Todas" en cada grupo.
+- Al elegir la película el asistente empieza a traer sus funciones en segundo plano; al tocar Buscar usa esos datos y no repite los pedidos.
+
+## 2.0.1 — 2026-12-14
+- Accesibilidad del asistente: al cambiar de paso el foco va al título, que se anuncia como "Paso N de 4"; las opciones de una sola elección (fecha, complejo, contar) son grupos de opción única y se recorren con las flechas.
+- Las fechas elegidas se muestran también en texto ("mar 15 dic") debajo de los campos, sin depender del idioma del navegador.
+- Color de las cabeceras como variable.
+
+## 2.0.0 — 2026-12-14
+- Nuevo: **asistente de bienvenida** al entrar, en 4 pasos grandes: BUSCÁ TU PELI → ELEGÍ LA FECHA (Hoy, Mañana, Este finde, Toda la cartelera o fechas a elección) → ¿CUÁNTOS VAN Y DÓNDE? → ¿CONTAMOS LOS ASIENTOS? Al tocar Buscar hace la búsqueda y deja todo en el panel.
+- Arriba se ve lo ya elegido y se puede tocar para volver a ese paso.
+- "Saltar e ir al panel", casilla "No mostrar al entrar" y botón **Asistente** en la cabecera para abrirlo cuando quieras.
+
+## 1.9.0 — 2026-12-14
+- Nuevo: filtros de **tipo de sala** (2D, 3D, 4D, Infinity Vision, VIP y sus combinaciones) e **idioma** (Subtitulada / Español), con la cantidad de funciones de cada uno. Aparecen después de buscar, filtran al instante y "Contar asientos" cuenta solo lo visible. Se recuerda lo que apagaste; un tipo nuevo aparece prendido.
+- Arreglo: "función/funciones" bien escrito en todos lados.
+
+## 1.8.0 — 2026-12-14
+- Nuevo: **rango de fechas** (Desde / Hasta) con atajos Hoy, Mañana, Finde y Todas. Filtra lo ya traído, así que cambiarlo es instantáneo; "Contar asientos" cuenta solo las funciones dentro del rango. Se recuerda, y si el rango ya pasó se limpia solo.
+
+## 1.7.1 — 2026-12-14
+- Arreglo: el panel de la sala ahora queda fijo a la derecha al bajar por la lista. Antes quedaba arriba del todo y había que subir para verlo.
+
+## 1.7.0 — 2026-12-14
+- Nuevo: **tiempo de gracia**. Las funciones, formas de pago y asientos ya pedidos se guardan en el navegador. Si recargás la página o volvés a elegir la misma película y complejo, se muestran al instante sin volver a pedir nada.
+  - Funciones y formas de pago: 30 minutos.
+  - Asientos: 10 minutos (después esas salas quedan sin contar).
+  - Se muestra de cuándo son los datos. "Buscar" y "Actualizar" siempre traen datos nuevos.
+- Se guardan como máximo las últimas 5 búsquedas; lo vencido se borra solo.
+
+## 1.6.1 — 2026-12-14
+- En pantallas anchas la columna de la sala está reservada desde el principio (con un aviso), así la lista no se achica al abrir una sala.
+- Mientras carga una sala, el panel muestra un esqueleto con la misma forma: no cambia de tamaño al llegar los datos.
+- Barra de herramientas con lugares fijos (selector, botón o progreso, filtro y resumen): la cabecera no salta mientras cuenta ni al terminar.
+- Espaciado más parejo; barra lateral un poco más angosta.
+
+## 1.6.0 — 2026-12-14
+- La página usa todo el ancho de la pantalla.
+- En pantallas anchas (desde 1180 px), "Ver sala" abre un **panel a la derecha** que acompaña el scroll; la lista sigue visible y la función elegida queda resaltada. Tocar otro horario cambia el panel sin cerrarlo. Esc o Cerrar lo cierran y el foco vuelve a la fila.
+- En pantallas chicas y celular sigue abriéndose como ventana.
+- Las filas se compactan según el ancho disponible de la lista (no de la ventana), así entran bien con el panel abierto.
+
+## 1.5.0 — 2026-12-14
+- Nuevo: resultados en **lista**, una fila por función con columnas alineadas (hora, formato y sala, libres, ideales con barra, mejor lugar para tu grupo, Ver sala). Reemplaza las pastillas.
+- Nuevo: selector **Por complejo / Por día / Ranking** (se recuerda). Por complejo: los complejos ordenados por su mejor función y, dentro, las funciones de más a menos ideales; las sin ideales y sin datos quedan al final en gris. Antes de contar, ordena por fecha y hora.
+- Las formas de pago que sirven en todas las funciones se muestran una vez arriba; en cada fila solo las que difieren.
+- En celular cada fila se acomoda en tres líneas, sin huecos.
+- Nuevo: favicon.
+
+## 1.4.0 — 2026-12-14
+- Nuevo: casilla **"Contar asientos al buscar"** debajo de Buscar: al terminar la búsqueda arranca el conteo solo (se recuerda para la próxima).
+- Nuevo: filtro **"Solo con N libres en zona ideal"** cuando hay salas contadas; oculta los horarios sin lugar ideal para tu grupo y dice cuántos ocultó. Los horarios todavía sin contar siguen visibles.
+- Arreglo: cada pedido a la API tiene un límite de 15 segundos; si la API no responde, esa función queda "sin datos" y el conteo sigue.
+
+## 1.3.1 — 2026-12-14
+- Mapa más simple: solo libre, ocupado, zona ideal (relleno verde si está libre, contorno verde si está ocupado), silla de ruedas y acompañante. Las zonas buena, regular y a evitar se siguen usando por dentro para elegir el mejor lugar, pero no se pintan.
+- El mejor bloque y el resumen dicen "zona ideal" o "fuera de la zona ideal".
+
+## 1.3.0 — 2026-12-14
+- Nuevo: **zonas de la sala**. Cada asiento se pinta según su ubicación, esté libre u ocupado: ideal (centro, a unos dos tercios de la pantalla), buena, regular y a evitar (primeras filas y puntas).
+- Nuevo: libres con relleno y ocupados solo con contorno del color de su zona.
+- Nuevo: **mejor bloque para tu grupo** en cada sala (fila y asientos), marcado con borde blanco en el mapa.
+- Nuevo: lista de asientos libres en zona ideal, por fila (o en zona buena si no queda ninguno ideal).
+- Nuevo: cada horario muestra cuántos libres hay en zona ideal, y al terminar de contar indica la mejor función para tu grupo.
+- Accesibilidad: el foco del teclado ya no se pierde mientras cuenta; los horarios se leen completos con los libres; el progreso y el resultado se anuncian; ocupados con contraste ≥3:1; silla de ruedas y acompañante con marca propia, no solo color.
+- Rendimiento: el mapa abierto solo se vuelve a dibujar si cambia algo.
+- Colores del mapa como variables.
+
+## 1.2.0 — 2026-12-14
+- Nuevo: **Contar asientos** de todas las funciones filtradas, de a una por vez (abre y cancela una compra de 1 entrada; no se paga nada).
+- Nuevo: cada horario muestra los asientos libres en color (verde: entran juntos; amarillo: no juntos; rojo: no alcanza).
+- Nuevo: mapa de la sala al tocar un horario, con libres, ocupados, silla de ruedas y acompañante, mejor bloque de asientos juntos y filas con lugar para tu grupo.
+- Nuevo: al terminar de contar, indica la función con más lugar.
+- Tests del conteo de la sala.
+
+## 1.1.0 — 2026-12-14
+- Arreglo: al cambiar de película durante una búsqueda ya no se mezclan los horarios de otra.
+- Arreglo: un día cuya consulta falló se muestra como "Sin datos" con botón Reintentar, en vez de "sin lugar".
+- Arreglo: el tope de cada forma de pago muestra el rango real (ej. "máx 2–4").
+- Accesibilidad: películas y formas de pago usables con teclado, etiquetas en los campos, avisos de progreso, contraste AA en todos los textos.
+- Resultados más compactos: formas de pago comunes una vez por día y horarios como pastillas.
+- Celular: películas en una fila deslizable y salto automático a los resultados.
+- Tests de la lógica de filtrado (`test-core.mjs`).
+
+## 1.0.0 — 2026-12-14
+- Primera versión: elegir película, complejo, cantidad de entradas y formas de pago, y ver qué días y funciones sirven.

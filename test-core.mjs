@@ -1,0 +1,111 @@
+// Prueba la lógica de filtrado de movie-buscador.html sin navegador.
+// Uso: node test-core.mjs
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html = readFileSync(new URL('./movie-buscador.html', import.meta.url), 'utf8');
+const core = html.match(/<script id="core">([\s\S]*?)<\/script>/)[1];
+const ctx = {}; vm.createContext(ctx); vm.runInContext(core, ctx);
+const plain = (x) => JSON.parse(JSON.stringify(x));
+const diasDisponibles = (...a) => plain(ctx.MovieCore.diasDisponibles(...a));
+const topes = (...a) => ctx.MovieCore.topes(...a);
+const { resumenSala: rs, juntos: js, nivel } = ctx.MovieCore;
+const juntos = (...a) => plain(js(...a));
+const { mejorBloque: mb, vacios: vc, rangos, puntaje, zonaDe } = ctx.MovieCore;
+const mejorBloque = (...a) => plain(mb(...a));
+const vacios = (...a) => plain(vc(...a));
+const resumenSala = (j) => plain(rs(j));
+
+const show = (date, label, hour, pays, extra = {}) =>
+  ({ date, label, cinema: 'Movie Montevideo', hour, fmt: '2D Sub', pays, failed: false, ...extra });
+const P = (name, max) => ({ name, max });
+
+const shows = [
+  show('16/12/2026', 'Miércoles 16 de diciembre', '21:00', [P('Débito', 0), P('2x1 Itaú', 4)]),
+  show('16/12/2026', 'Miércoles 16 de diciembre', '15:00', [P('Débito', 0), P('2x1 Itaú', 4), P('2x1 Antel', 2)]),
+  show('17/12/2026', 'Jueves 17 de diciembre', '18:00', [P('Débito', 0)]),
+  show('18/12/2026', 'Viernes 18 de diciembre', '18:00', [], { failed: true }),
+  show('09/01/2027', 'Sábado 9 de enero', '18:00', [P('2x1 Itaú', 4)])
+];
+
+// tope igual a la cantidad: entra (4 entradas con 2x1 de tope 4)
+let r = diasDisponibles(shows, new Set(['2x1 Itaú']), 4);
+assert.deepEqual(r.days.map((d) => d.date), ['16/12/2026', '09/01/2027'], 'tope == cantidad entra; cruce de año ordenado');
+assert.deepEqual(r.missing, ['Jueves 17 de diciembre']);
+assert.deepEqual(r.unknown, ['Viernes 18 de diciembre'], 'una función que falló no cuenta como "sin lugar"');
+
+// tope menor que la cantidad: no entra
+r = diasDisponibles(shows, new Set(['2x1 Itaú']), 5);
+assert.equal(r.days.length, 0);
+
+// tope 0 = sin tope
+r = diasDisponibles(shows, new Set(['Débito']), 10);
+assert.deepEqual(r.days.map((d) => d.date), ['16/12/2026', '17/12/2026']);
+
+// comunes del día una sola vez, extras por horario, horarios ordenados
+r = diasDisponibles(shows, new Set(['Débito', '2x1 Itaú', '2x1 Antel']), 2);
+const mie = r.days[0];
+assert.deepEqual(mie.common, ['Débito', '2x1 Itaú']);
+assert.deepEqual(mie.cines[0].times.map((t) => [t.hour, t.extra]), [['15:00', ['2x1 Antel']], ['21:00', []]]);
+
+// etiqueta de tope: rango cuando varía, vacío cuando no tiene tope
+const t = topes([...shows, show('19/12/2026', 'x', '10:00', [P('2x1 Itaú', 2)])]);
+assert.equal(t.get('2x1 Itaú'), 'máx 2–4');
+assert.equal(t.get('Débito'), '');
+assert.equal(t.get('2x1 Antel'), 'máx 2');
+
+// sala: f libre, o ocupado, w silla, c acompañante, _ pasillo
+const seat = (ch) => ch === '_' ? { blankSpace: true } :
+  { blankSpace: false, status: ch === 'o' ? 1 : 0, originalStatus: ch === 'w' ? 'Special' : ch === 'c' ? 'Companion' : 'Empty' };
+const sala = (rows, extra = {}) => ({ areaLayout: [[{ description: 'SALA 6', rows: rows.map(([n, str]) => ({ physicalName: n, seats: [...str].map(seat) })) }]], webSaleDisabled: false, ...extra });
+
+const r1 = resumenSala(sala([[null, '____'], ['1', 'ff_fff'], ['2', 'ofof_ff'], ['3', 'wwcc_oo']]));
+assert.deepEqual([r1.total, r1.libres, r1.ocupados, r1.silla, r1.acomp], [17, 9, 4, 2, 2], 'conteos');
+assert.equal(r1.filas.length, 3, 'las filas solo de pasillo no se dibujan');
+assert.deepEqual(juntos(r1, 3), { mejor: 3, filas: 1 }, 'el pasillo corta el bloque');
+assert.deepEqual(juntos(r1, 2), { mejor: 3, filas: 3 - 1 }, 'fila 3 no tiene libres comunes');
+assert.equal(nivel(r1, 3), 'ok');
+assert.equal(nivel(r1, 4), 'mid', 'hay 9 libres pero no 4 juntos');
+assert.equal(nivel(r1, 10), 'bad', 'menos libres que entradas');
+assert.equal(nivel(resumenSala(sala([['1', 'ffff']], { webSaleDisabled: true })), 1), 'bad', 'sin venta web');
+
+// zonas: el centro a 2/3 de la sala es lo mejor; la primera fila y las puntas, lo peor
+assert.equal(zonaDe(puntaje(0.5, 0.65)), 'A');
+assert.equal(zonaDe(puntaje(0.5, 0)), 'C', 'primera fila al centro: regular');
+assert.equal(zonaDe(puntaje(0.02, 0)), 'D', 'primera fila en la punta: evitar');
+assert.ok(puntaje(0.5, 1) > puntaje(0.5, 0.1), 'atrás es mejor que adelante');
+assert.ok(puntaje(0.5, 0.65) > puntaje(0.3, 0.65), 'centro es mejor que costado');
+
+assert.equal(rangos(['7', '8', '9', '12', '3']), '3, 7–9, 12');
+assert.equal(rangos(['A1', 'A2']), 'A1, A2');
+
+// sala de 10 filas, todo libre salvo el centro de la fila 7 (índice 6)
+const filasSala = Array.from({ length: 10 }, (_, i) => [String(i + 1), i === 6 ? 'ffffoooofff' : 'fffffffffff']);
+const r2 = resumenSala(sala(filasSala.map(([n, str]) => [n, str])));
+const b2 = mejorBloque(r2, 2);
+assert.ok(b2.ids.every((id, i) => r2.filas[b2.ri].cells[b2.k + i] === 'f'), 'el mejor bloque solo usa asientos libres');
+assert.ok(['6', '8'].includes(b2.fila), 'elige la fila vecina a la ideal, al centro: ' + b2.fila);
+assert.equal(b2.zona, 'A');
+assert.equal(mejorBloque(r2, 12), null, 'no hay 12 juntos en filas de 11');
+const libresA = vacios(r2, 'A');
+assert.ok(libresA.length > 0 && libresA.every((x) => x.n > 0));
+assert.ok(!libresA.some((x) => x.fila === '1'), 'la fila 1 nunca es ideal');
+assert.equal(r2.zonas.A.libres + r2.zonas.B.libres + r2.zonas.C.libres + r2.zonas.D.libres, r2.libres, 'cada libre tiene zona');
+
+// guardar y recuperar una sala da el mismo resultado
+const { compactar, rehidratar } = ctx.MovieCore;
+const vuelta = plain(rehidratar(JSON.parse(JSON.stringify(compactar(rs(sala(filasSala)))))));
+const original = plain(rs(sala(filasSala)));
+assert.deepEqual(vuelta, original, 'compactar → JSON → rehidratar conserva todo');
+assert.ok(JSON.stringify(compactar(rs(sala(filasSala)))).length < JSON.stringify(original).length / 2, 'lo guardado ocupa menos de la mitad');
+
+// tipo de sala e idioma
+const { tipoSala } = ctx.MovieCore;
+assert.deepEqual(plain(tipoSala('2D IV Sub')), { tipo: '2D IV', idioma: 'Sub' });
+assert.deepEqual(plain(tipoSala('4D IV Esp IV')), { tipo: '4D IV', idioma: 'Esp' }, 'IV repetido cuenta una vez');
+assert.deepEqual(plain(tipoSala('2D Sub VIP')), { tipo: '2D VIP', idioma: 'Sub' });
+assert.deepEqual(plain(tipoSala('3D Esp')), { tipo: '3D', idioma: 'Esp' });
+assert.deepEqual(plain(tipoSala('')), { tipo: 'Otro', idioma: '' });
+
+console.log('OK: todas las pruebas pasaron');
