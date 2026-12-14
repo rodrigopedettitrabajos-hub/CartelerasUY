@@ -51,9 +51,9 @@ assert.deepEqual(mie.cines[0].times.map((t) => [t.hour, t.extra]), [['15:00', ['
 
 // etiqueta de tope: rango cuando varía, vacío cuando no tiene tope
 const t = topes([...shows, show('19/12/2026', 'x', '10:00', [P('2x1 Itaú', 2)])]);
-assert.equal(t.get('2x1 Itaú'), 'máx 2–4');
+assert.equal(t.get('2x1 Itaú'), 'hasta 2–4');
 assert.equal(t.get('Débito'), '');
-assert.equal(t.get('2x1 Antel'), 'máx 2');
+assert.equal(t.get('2x1 Antel'), 'hasta 2');
 
 // sala: f libre, o ocupado, w silla, c acompañante, _ pasillo
 const seat = (ch) => ch === '_' ? { blankSpace: true } :

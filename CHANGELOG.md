@@ -7,6 +7,27 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.4.0 — 2026-12-14
+**Nuevo**
+- Botón grande **Continuar en Movie** al pie de cada sala. Abre la película en movie.com.uy y deja a la vista "Tu elección" (complejo, día, hora, entradas, forma de pago y asientos recomendados), con "Copiar la elección". Movie guarda la compra en su propia pestaña y no deja que otra página le complete los datos, así que se marcan a mano en ese orden.
+
+**Arreglos de las auditorías y de las pruebas con usuarios simulados**
+- Nunca hay dos compras abiertas a la vez: todas las lecturas de sala van en una sola fila, aunque abras "Ver sala" mientras cuenta.
+- Si recargás o cerrás la página en medio de una lectura, la compra se cancela igual.
+- Cambiar de complejo durante una búsqueda o un conteo los corta. Ya no se mezclan complejos.
+- Saltar el asistente corta su carga de fondo y conserva la película elegida. Actualizar descarta lo precargado.
+- Si Movie no responde, se dice eso (antes decía "no tiene funciones").
+- Al achicar la ventana con la sala al costado, la sala se cierra y se reabre bien. Ya no aparece un mapa de otro complejo mientras se lee la sala.
+- "Mejor opción" es siempre la primera del Ranking.
+- Al volver con datos guardados no se abre el asistente encima. En el celular baja directo a los resultados.
+- Teclado y lector de pantalla: el foco ya no se pierde (Contar/Detener, Buscar, Reintentar, al cerrar el asistente, al terminar el tutorial). Foco visible en botones rosas. Se anuncian los cambios de filtros. Las filas dicen día y complejo.
+- Tutorial: lo de atrás no se puede tocar mientras está abierto. Esc cierra de a una capa. Con "movimiento reducido" arranca pausado. Pausar ya no se pierde al navegar. Textos correctos en el celular y al abrirlo con "?".
+- Asistente: Enter en el buscador elige la primera película (antes daba error). "Ninguna" en formas de pago y la ayuda arriba. Enter y Espacio funcionan igual en todas las opciones.
+- Celular: cabecera más baja, formas de pago completas en las filas, columna de Ranking más ancha. Se ve el avance al buscar desde el asistente.
+- Textos: "Movie no respondió", "Fila 10", "hasta 4". Se avisa si "Hasta" queda antes que "Desde" y si no hay ninguna forma de pago marcada. Entradas fuera de 1–10 se corrigen en el campo.
+- Reintentar conserva los asientos ya contados. Guardar en caché ya no falla al cambiar de película rápido. Solo se reintentan errores de red o del servidor.
+- Limpieza: código repetido o sin uso eliminado.
+
 ## 2.3.2 — 2026-12-14
 - El avance de la búsqueda dice "Cargando datos… N de M" (antes "Revisando formas de pago…"), igual en el panel y en el asistente.
 
