@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.3.2 — 2026-12-14
+- El avance de la búsqueda dice "Cargando datos… N de M" (antes "Revisando formas de pago…"), igual en el panel y en el asistente.
+
 ## 2.3.1 — 2026-12-14
 - Arreglo: si en el asistente se tocaba Buscar antes de que terminara la carga anticipada, arrancaba una segunda búsqueda en paralelo y la lista seguía diciendo "Tocá Buscar funciones…", como si no pasara nada. Ahora Buscar espera esa misma carga, muestra "Buscando funciones…" con barrita y porcentaje, y no repite pedidos.
 - Toda búsqueda muestra "Buscando funciones…" en la lista apenas empieza.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.3.1">
+<meta name="version" content="2.3.2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -920,7 +920,7 @@
     $('go').disabled = true; status('Buscando funciones…'); progress(0, 1);
     $('out').innerHTML = '<div class="empty">Buscando funciones…</div>';
     try {
-      const shows = await traerFunciones(movie, cinemaId, { stale, onProgress: (n, t) => { if (!stale()) { status(`Revisando formas de pago… ${n} de ${t}`); progress(n, t); } } });
+      const shows = await traerFunciones(movie, cinemaId, { stale, onProgress: (n, t) => { if (!stale()) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); } } });
       if (!shows || stale()) return;
       aplicarFunciones(movie, cinemaId, shows);
     } catch (e) {
@@ -1359,8 +1359,8 @@
     wiz.pre = pre;
     pre.promise = traerFunciones(m, '', { stale: () => wiz.pre !== pre, onProgress: (n, t) => {
         pre.n = n; pre.t = t;
-        const el = $('wizPre'); if (el) el.textContent = `Revisando funciones… ${n} de ${t}`; setBarra('wizBar', n, t);
-        if (pre.esperando) { status(`Revisando formas de pago… ${n} de ${t}`); progress(n, t); }
+        const el = $('wizPre'); if (el) el.textContent = `Cargando datos… ${n} de ${t}`; setBarra('wizBar', n, t);
+        if (pre.esperando) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); }
       } })
       .then((sh) => { if (wiz.pre !== pre || !sh) return; pre.shows = sh; pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); })
       .catch(() => { if (wiz.pre === pre) { pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); } });
@@ -1468,7 +1468,7 @@
   }
 
   function pasoSalaPago() {
-    if (!wiz.pre?.done) return `<div class="wload"><span id="wizPre">Revisando funciones${wiz.pre?.t ? `… ${wiz.pre.n} de ${wiz.pre.t}` : '…'}</span>${barra('wizBar', wiz.pre?.n || 0, wiz.pre?.t || 0, 'Trayendo funciones')}
+    if (!wiz.pre?.done) return `<div class="wload"><span id="wizPre">Cargando datos${wiz.pre?.t ? `… ${wiz.pre.n} de ${wiz.pre.t}` : '…'}</span>${barra('wizBar', wiz.pre?.n || 0, wiz.pre?.t || 0, 'Trayendo funciones')}
       <p class="wnote">Estoy trayendo las salas y formas de pago de esta película. Podés esperar unos segundos o tocar Siguiente: se usan todas.</p></div>`;
     const cs = candidatas();
     if (!cs.length) return `<p class="wnote">No encontré funciones con lo elegido. Tocá Siguiente para buscar igual, o volvé a cambiar la fecha o el complejo.</p>`;
@@ -1514,7 +1514,7 @@
     // todavía está trayendo: se espera esa misma carga y se muestra su avance
     pre.esperando = true;
     $('out').innerHTML = '<div class="empty">Buscando funciones…</div>';
-    status(pre.t ? `Revisando formas de pago… ${pre.n} de ${pre.t}` : 'Buscando funciones…'); progress(pre.n, pre.t || 1);
+    status(pre.t ? `Cargando datos… ${pre.n} de ${pre.t}` : 'Buscando funciones…'); progress(pre.n, pre.t || 1);
     $('go').disabled = true;
     pre.promise.finally(() => { pre.esperando = false; if (id === searchId) $('go').disabled = false; usar(); });
   }
