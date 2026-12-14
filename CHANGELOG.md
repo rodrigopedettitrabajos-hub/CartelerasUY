@@ -7,6 +7,41 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.7.0 — 2026-12-14
+Auditorías (ponytail e impeccable) y pruebas con 3 usuarios simulados (computadora, celular, caos y velocidad).
+
+**Más rápido**
+- Los complejos se consultan a la vez y las formas de pago empiezan apenas llega cada uno. Son 10 consultas en paralelo en lugar de 6: medido contra la API real de Movie, ~25 % menos tiempo.
+- Un pedido colgado frena como mucho ~12 s (antes ~48 s).
+- "Reintentar" vuelve a pedir solo lo que falló (antes, todo).
+- El asistente reutiliza lo que el panel o la caché ya tenían (0 pedidos).
+- Contar asientos tiene una pausa más corta entre salas.
+
+**Seguridad**
+- Si Movie no deja cancelar una compra de prueba, se reintenta. Si sigue fallando, se frenan las lecturas y se avisa. Nunca hay dos compras abiertas.
+- Extensión 1.0.1: valida lo que recibe y escapa todo lo que muestra (un enlace armado a mano podía meter código en la página de Movie).
+
+**Arreglos**
+- Ninguna función queda en "contando…" si cambia la búsqueda.
+- La sala se cierra si cambiás de película, de complejo o buscás de nuevo. Al girar la tablet se reabre en el modo correcto.
+- "Tu elección" se actualiza si cambiás las formas de pago.
+- El asistente recuerda lo que marcaste en el paso 4 y no vuelve a contar las salas ya contadas.
+- Datos guardados rotos o con otro formato ya no traban la app.
+- Recargar enseguida ya no pierde lo recién traído.
+- En el asistente, Hoy, Mañana y Finde esperan a saber qué días hay funciones ("Revisando…"). Un doble toque ya no saltea pasos.
+- "Pausar" del tutorial funciona con el dedo. Cada paso dura según lo largo de su texto. Se pausa si entrás con el teclado.
+- Botón Atrás del celular: cierra la ventana abierta en vez de salir de la página.
+- Celular en horizontal: asistente y sala más compactos. Botones táctiles de 44 px.
+- Con Movie caída, el paso de la fecha avisa y deja elegir igual (antes quedaba "Revisando…").
+- Doble toque en "Continuar en Movie" ya no abre dos pestañas. Ya no copia sin avisar y anuncia que abre otra pestaña.
+- "Actualizar" conserva los asientos contados.
+
+**Diseño y accesibilidad**
+- El mapa ya no tapa la cabecera de la sala (antes, en el celular, "Cerrar" a veces no respondía).
+- Filas apagadas con buen contraste. Los asientos de la zona ideal tienen además un punto (se distinguen sin ver colores).
+- Las formas de pago extra de cada fila van en gris: el rosa queda para acciones y selección.
+- La extensión se detecta aunque el archivo esté renombrado, con una ayuda para usarla con el archivo local. Los textos ya no prometen que elige asientos.
+
 ## 2.6.1 — 2026-12-14
 - El tutorial tiene un paso "La extensión" (solo en la computadora) que explica para qué sirve. Si ya está instalada, lo dice.
 - Nuevo botón **Extensión** en la cabecera (pasa a "✓ Extensión" cuando está instalada) que abre el panel de instalación. En el celular no aparece.

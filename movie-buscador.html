@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.6.1">
+<meta name="version" content="2.7.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -144,7 +144,7 @@
   /* sala al costado (pantallas anchas): panel fijo que acompaña el scroll */
   dialog#sala[open]:not(:modal) { position: sticky; inset: 12px auto auto auto; margin: 0; width: auto; height: calc(100vh - 86px);   /* entra entero aunque la página no esté desplazada (cabecera ≈ 74px) */ max-height: none; overflow: auto; display: block; }
   .frow.sel { background: var(--pink-tint); outline: 1px solid var(--pink-text); outline-offset: -1px; }
-  .dlgHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
+  .dlgHead { z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
   .dlgHead h2 { margin: 0; font-size: 16px; }
   #salaBody { padding: 12px 16px 16px; }
   .salaSub { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
@@ -162,7 +162,7 @@
   .s { display: inline-block; width: 13px; height: 13px; border-radius: 4px 4px 2px 2px; flex: none; position: relative; }
   .s.f { background: var(--seat-free); }
   .s.o { background: var(--seat-taken); box-shadow: inset 0 0 0 2px var(--seat-taken-line); }
-  .s.f.zA { background: var(--zone-a); }
+  .s.f.zA { background: radial-gradient(circle, #0b3a25 0 26%, var(--zone-a) 30%); }
   .s.o.zA { box-shadow: inset 0 0 0 2px var(--zone-a); }
   .s.w { background: var(--seat-wheel) radial-gradient(circle, #fff 0 2px, transparent 2.5px); }
   .s.c { background: var(--seat-comp); box-shadow: inset 0 -3px 0 rgba(0,0,0,.45); }
@@ -199,13 +199,13 @@
   .frow:has(.rank) { grid-template-columns: 28px 150px minmax(0, 1fr) 88px 130px 100px 70px; }
   .frow:hover { background: #222; }
   .frow:focus-visible { outline: 2px solid var(--pink-text); outline-offset: -2px; }
-  .frow.off > :not(.c-go) { opacity: .5; }
+  .frow.off { background: rgba(255,255,255,.015); } .frow.off .c-h b, .frow.off .c-h, .frow.off .c-i, .frow.off .dyn { color: var(--text-2); }
   .dyn { display: contents; }
   .c-h b { font-size: 15px; }
   .c-h small { display: block; font-size: 12px; color: var(--text-2); }
   .c-i { font-size: 12px; color: var(--text-2); min-width: 0; }
   .c-i { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .c-i .x { display: block; color: var(--pink-text); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+  .c-i .x { display: block; color: var(--text-2); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
   .c-l { text-align: right; }
   .c-m { font-size: 12px; color: var(--text-2); }
   .c-go { color: var(--pink-text); font-size: 12px; display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; white-space: nowrap; }
@@ -259,19 +259,29 @@
   .seguir { position: sticky; bottom: -16px; z-index: 3; margin: 14px -16px -16px; padding: 12px 16px 16px; background: var(--card); border-top: 1px solid var(--border-2); box-shadow: 0 -8px 16px rgba(0,0,0,.35); }
   .eleccion { margin-top: 14px; } .eleccion h3 { margin: 0 0 4px; font-size: 14px; }
   .seguir .primary.big { margin-top: 0; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 14px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 10px; }
-  .eleccion .hint { margin: 0 0 8px; }
+  .eleccion .hint { margin: 0 0 8px; } .eleccion .hint .link { padding: 0; font-size: inherit; vertical-align: baseline; }
   .pasos { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; }
   .pasos li span { color: #9a9a9a; margin-right: 6px; } .pasos li span::after { content: ':'; }
   dialog#marcadorInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
   dialog#marcadorInfo::backdrop { background: rgba(0,0,0,.65); }
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
-  .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: #fff; font-weight: 700; text-decoration: none; cursor: grab; }
+  .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: #fff; font-weight: 700; text-decoration: none; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
-  .ok { color: #5ee3a0; } .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+  .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
   #marcadorInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
-  @media (pointer: coarse) { #openExt { display: none; } }   /* en el celular no hay extensiones */
-  .wcuenta { margin: 14px 0 0; min-height: 1.4em; } .wcuenta .err { color: #ff8a80; }
+  @media (pointer: coarse) {
+    #openExt { display: none; }   /* en el celular no hay extensiones */
+    .chip, .quick button, .seg button, .link, #openTour, .stepper button, .wstep button { min-height: 44px; }
+    .stepper button, #openTour { min-width: 44px; }
+    #pagoSel { min-height: 44px; }
+  }
+  @media (max-height: 500px) {
+    .wizTop { padding: 6px 12px; } .wizHead { padding: 6px 16px 2px; } .wizHead h2 { font-size: 20px; margin: 0 0 4px; }
+    .wizFoot { padding: 6px 12px; } dialog#wiz { height: 100dvh; max-height: 100dvh; }
+    dialog#sala:modal { max-height: 100dvh; height: 100dvh; } dialog#sala .stats > div { padding: 6px 8px; }
+  }
+  .wcuenta { margin: 0 0 12px; min-height: 1.4em; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; } .wcuenta .err { color: #ff8a80; }
   /* tutorial guiado */
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
   #tour { position: fixed; inset: 0; z-index: 50; }
@@ -466,6 +476,7 @@
     <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en Movie</b> deje todo marcado, hace falta la extensión <b>Completar en Movie</b>.</p>
     <p>Solo funciona en movie.com.uy y solo cuando venís desde acá. Completa complejo, día, hora, forma de pago y entradas. <b>Nunca toca COMPRAR ni paga</b>: eso lo hacés vos.</p>
     <p id="extEstado" class="extEstado"></p>
+    <div id="extPasos">
     <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
     <ol class="ivSteps">
       <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/Completar-en-Movie-extension.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
@@ -473,6 +484,8 @@
       <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
       <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
     </ol>
+    </div>
+    <p class="hint" id="extArchivo" hidden>Estás usando el buscador como archivo de tu computadora: en <code>chrome://extensions</code>, en <b>Detalles</b> de la extensión, prendé <b>Permitir el acceso a URLs de archivo</b>. O usá la versión online.</p>
     <p class="hint">Después recargá esta página: acá va a decir "Extensión instalada". El navegador no deja abrir <code>chrome://extensions</code> con un enlace, por eso se copia. Si Movie cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
   </div>
 </dialog>
@@ -691,7 +704,7 @@
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
   const SITE = 'https://www.movie.com.uy';
-  const CONCURRENCY = 6;
+  const CONCURRENCY = 10;   // medido contra la API de Movie: 10 a la vez es ~25 % más rápido que 6; más no mejora
   const mobile = matchMedia('(max-width: 860px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const alCostado = matchMedia('(min-width: 1180px)');
@@ -702,7 +715,14 @@
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const ls = {
-    get(k, d) { try { const v = localStorage.getItem('movieDD.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    get(k, d) {
+      try {
+        const v = JSON.parse(localStorage.getItem('movieDD.' + k));
+        if (v == null) return d;
+        if (d != null && (Array.isArray(d) !== Array.isArray(v) || typeof d !== typeof v)) return d;   // tipo raro: se ignora
+        return v;
+      } catch { return d; }
+    },
     set(k, v) { try { localStorage.setItem('movieDD.' + k, JSON.stringify(v)); } catch {} }
   };
 
@@ -743,6 +763,9 @@
   function limitarFechas(shows) {
     const fs = [...new Set((shows || []).map((x) => ddmmAIso(x.date)))].sort();
     for (const id of ['desde', 'hasta']) { $(id).min = fs[0] || iso(new Date()); $(id).max = fs[fs.length - 1] || ''; }
+    if (fs.length && (($('hasta').value && $('hasta').value < fs[0]) || ($('desde').value && $('desde').value > fs[fs.length - 1]))) {
+      $('desde').value = ''; $('hasta').value = ''; ls.set('rango', { desde: '', hasta: '' }); marcarAtajo();   // ninguna función en esas fechas: mostrar todas
+    } else if (fs.length && $('desde').value && $('desde').value < fs[0]) { $('desde').value = fs[0]; ls.set('rango', { desde: fs[0], hasta: $('hasta').value }); marcarAtajo(); }
     document.querySelectorAll('[data-rango]').forEach((x) => {
       const [a, b] = rangoDe(x.dataset.rango);
       const sin = fs.length && x.dataset.rango !== 'todas' && !fs.some((d) => (!a || d >= a) && (!b || d <= b));
@@ -806,7 +829,8 @@
     if (!current) return false;
     const clave = claveCache(current.id, $('cinema').value);
     let data; try { data = JSON.parse(localStorage.getItem(clave) || 'null'); } catch { data = null; }
-    if (!data || Date.now() - data.at > GRACIA_FUNCIONES) return false;
+    if (!data || typeof data.at !== 'number' || !Array.isArray(data.shows) || Date.now() - data.at > GRACIA_FUNCIONES) return false;
+    if (data.salas && typeof data.salas !== 'object') data.salas = {};
     scan = { movie: current, shows: data.shows, at: data.at, clave }; limitarFechas(data.shows);
     showsByKey = new Map(scan.shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     salas.clear();
@@ -824,14 +848,14 @@
   let vista = ls.get('vista', 'complejo');   // complejo | dia | ranking
 
   // La CORS de la API depende del caché: cada pedido lleva un parámetro único y se reintenta.
-  async function api(path, params = {}, tries = 3) {
+  async function api(path, params = {}, tries = 2) {
     let lastErr;
     for (let i = 0; i < tries; i++) {
       const u = new URL(API + path);
       Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
       u.searchParams.set('_', Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
       try {
-        const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+        const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
         if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { status: r.status });
         return await r.json();
       } catch (e) {
@@ -872,7 +896,7 @@
   let ocupado = false;
   function setBusy(on) { ocupado = on; $('go').setAttribute('aria-disabled', on); $('go').classList.toggle('busy', on); }
   // al cruzar el ancho del panel lateral, la sala abierta se cierra (se reabre en el modo correcto)
-  alCostado.addEventListener?.('change', () => { const d = $('sala'); if (d.open) d.close(); });
+  alCostado.addEventListener?.('change', () => { const d = $('sala'); if (!d.open) return; const k = d.dataset.key; d.close(); if (k && showsByKey.has(k)) abrirSala(k); });
   const qtyNow = () => Math.max(1, Math.min(10, parseInt($('qty').value, 10) || 1));
 
   // ---------- Cartelera ----------
@@ -924,6 +948,7 @@
   }
 
   function pickMovie(id) {
+    if (id !== current?.id && $('sala').open) $('sala').close();
     searchId++; countId++;            // cancela búsqueda y conteo en curso
     counting = null; countMsg = ''; soloIdeales = false;
     current = movies.find((m) => m.id === id);
@@ -949,30 +974,63 @@
     }
     if (cinemaId) cins = cins.filter((c) => c.id === cinemaId);
 
+    // todos los complejos a la vez; las formas de pago de cada función arrancan apenas llega su complejo
     const shows = [];
-    let caidos = 0;
-    for (const c of cins) {
+    let caidos = 0, hechas = 0, total = 0, avisadas = false;
+    const cola = [], esperando = [];
+    let abiertos = cins.length;
+    const sacar = () => cola.length ? Promise.resolve(cola.shift()) : abiertos ? new Promise((r) => esperando.push(r)) : Promise.resolve(null);
+    const meter = (s) => { const w = esperando.shift(); w ? w(s) : cola.push(s); };
+    const cerrar = () => { abiertos--; if (!abiertos) esperando.splice(0).forEach((w) => w(null)); };
+    const opciones = async (s) => { await pagosDe(s); if (!stale()) onProgress?.(++hechas, total); };
+    const trabajador = async () => { for (let s; (s = await sacar()) && !stale();) await opciones(s); };
+    const workers = Array.from({ length: CONCURRENCY }, trabajador);
+    await Promise.all(cins.map(async (c) => {
       let days = [];
       try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos++; }
-      if (stale()) return null;
-      for (const d of days || []) for (const s of d.shows || []) shows.push({
-        cinemaId: c.id, cinema: c.name, date: d.date.id, label: d.date.name, hour: s.hour, screen: s.screenNumber,
-        fmt: (s.formatLang || '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
-        session: s.externalId
-      });
-    }
-    if (cins.length && caidos === cins.length) throw new Error('Movie no respondió');
-    onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
-    const res = await pool(shows, async (s) => {
-      if (stale()) return null;
-      const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
-      // entrada normal: la que usa la web para abrir una compra común
-      s.normal = opts.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0) || null;
-      return opts.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: o.maxTickets || 0 }));
-    }, onProgress);
+      if (!stale()) for (const d of days || []) for (const s of d.shows || []) {
+        const sh = {
+          cinemaId: c.id, cinema: c.name, date: d.date.id, label: d.date.name, hour: s.hour, screen: s.screenNumber,
+          fmt: (s.formatLang || '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
+          session: s.externalId
+        };
+        shows.push(sh); total++; meter(sh);
+      }
+      cerrar();
+    }));
     if (stale()) return null;
-    shows.forEach((s, i) => { s.pays = res[i] || []; s.failed = res[i] === null; });
+    if (cins.length && caidos === cins.length) throw new Error('Movie no respondió');
+    if (!avisadas) { avisadas = true; onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort()); }
+    onProgress?.(hechas, total);
+    await Promise.all(workers);
+    if (stale()) return null;
+    // mismo orden que antes (por complejo, como los devolvió Movie)
+    const orden = new Map(cins.map((c, k) => [c.id, k]));
+    shows.sort((a, b) => orden.get(a.cinemaId) - orden.get(b.cinemaId));
     return shows;
+  }
+
+  // formas de pago de una función (y su entrada normal, la que usa la web para abrir una compra común)
+  async function pagosDe(s) {
+    try {
+      const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
+      s.normal = opts.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0) || null;
+      s.pays = opts.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: o.maxTickets || 0 }));
+      s.failed = false;
+    } catch { s.pays = []; s.failed = true; }
+  }
+  // "Reintentar": vuelve a pedir solo las funciones que fallaron; lo demás (y los asientos contados) queda
+  async function reintentarFallidas() {
+    if (!scan) return;
+    const malas = scan.shows.filter((x) => x.failed), id = searchId;
+    if (!malas.length) return;
+    setBusy(true); status(`Reintentando ${malas.length}…`); progress(0, malas.length);
+    await pool(malas, pagosDe, (n, t) => { if (id === searchId) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); } });
+    if (id !== searchId) return;
+    setBusy(false); progress(0, 0);
+    const failed = scan.shows.filter((x) => x.failed).length;
+    status(`${scan.shows.length} funciones revisadas${failed ? ` · ${failed} sin respuesta` : ''}.`);
+    renderChips(scan.shows); guardarCache(); render();
   }
 
   // muestra en el panel funciones ya traídas
@@ -994,7 +1052,7 @@
   async function search(conservar = false) {
     if (!current) return;
     const movie = current, id = ++searchId, cinemaId = $('cinema').value;
-    countId++; counting = null; countMsg = ''; if (!conservar) salas.clear();
+    countId++; counting = null; countMsg = ''; if (!conservar) { salas.clear(); if ($('sala').open) $('sala').close(); }
     const stale = () => id !== searchId;
     ls.set('cinema', cinemaId);
     setBusy(true); status('Buscando funciones…'); progress(0, 1);
@@ -1027,7 +1085,7 @@
     renderTipos(shows);
     const tope = topes(shows);
     const names = [...tope.keys()].sort((a, b) => a.localeCompare(b, 'es'));
-    const saved = ls.get('pays', null);
+    const saved = [ls.get('pays', null)].map((v) => (Array.isArray(v) ? v : null))[0];
     selected = new Set(saved ? names.filter((n) => saved.includes(n)) : names);
     if (!selected.size) selected = new Set(names);
     $('pays').innerHTML = names.map((n) =>
@@ -1057,13 +1115,28 @@
       const seats = await api('checkout/seats/get', { userSessionId, cinemaId: show.cinemaId, sessionId: show.session, ...CLIENT, ticketTypeCode: t.id }, 1);
       return resumenSala(seats);
     } finally {
-      try { await post('checkout/order/cancel/promo', { userSessionId, ...CLIENT, specialUserSessionId: uuid() }); } catch {}
-      if (compraAbierta === userSessionId) compraAbierta = null;
+      if (!(await cancelar(userSessionId))) throw new Error('no pude cancelar la compra de prueba');
     }
+  }
+  // cancela la compra de prueba (3 intentos). Si no se puede, queda anotada y no se abre ninguna otra.
+  async function cancelar(userSessionId) {
+    for (let i = 0; i < 3; i++) {
+      try { await post('checkout/order/cancel/promo', { userSessionId, ...CLIENT, specialUserSessionId: uuid() }); if (compraAbierta === userSessionId) compraAbierta = null; return true; }
+      catch { await sleep(600 * (i + 1)); }
+    }
+    return false;
+  }
+  // antes de abrir otra: si quedó una sin cancelar, se intenta de nuevo; si sigue, no se abre nada
+  async function sinCompraPendiente() {
+    if (!compraAbierta) return true;
+    if (await cancelar(compraAbierta)) return true;
+    status('No pude cancelar una compra de prueba en Movie, así que frené las lecturas. Movie la libera sola porque no se paga. Probá de nuevo en un rato.', true);
+    return false;
   }
   // si la página se recarga o se cierra en medio de una lectura, la compra se cancela igual
   let compraAbierta = null;
   addEventListener('pagehide', () => {
+    if (guardarPendiente) { clearTimeout(guardarPendiente.id); guardarPendiente.run(); }   // lo pendiente de guardar no se pierde al recargar
     if (!compraAbierta) return;
     try {
       fetch(API + 'checkout/order/cancel/promo', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
@@ -1082,12 +1155,17 @@
     if (est === 'load') return enCola(() => {});      // ya está en la cola: esperar a que termine
     const gen = searchId;                              // si cambia la búsqueda, lo leído se descarta
     salas.set(key, { st: 'load' }); actualizarHorario(key);
+    // 3) si la búsqueda cambió, no queda "contando…" colgado
+    const soltar = () => { if (salas.get(key)?.st === 'load') { salas.delete(key); actualizarHorario(key); } };
     await enCola(async () => {
-      if (gen !== searchId) return;
+      if (gen !== searchId) return soltar();
       let res;
-      try { res = { st: 'ok', r: await leerSala(show), at: new Date() }; }
-      catch (e) { res = { st: 'err', msg: e.message }; }
-      if (gen !== searchId) return;
+      if (!(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
+      else {
+        try { res = { st: 'ok', r: await leerSala(show), at: new Date() }; }
+        catch (e) { res = { st: 'err', msg: e.message }; }
+      }
+      if (gen !== searchId) return soltar();
       salas.set(key, res);
       actualizarHorario(key);
       guardarCache();
@@ -1105,17 +1183,22 @@
     for (const k of keys) {
       if (id !== countId) return;
       if (salas.get(k)?.st !== 'ok') await contarUna(k);   // la pudo haber leído "Ver sala" mientras tanto
+      if (compraAbierta) {                                   // no se pudo cancelar una: no seguir abriendo
+        countId++; counting = null;
+        countMsg = 'Frené el conteo: no pude cancelar una compra de prueba en Movie (no se paga y Movie la libera sola). Tocá Contar en un rato.';
+        render(); announce(countMsg); return;
+      }
       if (id !== countId) return;
       counting.done++;
       const p = $('countProg'); if (p) p.textContent = `Contando asientos… ${counting.done} de ${counting.total}`;
       setBarra('countBar', counting.done, counting.total);
       if (counting.done % Math.max(1, Math.ceil(keys.length / 4)) === 0 && counting.done < keys.length) announce(`Contando asientos… ${counting.done} de ${counting.total}`);
-      await sleep(250);
+      await sleep(120);   // respiro corto entre salas para no saturar a Movie
     }
     const errs = keys.filter((k) => salas.get(k)?.st === 'err').length;
     counting = null;
     countMsg = `Listo: ${keys.length - errs} funciones contadas${errs ? `, ${errs} sin datos` : ''}.`;
-    pausaClic = Date.now() + 700;   // la lista se reordena: evitar que un toque caiga en otra fila
+    pausaClic = Date.now() + 400;   // la lista se reordena: evitar que un toque caiga en otra fila
     render();
     announce(countMsg + ' ' + (resumenMejor() || ''));
   }
@@ -1176,7 +1259,8 @@
         <div class="pick sk">&nbsp;</div>
         <div class="skMap"><span>Leyendo la sala…</span></div>`;
       await contarUna(key);
-      if (!dlg.open || dlg.dataset.key !== key) return;
+      if (!dlg.open || dlg.dataset.key !== key || !showsByKey.has(key)) return;
+      if (!salas.has(key)) { dlg.close(); return; }   // se descartó porque cambió la búsqueda
     }
     pintarSala(key);
   }
@@ -1185,7 +1269,7 @@
     const show = showsByKey.get(key), s = salas.get(key), qty = qtyNow();
     const dlg = $('sala');
     if (!s || s.st !== 'ok') { $('salaBody').innerHTML = `<p class="status err">No pude leer la sala (${esc(s?.msg || 'sin respuesta')}).</p>`; return; }
-    const pintado = key + '|' + qty + '|' + s.at.getTime();
+    const pintado = key + '|' + qty + '|' + s.at.getTime() + '|' + (okPorKey.get(key) || []).join(',');
     if (dlg.dataset.painted === pintado) return;          // nada cambió: no redibujar
     dlg.dataset.painted = pintado;
 
@@ -1248,14 +1332,14 @@
     return `<div class="eleccion">
       <h3>Tu elección</h3>
       <p class="hint">${extInstalada()
-        ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado:`
+        ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado (los asientos los elegís vos):`
         : tactil.matches
           ? `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (en la computadora, con la extensión, se marca solo):`
           : `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (o <button type="button" class="link" data-mk>instalá la extensión</button> para que se marque solo):`}</p>
       <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selPago ? selPago : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
       <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
     </div>
-    <div class="seguir"><a class="primary big" id="seguirBtn" href="${esc(link + '#mdd=' + b64url(JSON.stringify(seguir.datos)))}" data-base="${esc(link)}" target="_blank" rel="noopener">Continuar en Movie <svg class="i"><use href="#i-arrow"/></svg></a></div>`;
+    <div class="seguir"><a class="primary big" id="seguirBtn" href="${esc(link + '#mdd=' + b64url(JSON.stringify(seguir.datos)))}" data-base="${esc(link)}" target="_blank" rel="noopener">Continuar en Movie <svg class="i"><use href="#i-arrow"/></svg><span class="sr"> (se abre en otra pestaña)</span></a></div>`;
   }
   const b64url = (txt) => btoa(String.fromCharCode(...new TextEncoder().encode(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   // forma de pago para Movie: la última que usaste si sirve acá; si no, la primera de las que sirven
@@ -1263,9 +1347,20 @@
   $('salaBody').addEventListener('change', (e) => {
     if (e.target.id !== 'pagoSel') return;
     ls.set('pagoPref', e.target.value);
+    if ($('copiado')) $('copiado').textContent = '';
     seguir.datos.p = e.target.value;
     seguir.texto = seguir.texto.replace(/^Forma de pago: .*$/m, 'Forma de pago: ' + e.target.value);
     const a = $('seguirBtn'); a.href = a.dataset.base + '#mdd=' + b64url(JSON.stringify(seguir.datos));
+  });
+  // botón Atrás: con una ventana abierta, Atrás la cierra en vez de salir de la página
+  const marcarAtras = () => { if (!history.state?.capa) history.pushState({ capa: 1 }, ''); };
+  for (const d of document.querySelectorAll('dialog')) { const abrir = d.showModal.bind(d); d.showModal = () => { abrir(); marcarAtras(); }; }
+  addEventListener('popstate', () => {
+    const d = [...document.querySelectorAll('dialog')].reverse().find((x) => x.open && x.matches(':modal'));
+    if (d) d.close();
+    else if (!$('tour').hidden) terminarTour();
+    else return;
+    if (document.querySelector('dialog:modal') || !$('tour').hidden) marcarAtras();   // quedó otra abierta debajo
   });
   // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
   const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
@@ -1278,6 +1373,8 @@
     }
     if (e.target.closest('[data-mk]')) {
       $('extEstado').innerHTML = extInstalada() ? `<b class="ok">✓ Extensión instalada</b> (versión ${esc(document.documentElement.dataset.movieExt)}). Ya está: tocá <b>Continuar en Movie</b>.` : 'Todavía no está instalada en este navegador.';
+      $('extArchivo').hidden = location.protocol !== 'file:' || extInstalada();
+      $('extPasos').hidden = extInstalada();
       $('marcadorInfo').showModal(); $('marcadorInfo').querySelector('[data-cerrar-mk]').focus();
     }
     else if (e.target.closest('[data-cerrar-mk]') || e.target === $('marcadorInfo')) $('marcadorInfo').close();
@@ -1288,7 +1385,8 @@
   };
   $('salaBody').addEventListener('click', (e) => {
     if (e.target.closest('#copiarSel')) copiarSel();
-    else if (e.target.closest('#seguirBtn')) navigator.clipboard?.writeText(seguir.texto).catch(() => {});
+    const sb = e.target.closest('#seguirBtn');
+    if (sb) { if (Date.now() < (sb.bloqueo || 0)) e.preventDefault(); sb.bloqueo = Date.now() + 1500; }
   });
 
   // ---------- Resultados ----------
@@ -1328,6 +1426,7 @@
         ? `<div class="empty">No hay funciones con esas fechas, tipo de sala o idioma. Hay ${fueraRango} ocultas por esos filtros.</div>`
         : `<div class="empty">${selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`) + notes;
       if (foco) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
+      okPorKey = new Map(); if ($('sala').open && salas.get($('sala').dataset.key)?.st === 'ok') pintarSala($('sala').dataset.key);   // "Tu elección" sin formas de pago marcadas
       announce('No hay funciones con estos filtros.');
       return;
     }
@@ -1461,7 +1560,7 @@
   $('filter').addEventListener('input', renderMovies);
   $('go').addEventListener('click', () => { if (!ocupado) search(); });
   $('out').addEventListener('click', (e) => {
-    if (e.target.closest('[data-retry]')) return search(true);   // conserva los asientos ya contados
+    if (e.target.closest('[data-retry]')) return reintentarFallidas();   // solo lo que falló; los asientos contados quedan
     if (e.target.closest('[data-count]')) return contarTodas();
     if (e.target.closest('[data-stop]')) return stopCount();
     if (e.target.closest('[data-ideal]')) { soloIdeales = e.target.closest('[data-ideal]').checked; return render(); }
@@ -1480,14 +1579,15 @@
     d.close();
   });
   $('sala').addEventListener('close', () => {
+    if (salas.get($('sala').dataset.key)?.st !== 'ok') { $('salaBody').innerHTML = ''; $('sala').dataset.painted = ''; }   // no queda "Leyendo…" guardado
     marcarFila(null);
     const k = $('sala').dataset.key;
     const row = k && $('out').querySelector(`button.frow[data-key="${CSS.escape(k)}"]`);
     if (row) row.focus({ preventScroll: true });
     $('sala').dataset.key = '';
   });
-  $('cinema').addEventListener('change', () => { searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
-  $('reload').addEventListener('click', async () => { const had = !!scan; wiz.pre = null; await loadMovies(); if (had && current) search(); });
+  $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
+  $('reload').addEventListener('click', async () => { const had = !!scan; wiz.pre = null; await loadMovies(); if (had && current) search(true); });
 
   $('autoCount').checked = ls.get('autoCount', false);
   $('autoCount').addEventListener('change', () => ls.set('autoCount', $('autoCount').checked));
@@ -1538,6 +1638,14 @@
   function anticipar() {
     if (!wiz.movie || (wiz.pre?.movieId === wiz.movie && Date.now() - wiz.pre.at < 5 * 60e3)) return;
     const m = movies.find((x) => x.id === wiz.movie);
+    // ¿ya está todo traído (panel con "Todos" o caché fresca)? entonces no se pide nada
+    let ya = scan && scan.movie.id === m.id && scan.clave === claveCache(m.id, '') && Date.now() - scan.at < GRACIA_FUNCIONES ? scan : null;
+    if (!ya) { try { const d = JSON.parse(localStorage.getItem(claveCache(m.id, '')) || 'null'); if (d && Array.isArray(d.shows) && Date.now() - d.at < GRACIA_FUNCIONES) ya = d; } catch {} }
+    if (ya) {
+      wiz.pre = { movieId: m.id, shows: ya.shows, done: true, n: 0, t: 0, at: ya.at, fechas: [...new Set(ya.shows.map((x) => ddmmAIso(x.date)))].sort() };
+      wiz.pre.promise = Promise.resolve(ya.shows);
+      return;
+    }
     const pre = { movieId: m.id, shows: null, done: false, n: 0, t: 0, at: Date.now() };
     wiz.pre = pre;
     pre.promise = traerFunciones(m, '', { stale: () => wiz.pre !== pre,
@@ -1548,7 +1656,7 @@
         if (pre.esperando) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); }
       } })
       .then((sh) => { if (wiz.pre !== pre || !sh) return; pre.shows = sh; pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); })
-      .catch(() => { if (wiz.pre === pre) { pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); } });
+      .catch(() => { if (wiz.pre === pre) { pre.done = true; if ($('wiz').open && (wiz.paso === P_SALA || wiz.paso === 1)) pintarAsistente(false); } });
   }
   // funciones traídas que entran en lo elegido hasta ahora (complejo y fechas)
   function candidatas() {
@@ -1559,12 +1667,12 @@
 
   function abrirAsistente() {
     if (!movies.length) { status('Todavía no pude leer la cartelera de Movie. Tocá Actualizar y probá de nuevo.', true); return; }
-    Object.assign(wiz, { paso: 0, movie: current?.id || null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
+    Object.assign(wiz, { pasoPintado: 0, bloqueo: 0, paso: 0, movie: current?.id || null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
       rango: 'todas', desde: $('desde').value, hasta: $('hasta').value });
     for (const t of ['hoy', 'manana', 'finde', 'todas']) { const [a, b] = rangoDe(t); if (a === wiz.desde && b === wiz.hasta) wiz.rango = t; }
     if (wiz.rango === 'todas' && (wiz.desde || wiz.hasta)) wiz.rango = 'otra';
     // paso 4: todo arranca desmarcado; marcar algo filtra, no marcar nada = todas
-    wiz.selTipo = new Set(); wiz.selIdioma = new Set(); wiz.selPago = new Set();
+    { const g = ls.get('wizSel', {}); wiz.selTipo = new Set(g.tipo || []); wiz.selIdioma = new Set(g.idioma || []); wiz.selPago = new Set(g.pago || []); }
     $('wizNoMostrar').checked = !!ls.get('wizOff', false);
     anticipar();
     pintarAsistente();
@@ -1572,6 +1680,7 @@
   }
 
   function pintarAsistente(enfocar = true) {
+    if (wiz.paso !== wiz.pasoPintado) { wiz.pasoPintado = wiz.paso; wiz.bloqueo = Date.now() + 280; wiz.bx = wiz.px; wiz.by = wiz.py; }   // un doble toque no cae en el paso nuevo
     const m = movies.find((x) => x.id === wiz.movie);
     $('wizStep').textContent = `Paso ${wiz.paso + 1} de ${PASOS.length}${OPCIONAL.has(wiz.paso) ? ' · opcional' : ''}`;
     $('wizTitle').innerHTML = `<span class="sr">Paso ${wiz.paso + 1} de ${PASOS.length}: </span>${esc(PASOS[wiz.paso])}`;
@@ -1592,14 +1701,18 @@
     } else if (wiz.paso === 1) {
       // con las fechas de la película ya conocidas, solo se puede elegir lo que tiene funciones
       const fs = wiz.pre?.movieId === wiz.movie ? wiz.pre.fechas : null;
-      const hay = (k) => { if (!fs || k === 'todas' || k === 'otra') return true; const [a, b] = rangoDe(k); return fs.some((d) => d >= a && d <= b); };
+      const fallo = wiz.pre?.movieId === wiz.movie && wiz.pre.done && !wiz.pre.fechas;   // Movie no respondió: no se sabe, se deja elegir
+      const hay = (k) => { if (k === 'todas' || k === 'otra' || fallo) return true; if (!fs) return null; const [a, b] = rangoDe(k); return fs.some((d) => d >= a && d <= b); };
       if (fs && !hay(wiz.rango)) wiz.rango = 'todas';
-      const op = (k, t, sub) => hay(k)
+      const op = (k, t, sub) => hay(k) === null
+        ? `<button type="button" class="wtile off" role="radio" aria-disabled="true" aria-checked="false" tabindex="-1"><b>${t}</b><span>Revisando…</span></button>`
+        : hay(k)
         ? `<button type="button" class="wtile" role="radio" data-rango-w="${k}" aria-checked="${wiz.rango === k}"><b>${t}</b><span>${sub}</span></button>`
         : `<button type="button" class="wtile off" role="radio" aria-disabled="true" aria-checked="false" tabindex="-1"><b>${t}</b><span>Sin funciones</span></button>`;
       const [h] = rangoDe('hoy'), [mn] = rangoDe('manana'), [fa, fb] = rangoDe('finde');
       const minF = fs?.[0] || iso(new Date()), maxF = fs?.[fs.length - 1] || '';
-      const aviso = !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
+      const aviso = fallo ? '<p class="wnote">No pude revisar qué días tiene funciones (Movie no respondió). Elegí igual y se busca al final.</p>'
+        : !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
         : !fs.length ? '<p class="wnote">Esta película todavía no tiene funciones publicadas.</p>'
         : fs[0] > iso(new Date()) ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
         : `<p class="wnote">Hay funciones hasta el <b>${fechaTxt(maxF)}</b></p>`;
@@ -1680,12 +1793,11 @@
     const chip = (attr, v, label, extra, on) => `<button type="button" class="chip big" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}${extra ? ` <small>${esc(typeof extra === 'number' ? `${extra} ${extra === 1 ? 'función' : 'funciones'}` : extra)}</small>` : ''}</button>`;
     const hayIV = [...tipos.keys()].some((t) => /\bIV\b/.test(t));
     const grupo = (titulo, id, cuerpo, extra = '') => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-limpiar="${id}" aria-label="${titulo}: quitar lo marcado">Limpiar</button>${extra}</div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
-    return `<p class="wnote" style="margin-bottom:14px">${cs.length} funciones con lo elegido. Marcá solo lo que te importa; lo que no marques, vale todo.</p>` +
+    return `<p class="wnote" style="margin-bottom:6px">${cs.length} funciones con lo elegido. Marcá solo lo que te importa; lo que no marques, vale todo.</p><p class="wcuenta" id="wizCuenta" role="status">${cuentaSalaPago()}</p>` +
       (tipos.size > 1 ? grupo('Tipo de sala', 'wgTipo', [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-wtipo', t, t, n, wiz.selTipo.has(t))).join(''),
         hayIV ? '<button type="button" class="link ivBtn" data-iv>¿No sabés lo que es IV?</button>' : '') : '') +
       (idiomas.size > 1 ? grupo('Idioma', 'wgIdioma', [...idiomas].sort().map(([i, n]) => chip('data-widioma', i, NOMBRE_IDIOMA[i] || i, n, wiz.selIdioma.has(i))).join('')) : '') +
-      grupo('Formas de pago', 'wgPago', nombres.map((n) => chip('data-wpay', n, n, tope.get(n), wiz.selPago.has(n))).join('')) +
-      `<p class="wcuenta" id="wizCuenta" role="status">${cuentaSalaPago()}</p>`;
+      grupo('Formas de pago', 'wgPago', nombres.map((n) => chip('data-wpay', n, n, tope.get(n), wiz.selPago.has(n))).join(''));
   }
   // cuántas funciones quedan con lo marcado en el paso 4 (vacío = todas)
   function cuentaSalaPago() {
@@ -1722,10 +1834,11 @@
       ls.set('tiposOff', wiz.selTipo.size ? [...tipos].filter((t) => !wiz.selTipo.has(t)) : []);
       ls.set('idiomasOff', wiz.selIdioma.size ? [...idiomas].filter((i) => !wiz.selIdioma.has(i)) : []);
       ls.set('pays', wiz.selPago.size ? [...wiz.selPago] : [...pagos]);
+      ls.set('wizSel', { tipo: [...wiz.selTipo], idioma: [...wiz.selIdioma], pago: [...wiz.selPago] });
     }
     const pre = wiz.pre;
     if (!pre || pre.movieId !== current?.id || Date.now() - pre.at > 5 * 60e3) return search();
-    searchId++; countId++; counting = null; countMsg = ''; salas.clear(); ls.set('cinema', wiz.cinema);
+    searchId++; countId++; counting = null; countMsg = ''; ls.set('cinema', wiz.cinema);   // las salas ya contadas de esta película quedan
     const id = searchId, movie = current, cine = wiz.cinema;
     const usar = () => {
       if (id !== searchId) return;                 // el usuario ya hizo otra búsqueda
@@ -1742,7 +1855,14 @@
     pre.promise.finally(() => { pre.esperando = false; if (id === searchId) setBusy(false); usar(); });
   }
 
+  // doble toque: se ignora solo un segundo toque enseguida y casi en el mismo lugar (el teclado nunca se bloquea)
+  const dobleToque = (e) => e.detail > 0 && Date.now() < (wiz.bloqueo || 0) && Math.hypot(e.clientX - (wiz.bx ?? -999), e.clientY - (wiz.by ?? -999)) < 40;
+  $('wiz').addEventListener('pointerdown', (e) => {
+    wiz.px = e.clientX; wiz.py = e.clientY;
+    if (Math.hypot(e.clientX - (wiz.bx ?? -999), e.clientY - (wiz.by ?? -999)) >= 40) wiz.bloqueo = 0;   // tocó en otro lado: no es doble toque
+  }, true);
   $('wizBody').addEventListener('click', (e) => {
+    if (dobleToque(e)) return;
     const ch = e.target.closest('[data-wtipo], [data-widioma], [data-wpay]');
     if (ch) {
       const [set, v] = ch.dataset.wtipo != null ? [wiz.selTipo, ch.dataset.wtipo] : ch.dataset.widioma != null ? [wiz.selIdioma, ch.dataset.widioma] : [wiz.selPago, ch.dataset.wpay];
@@ -1799,7 +1919,8 @@
   });
   $('wizResumen').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) { wiz.paso = Number(b.dataset.ir); pintarAsistente(); } });
   $('wizBack').addEventListener('click', () => { wiz.paso = Math.max(0, wiz.paso - 1); pintarAsistente(); });
-  $('wizNext').addEventListener('click', () => { if (wiz.paso < PASOS.length - 1) { wiz.paso++; pintarAsistente(); } else terminarAsistente(); });
+  $('wizNext').addEventListener('click', (e) => {
+    if (dobleToque(e)) return; if (wiz.paso < PASOS.length - 1) { wiz.paso++; pintarAsistente(); } else terminarAsistente(); });
   $('wizSkip').addEventListener('click', () => $('wiz').close());
   $('wiz').addEventListener('close', () => {
     if (!wiz.terminando && wiz.pre && !wiz.pre.esperando) wiz.pre = null;   // se cerró sin buscar: no seguir trayendo
@@ -1827,8 +1948,8 @@
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
-        ? 'Ya tenés la extensión Completar en Movie: al tocar Continuar en Movie en una sala, Movie se abre con todo marcado. Solo te queda tocar COMPRAR.'
-        : 'Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en Movie en una sala, Movie se abre con complejo, día, hora, pago y entradas ya marcados. Cuando termine el tutorial, tocá este botón y te explico cómo (son 4 pasos).' },
+        ? 'Ya tenés la extensión Completar en Movie: al tocar Continuar en Movie en una sala, Movie se abre con todo marcado. Solo te queda elegir los asientos y tocar COMPRAR.'
+        : 'Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en Movie en una sala, Movie se abre con complejo, día, hora, pago y entradas ya marcados. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.' },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
   const TOUR_MS = 6500;
@@ -1839,7 +1960,7 @@
     tour.origen = document.activeElement;   // para devolverle el foco al terminar
     tour.pasos = TOUR.filter((p) => { const el = document.querySelector(p.sel); return el && el.getClientRects().length; });
     if (!tour.pasos.length) return terminarTour();
-    $('tour').hidden = false;
+    $('tour').hidden = false; marcarAtras();
     document.body.classList.add('touring');
     document.querySelectorAll('body > header, body > main, body > footer').forEach((el) => (el.inert = true));   // lo de atrás no se puede usar
     irTour(0);
@@ -1851,6 +1972,7 @@
     const pausado = mantenerPausa && tour.paused;
     tour.i = i; tour.t0 = performance.now(); tour.el = 0; tour.paused = pausado;
     const p = tour.pasos[i];
+    { const txt = typeof p.d === 'function' ? p.d() : p.d; tour.ms = Math.max(TOUR_MS, txt.split(/\s+/).length * 260); }   // ~230 palabras por minuto
     const el = document.querySelector(p.sel);
     const target = p.up ? el.closest(p.up) || el : el;
     // en pantallas angostas va arriba, para que el cuadro entre debajo sin taparlo
@@ -1886,7 +2008,7 @@
     if ($('tour').hidden) return;
     if (tour.paused) tour.t0 = performance.now() - tour.el;   // en pausa, el tiempo no corre
     else tour.el = performance.now() - tour.t0;
-    const f = Math.min(1, tour.el / TOUR_MS);
+    const f = Math.min(1, tour.el / (tour.ms || TOUR_MS));
     $('tourBar').style.width = (f * 100) + '%';
     $('tourBarWrap').setAttribute('aria-valuenow', Math.round(f * 100));
     if (f >= 1 && !tour.paused) { if (tour.i < tour.pasos.length - 1) irTour(tour.i + 1); else return terminarTour(); }
@@ -1907,8 +2029,10 @@
   $('tourNext').addEventListener('click', () => (tour.i < tour.pasos.length - 1 ? irTour(tour.i + 1, true) : terminarTour()));
   $('tourPrev').addEventListener('click', () => tour.i > 0 && irTour(tour.i - 1, true));
   $('tourSkip').addEventListener('click', terminarTour);
-  $('tourPause').addEventListener('click', () => { tour.paused = !tour.paused; $('tourPause').textContent = tour.paused ? 'Seguir' : 'Pausar'; });
-  $('tourTip').addEventListener('mouseenter', () => { tour.paused = true; $('tourPause').textContent = 'Seguir'; });
+  $('tourPause').addEventListener('click', () => { tour.paused = tour.porHover ? true : !tour.paused; tour.porHover = false; $('tourPause').textContent = tour.paused ? 'Seguir' : 'Pausar'; });   // si lo pausó el mouse al entrar, "Pausar" lo deja pausado
+  $('tourTip').addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || tour.paused) return; tour.paused = true; tour.porHover = true; $('tourPause').textContent = 'Seguir'; });
+  $('tourTip').addEventListener('pointerleave', () => { tour.porHover = false; });
+  $('tourTip').addEventListener('focusin', (e) => { if (e.target.matches('button:focus-visible') && e.target.id !== 'tourPause') { tour.paused = true; $('tourPause').textContent = 'Seguir'; } });
   $('tour').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); terminarTour(); }
     else if (e.key === 'ArrowRight') $('tourNext').click();

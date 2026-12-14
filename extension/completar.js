@@ -19,6 +19,12 @@
   window.__mddHecho = true;
   // la elección viaja en base64url (solo letras, números, - y _): Movie no la altera
   let e; try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); e = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); } catch { aviso('No pude leer la elección del buscador.', false); return; }
+  // validar lo que viene en la dirección: solo textos cortos y una cantidad de 1 a 10
+  const texto = (v) => typeof v === 'string' && v.length <= 120;
+  if (!e || !['c', 'd', 'f', 'h', 't'].every((k) => texto(e[k])) || (e.p != null && !texto(e.p)) || (e.a != null && !texto(e.a))
+      || !Number.isInteger(e.q) || e.q < 1 || e.q > 10 || !/^\d{4}-\d{2}-\d{2}$/.test(e.f) || !/^\d{1,2}:\d{2}$/.test(e.h)) {
+    aviso('La elección del buscador no es válida.', false); return;
+  }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // lo que viene en la dirección no se toma como HTML
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
   const visible = (x) => x && x.offsetParent !== null;
@@ -27,7 +33,7 @@
   const esperar = async (fn, ms = 8000) => { for (let t = 0; t < ms; t += 200) { const v = fn(); if (v) return v; await dormir(200); } return null; };
   const elegir = async (sel, fn, que) => {
     const o = await esperar(() => [...sel.options].find((o) => fn(o.text.trim())));
-    if (!o) throw new Error(`no encontré ${esc(que)}`);
+    if (!o) throw new Error(`no encontré ${que}`);
     sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
     await dormir(600);
   };
@@ -71,6 +77,6 @@
     const faltan = inp && +inp.value !== e.q ? ` <b>Ojo:</b> quedaron ${esc(inp.value)} entradas (Movie no deja más con esa forma de pago).` : '';
     aviso(`<b>Listo.</b> Revisá y tocá <b>COMPRAR</b>.${faltan}${e.a ? `<br>En los asientos elegí: <b>${esc(e.a)}</b>` : ''}`);
   } catch (err) {
-    aviso(`No pude completar todo: ${err.message}. Lo que falta marcalo a mano.`, false);
+    aviso(`No pude completar todo: ${esc(err.message)}. Lo que falta marcalo a mano.`, false);   // todo texto que venga de la dirección se escapa al mostrarlo
   }
 })();
