@@ -10,7 +10,7 @@ Buscador de películas en Movie (Montevideo): muestra en qué días y funciones 
 
 **Sin internet de por medio:** abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
 
-Al entrar se abre un asistente de cinco pasos:
+La primera vez, un **tutorial guiado** muestra cada parte de la página (avanza solo y se puede saltar; el botón **?** lo vuelve a mostrar). Después se abre un asistente de cinco pasos:
 
 1. **Buscá tu peli**
 2. **Elegí la fecha**: Hoy, Mañana, Este finde, Toda la cartelera o fechas a elección.

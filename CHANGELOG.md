@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.2.0 — 2026-12-14
+- Nuevo: **tutorial guiado** en la primera visita. Resalta cada parte de la página (película, filtros, contar asientos, resultados, sala, asistente) con una explicación corta y avanza solo, con una barrita de tiempo por paso. Se pausa al pasar el mouse; se puede ir adelante y atrás (también con las flechas) o saltarlo (Esc). Al terminar abre el asistente.
+- Botón **?** en la cabecera para volver a verlo.
+
 ## 2.1.1 — 2026-12-14
 - Barrita de carga con porcentaje en todo lo que avanza de a pasos: buscar funciones, contar asientos y la carga del asistente. El lector de pantalla también lee el porcentaje.
 - Arreglo: la barra de búsqueda compartía estilo con la mini barra de ideales y quedaba de 54 px.

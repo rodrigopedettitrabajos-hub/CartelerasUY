@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.1.1">
+<meta name="version" content="2.2.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -231,6 +231,25 @@
   input[type=date] { padding: 7px 8px; }
   .quick { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
   .quick .link[aria-pressed=true] { color: #fff; background: var(--pink-tint); }
+  /* tutorial guiado */
+  .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
+  #tour { position: fixed; inset: 0; z-index: 50; }
+  .tourShade { position: absolute; inset: 0; }
+  .tourHole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.74); outline: 2px solid var(--pink-text); outline-offset: 2px; transition: all .3s ease-out; pointer-events: none; }
+  .tourTip { position: fixed; width: min(360px, calc(100vw - 28px)); background: var(--card); border: 1px solid var(--pink-text); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: left .3s ease-out, top .3s ease-out; }
+  .tourTip:focus { outline: none; }
+  .tourTop { display: flex; justify-content: space-between; align-items: center; margin: -4px -8px 2px 0; }
+  .tourStep { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: .6px; }
+  .tourTip h2 { margin: 2px 0 6px; font-size: 18px; }
+  .tourTip p { margin: 0 0 12px; font-size: 14px; color: var(--text); line-height: 1.5; }
+  .tourBar { height: 4px; border-radius: 2px; background: #2e2e2e; overflow: hidden; margin-bottom: 12px; }
+  .tourBar i { display: block; height: 100%; width: 0; background: var(--pink-text); }
+  .tourNav { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .tourNav > span { display: flex; gap: 8px; }
+  .tourNav .primary { width: auto; margin: 0; padding: 8px 16px; }
+  .tourNav .ghost { padding: 7px 12px; font-size: 13px; }
+  .tourNav .ghost:disabled { opacity: .4; cursor: default; }
+  @media (prefers-reduced-motion: reduce) { .tourHole, .tourTip { transition: none; } }
   /* asistente */
   dialog#wiz { width: min(1040px, calc(100vw - 24px)); height: min(820px, calc(100vh - 24px)); padding: 0; border: 1px solid var(--border-2); border-radius: 16px;
                background: var(--bg); color: var(--text); display: none; flex-direction: column; }
@@ -319,6 +338,7 @@
 <header>
   <h1>m<b>o</b>vie · días disponibles <span class="ver" id="ver" title="Versión del buscador"></span></h1>
   <span class="meta" id="meta">Cargando cartelera…</span>
+  <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg>Actualizar</button>
 </header>
@@ -385,6 +405,18 @@
 </dialog>
   <aside id="salaVacia" aria-hidden="true"><b>Sala</b>Tocá un horario de la lista para ver la sala acá.</aside>
 </main>
+
+<div id="tour" hidden>
+  <div class="tourShade"></div>
+  <div class="tourHole" id="tourHole" aria-hidden="true"></div>
+  <div class="tourTip" id="tourTip" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText" tabindex="-1">
+    <div class="tourTop"><span class="tourStep" id="tourStep"></span><button type="button" class="link" id="tourSkip">Saltar tutorial</button></div>
+    <h2 id="tourTitle"></h2>
+    <p id="tourText" aria-live="polite"></p>
+    <div class="tourBar" id="tourBarWrap" role="progressbar" aria-label="Tiempo de este paso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="tourBar"></i></div>
+    <div class="tourNav"><button type="button" class="link" id="tourPause">Pausar</button><span><button type="button" class="ghost" id="tourPrev">Anterior</button><button type="button" class="primary" id="tourNext">Siguiente</button></span></div>
+  </div>
+</div>
 
 <dialog id="wiz" aria-labelledby="wizTitle">
   <div class="wizTop">
@@ -767,7 +799,11 @@
     movies.sort((a, b) => a.title.localeCompare(b.title, 'es'));
     $('meta').textContent = movies.length + ' películas · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
     renderMovies();
-    if (!ls.get('wizOff', false) && !scan && !wizMostrado) { wizMostrado = true; setTimeout(abrirAsistente, 0); }
+    if (!wizMostrado && !scan) {
+      wizMostrado = true;
+      const asistente = () => { if (!ls.get('wizOff', false)) abrirAsistente(); };
+      setTimeout(() => (ls.get('tourDone', false) ? asistente() : iniciarTour(asistente)), 0);
+    }
     const last = current?.id || ls.get('movie');
     if (last && movies.some((m) => m.id === last)) pickMovie(last);
   }
@@ -1489,6 +1525,103 @@
   $('wizSkip').addEventListener('click', () => $('wiz').close());
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
   $('openWiz').addEventListener('click', abrirAsistente);
+
+
+  // ---------- Tutorial guiado (primera visita; avanza solo, se puede saltar) ----------
+  const TOUR = [
+    { sel: 'header h1', t: 'Bienvenido', d: 'Este buscador te dice en qué días y funciones de Movie hay lugar para tu forma de pago, y cuáles son los mejores asientos. Te muestro cómo se usa en unos segundos.' },
+    { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
+    { sel: 'main > aside section:nth-of-type(2)', t: 'Complejo, entradas y fechas', d: 'Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas). Después tocá Buscar funciones.' },
+    { sel: '#autoCount', up: '.opt', t: 'Contar asientos', d: 'Con esta casilla, al buscar también se cuentan los asientos libres de cada sala. Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.' },
+    { sel: '#resultsArea', t: 'Los resultados', d: 'Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. A la izquierda vas a poder filtrar por tipo de sala, idioma y forma de pago.' },
+    { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#openWiz', t: 'El asistente', d: 'Si preferís ir paso a paso, el asistente hace la búsqueda por vos. Ahora se abre para que hagas la primera.' },
+  ];
+  const TOUR_MS = 6500;
+  const tour = { i: 0, t0: 0, paused: false, raf: 0, fin: null, pasos: [] };
+
+  function iniciarTour(alTerminar) {
+    tour.fin = alTerminar || null;
+    tour.pasos = TOUR.filter((p) => { const el = document.querySelector(p.sel); return el && el.getClientRects().length; });
+    if (!tour.pasos.length) return terminarTour();
+    $('tour').hidden = false;
+    document.body.classList.add('touring');
+    irTour(0);
+    tick();
+  }
+
+  function irTour(i) {
+    tour.i = i; tour.t0 = performance.now(); tour.el = 0; tour.paused = false;
+    const p = tour.pasos[i];
+    const el = document.querySelector(p.sel);
+    const target = p.up ? el.closest(p.up) || el : el;
+    // en pantallas angostas va arriba, para que el cuadro entre debajo sin taparlo
+    target.scrollIntoView({ block: innerWidth < 700 ? 'start' : 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
+    $('tourStep').textContent = `${i + 1} de ${tour.pasos.length}`;
+    $('tourTitle').textContent = p.t;
+    $('tourText').textContent = p.d;
+    $('tourPrev').disabled = i === 0;
+    $('tourNext').textContent = i === tour.pasos.length - 1 ? 'Empezar' : 'Siguiente';
+    $('tourPause').textContent = 'Pausar';
+    setTimeout(() => ubicarTour(target), reduced.matches ? 0 : 320);
+    ubicarTour(target);
+    $('tourTip').focus({ preventScroll: true });
+  }
+
+  function ubicarTour(target) {
+    const r = target.getBoundingClientRect(), pad = 8;
+    const hole = $('tourHole');
+    Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
+    const tip = $('tourTip'), tw = tip.offsetWidth, th = tip.offsetHeight, vw = innerWidth, vh = innerHeight, m = 14;
+    let x, y;
+    if (r.right + m + tw < vw) { x = r.right + m; y = r.top; }                 // a la derecha
+    else if (r.left - m - tw > 0) { x = r.left - m - tw; y = r.top; }          // a la izquierda
+    else if (r.bottom + m + th < vh) { x = r.left; y = r.bottom + m; }         // abajo
+    else { x = r.left; y = Math.max(m, r.top - m - th); }                      // arriba
+    tip.style.left = Math.max(m, Math.min(x, vw - tw - m)) + 'px';
+    tip.style.top = Math.max(m, Math.min(y, vh - th - m)) + 'px';
+  }
+
+  function tick() {
+    cancelAnimationFrame(tour.raf);
+    if ($('tour').hidden) return;
+    if (tour.paused) tour.t0 = performance.now() - tour.el;   // en pausa, el tiempo no corre
+    else tour.el = performance.now() - tour.t0;
+    const f = Math.min(1, tour.el / TOUR_MS);
+    $('tourBar').style.width = (f * 100) + '%';
+    $('tourBarWrap').setAttribute('aria-valuenow', Math.round(f * 100));
+    if (f >= 1 && !tour.paused) { if (tour.i < tour.pasos.length - 1) irTour(tour.i + 1); else return terminarTour(); }
+    tour.raf = requestAnimationFrame(tick);
+  }
+
+  function terminarTour() {
+    cancelAnimationFrame(tour.raf);
+    $('tour').hidden = true;
+    document.body.classList.remove('touring');
+    ls.set('tourDone', true);
+    const fin = tour.fin; tour.fin = null;
+    if (fin) fin();
+  }
+
+  $('tourNext').addEventListener('click', () => (tour.i < tour.pasos.length - 1 ? irTour(tour.i + 1) : terminarTour()));
+  $('tourPrev').addEventListener('click', () => tour.i > 0 && irTour(tour.i - 1));
+  $('tourSkip').addEventListener('click', terminarTour);
+  $('tourPause').addEventListener('click', () => { tour.paused = !tour.paused; $('tourPause').textContent = tour.paused ? 'Seguir' : 'Pausar'; });
+  $('tourTip').addEventListener('mouseenter', () => { tour.paused = true; $('tourPause').textContent = 'Seguir'; });
+  $('tour').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); terminarTour(); }
+    else if (e.key === 'ArrowRight') $('tourNext').click();
+    else if (e.key === 'ArrowLeft') $('tourPrev').click();
+    else if (e.key === 'Tab') {   // el foco queda dentro del cuadro
+      const f = [...$('tourTip').querySelectorAll('button:not(:disabled)')];
+      const i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+  });
+  addEventListener('resize', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } });
+  addEventListener('scroll', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } }, { passive: true });
+  $('openTour').addEventListener('click', () => { if ($('wiz').open) $('wiz').close(); iniciarTour(); });
 
   limpiarCache();
   $('ver').textContent = 'v' + VERSION;
