@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.3.0">
+<meta name="version" content="2.3.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -918,6 +918,7 @@
     const stale = () => id !== searchId;
     ls.set('cinema', cinemaId);
     $('go').disabled = true; status('Buscando funciones…'); progress(0, 1);
+    $('out').innerHTML = '<div class="empty">Buscando funciones…</div>';
     try {
       const shows = await traerFunciones(movie, cinemaId, { stale, onProgress: (n, t) => { if (!stale()) { status(`Revisando formas de pago… ${n} de ${t}`); progress(n, t); } } });
       if (!shows || stale()) return;
@@ -1356,7 +1357,11 @@
     const m = movies.find((x) => x.id === wiz.movie);
     const pre = { movieId: m.id, shows: null, done: false, n: 0, t: 0 };
     wiz.pre = pre;
-    traerFunciones(m, '', { stale: () => wiz.pre !== pre, onProgress: (n, t) => { pre.n = n; pre.t = t; const el = $('wizPre'); if (el) el.textContent = `Revisando funciones… ${n} de ${t}`; setBarra('wizBar', n, t); } })
+    pre.promise = traerFunciones(m, '', { stale: () => wiz.pre !== pre, onProgress: (n, t) => {
+        pre.n = n; pre.t = t;
+        const el = $('wizPre'); if (el) el.textContent = `Revisando funciones… ${n} de ${t}`; setBarra('wizBar', n, t);
+        if (pre.esperando) { status(`Revisando formas de pago… ${n} de ${t}`); progress(n, t); }
+      } })
       .then((sh) => { if (wiz.pre !== pre || !sh) return; pre.shows = sh; pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); })
       .catch(() => { if (wiz.pre === pre) { pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); } });
   }
@@ -1496,10 +1501,22 @@
     ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value }); marcarAtajo();
     $('autoCount').checked = wiz.contar; ls.set('autoCount', wiz.contar); ls.set('autoCountSet', true);
     if (wiz.pre?.done) { ls.set('tiposOff', [...wiz.tiposOff]); ls.set('idiomasOff', [...wiz.idiomasOff]); if (wiz.pays) ls.set('pays', [...wiz.pays]); }
-    if (wiz.pre?.done && wiz.pre.shows && wiz.pre.movieId === current?.id) {
-      searchId++; countId++; counting = null; countMsg = ''; salas.clear(); ls.set('cinema', wiz.cinema);
-      aplicarFunciones(current, wiz.cinema, wiz.cinema ? wiz.pre.shows.filter((x) => x.cinemaId === wiz.cinema) : wiz.pre.shows);
-    } else search();
+    const pre = wiz.pre;
+    if (!pre || pre.movieId !== current?.id) return search();
+    searchId++; countId++; counting = null; countMsg = ''; salas.clear(); ls.set('cinema', wiz.cinema);
+    const id = searchId, movie = current, cine = wiz.cinema;
+    const usar = () => {
+      if (id !== searchId) return;                 // el usuario ya hizo otra búsqueda
+      if (!pre.shows) return search();             // la carga anticipada falló: buscar de nuevo
+      aplicarFunciones(movie, cine, cine ? pre.shows.filter((x) => x.cinemaId === cine) : pre.shows);
+    };
+    if (pre.done) return usar();
+    // todavía está trayendo: se espera esa misma carga y se muestra su avance
+    pre.esperando = true;
+    $('out').innerHTML = '<div class="empty">Buscando funciones…</div>';
+    status(pre.t ? `Revisando formas de pago… ${pre.n} de ${pre.t}` : 'Buscando funciones…'); progress(pre.n, pre.t || 1);
+    $('go').disabled = true;
+    pre.promise.finally(() => { pre.esperando = false; if (id === searchId) $('go').disabled = false; usar(); });
   }
 
   $('wizBody').addEventListener('click', (e) => {
