@@ -6,7 +6,9 @@ Buscador de películas en Movie (Montevideo): muestra en qué días y funciones 
 
 ## Cómo usarlo
 
-Abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
+**En línea:** https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/ (funciona también en el celular).
+
+**Sin internet de por medio:** abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
 
 Al entrar se abre un asistente de cinco pasos:
 
@@ -38,6 +40,7 @@ El conteo hace lo mismo que la web cuando tocás "Siguiente": abre una compra de
 | Archivo | Qué es |
 |---|---|
 | `movie-buscador.html` | El buscador completo, en un solo archivo, sin dependencias. |
+| `index.html` | Redirige al buscador (para la dirección corta de GitHub Pages). |
 | `test-core.mjs` | Tests de la lógica (filtros, zonas de la sala, mejor bloque, tipos de sala). |
 | `CHANGELOG.md` | Historial de versiones. |
 | `Buscador Movie - Como funciona.pdf` | Guía de uso con capturas. |
