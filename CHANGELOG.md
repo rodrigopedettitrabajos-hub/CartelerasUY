@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.3.0 — 2026-12-14
+- Nuevo: botón **"¿No sabés lo que es IV?"** junto a "Tipo de sala" (en el asistente y en el panel), cuando la película tiene funciones Infinity Vision. Abre una explicación corta: qué es el sello, qué exige a la sala, cómo aparece (2D IV, 3D IV, 4D IV) y cuándo conviene.
+
 ## 2.2.0 — 2026-12-14
 - Nuevo: **tutorial guiado** en la primera visita. Resalta cada parte de la página (película, filtros, contar asientos, resultados, sala, asistente) con una explicación corta y avanza solo, con una barrita de tiempo por paso. Se pausa al pasar el mouse; se puede ir adelante y atrás (también con las flechas) o saltarlo (Esc). Al terminar abre el asistente.
 - Botón **?** en la cabecera para volver a verlo.

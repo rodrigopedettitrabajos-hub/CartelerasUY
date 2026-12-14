@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.2.0">
+<meta name="version" content="2.3.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -231,6 +231,18 @@
   input[type=date] { padding: 7px 8px; }
   .quick { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
   .quick .link[aria-pressed=true] { color: #fff; background: var(--pink-tint); }
+  /* explicación IV */
+  dialog#ivInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+  dialog#ivInfo::backdrop { background: rgba(0,0,0,.7); }
+  .ivBody { padding: 14px 18px 18px; font-size: 14px; line-height: 1.55; }
+  .ivBody p { margin: 0 0 10px; }
+  .ivLead { font-size: 15px; }
+  .ivBody h3 { font-size: 14px; margin: 16px 0 4px; color: var(--pink-text); }
+  .ivList { list-style: none; padding: 0; margin: 6px 0 4px; display: grid; gap: 8px; }
+  .ivList li { background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
+  .ivList b { display: block; }
+  .ivList span { color: var(--text-2); font-size: 13px; }
+  .ivBtn { font-size: 12px; }
   /* tutorial guiado */
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
   #tour { position: fixed; inset: 0; z-index: 50; }
@@ -378,7 +390,7 @@
     </section>
 
     <section class="panel hidden" id="salaBox" aria-labelledby="tipoTitle">
-      <div class="payHead"><span class="lbl" id="tipoTitle">Tipo de sala</span></div>
+      <div class="payHead"><span class="lbl" id="tipoTitle">Tipo de sala</span><button type="button" class="link ivBtn" data-iv hidden>¿No sabés lo que es IV?</button></div>
       <div class="chips" id="tipos" role="group" aria-labelledby="tipoTitle"></div>
       <div class="payHead" style="margin-top:12px"><span class="lbl" id="idiomaTitle">Idioma</span></div>
       <div class="chips" id="idiomas" role="group" aria-labelledby="idiomaTitle"></div>
@@ -417,6 +429,23 @@
     <div class="tourNav"><button type="button" class="link" id="tourPause">Pausar</button><span><button type="button" class="ghost" id="tourPrev">Anterior</button><button type="button" class="primary" id="tourNext">Siguiente</button></span></div>
   </div>
 </div>
+
+<dialog id="ivInfo" aria-labelledby="ivTitle">
+  <div class="dlgHead"><h2 id="ivTitle">¿Qué es IV (Infinity Vision)?</h2><button class="ghost" type="button" data-cerrar-iv>Cerrar</button></div>
+  <div class="ivBody">
+    <p class="ivLead"><b>IV</b> quiere decir <b>Infinity Vision</b>: un sello de Disney para las salas de cine más grandes y mejor equipadas. Nació con el estreno de <i>Avengers: Doomsday</i>.</p>
+    <p>No es una tecnología nueva ni unos lentes especiales. Es una <b>certificación</b>: la sala tiene que cumplir con estos mínimos:</p>
+    <ul class="ivList">
+      <li><b>Pantalla gigante</b><span>De 14 metros de ancho o más. Normalmente es la sala más grande del complejo.</span></li>
+      <li><b>Imagen más brillante</b><span>Proyección con un nivel de brillo alto y parejo en toda la pantalla.</span></li>
+      <li><b>Sonido envolvente</b><span>Sistema 7.1 o superior: el sonido te rodea.</span></li>
+    </ul>
+    <h3>¿Cómo aparece en el buscador?</h3>
+    <p>Se combina con el formato de la película: <b>2D IV</b> (sala IV, imagen común), <b>3D IV</b> (sala IV con lentes 3D) y <b>4D IV</b> (sala IV con efectos 4D). Si no dice IV, es una sala normal.</p>
+    <h3>¿Me conviene?</h3>
+    <p>Si querés la pantalla más grande y el mejor sonido, sí, sobre todo en películas de acción o de efectos. El precio puede ser distinto al de una sala común: lo ves al elegir la función en la web de Movie.</p>
+  </div>
+</dialog>
 
 <dialog id="wiz" aria-labelledby="wizTitle">
   <div class="wizTop">
@@ -909,6 +938,7 @@
     $('tipos').innerHTML = [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-tipo', t, t, n, off.includes(t))).join('');
     $('idiomas').innerHTML = [...idiomas].sort().map(([i, n]) => chip('data-idioma', i, NOMBRE_IDIOMA[i] || i, n, offI.includes(i))).join('');
     $('salaBox').classList.toggle('hidden', tipos.size < 2 && idiomas.size < 2);
+    $('salaBox').querySelector('[data-iv]').hidden = ![...tipos.keys()].some((t) => /\bIV\b/.test(t));
   }
   const pasaSala = (s) => { const t = tipoSala(s.fmt); return !ls.get('tiposOff', []).includes(t.tipo) && !(t.idioma && ls.get('idiomasOff', []).includes(t.idioma)); };
 
@@ -1442,8 +1472,10 @@
     const tope = topes(cs), nombres = [...tope.keys()].sort((a, b) => a.localeCompare(b, 'es'));
     if (!wiz.pays) { const sv = wiz.paysSaved ? nombres.filter((n) => wiz.paysSaved.includes(n)) : nombres; wiz.pays = new Set(sv.length ? sv : nombres); }
     const chip = (attr, v, label, extra, on) => `<button type="button" class="chip big" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}${extra ? ` <small>${esc(extra)}</small>` : ''}</button>`;
-    const grupo = (titulo, id, cuerpo) => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-todas="${id}">Todas</button></div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
-    return (tipos.size > 1 ? grupo('Tipo de sala', 'wgTipo', [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-wtipo', t, t, n, !wiz.tiposOff.has(t))).join('')) : '') +
+    const hayIV = [...tipos.keys()].some((t) => /\bIV\b/.test(t));
+    const grupo = (titulo, id, cuerpo, extra = '') => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-todas="${id}">Todas</button>${extra}</div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
+    return (tipos.size > 1 ? grupo('Tipo de sala', 'wgTipo', [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-wtipo', t, t, n, !wiz.tiposOff.has(t))).join(''),
+        hayIV ? '<button type="button" class="link ivBtn" data-iv>¿No sabés lo que es IV?</button>' : '') : '') +
       (idiomas.size > 1 ? grupo('Idioma', 'wgIdioma', [...idiomas].sort().map(([i, n]) => chip('data-widioma', i, NOMBRE_IDIOMA[i] || i, n, !wiz.idiomasOff.has(i))).join('')) : '') +
       grupo('Formas de pago', 'wgPago', nombres.map((n) => chip('data-wpay', n, n, tope.get(n), wiz.pays.has(n))).join('')) +
       `<p class="wnote">${cs.length} funciones con lo elegido. Marcá solo lo que te sirve; si no tocás nada, se usan todas.</p>`;
@@ -1525,6 +1557,10 @@
   $('wizSkip').addEventListener('click', () => $('wiz').close());
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
   $('openWiz').addEventListener('click', abrirAsistente);
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-iv]')) { $('ivInfo').showModal(); $('ivInfo').querySelector('[data-cerrar-iv]').focus(); }
+    else if (e.target.closest('[data-cerrar-iv]') || e.target === $('ivInfo')) $('ivInfo').close();
+  });
 
 
   // ---------- Tutorial guiado (primera visita; avanza solo, se puede saltar) ----------
