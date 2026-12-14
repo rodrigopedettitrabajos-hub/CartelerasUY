@@ -1,0 +1,76 @@
+// Extensión "Completar en Movie": corre sola cuando se abre la página de una película en movie.com.uy
+// desde el buscador (con #mdd=... en la dirección). Completa complejo, día, hora, forma de pago y
+// cantidad. NUNCA toca COMPRAR ni paga: eso lo hace la persona.
+(async () => {
+  const aviso = (msg, ok) => {
+    let d = document.getElementById('mddAviso');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'mddAviso';
+      d.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,92vw);padding:14px 18px;border-radius:12px;font:15px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer';
+      d.onclick = () => d.remove();
+      document.body.appendChild(d);
+    }
+    d.style.background = ok === false ? '#b3261e' : '#1d1d1d';
+    d.style.border = '2px solid ' + (ok === false ? '#ff8a80' : '#d10073');
+    d.innerHTML = msg;
+  };
+  const m = location.hash.match(/mdd=([A-Za-z0-9_-]+)/);
+  if (!m || window.__mddHecho) return;   // sin elección del buscador: no hace nada
+  window.__mddHecho = true;
+  // la elección viaja en base64url (solo letras, números, - y _): Movie no la altera
+  let e; try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); e = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); } catch { aviso('No pude leer la elección del buscador.', false); return; }
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // lo que viene en la dirección no se toma como HTML
+  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+  const visible = (x) => x && x.offsetParent !== null;
+  const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const fmtOk = (txt) => norm(e.t).split(' ').filter(Boolean).every((w) => norm(txt).split(/[\s.\-]+/).includes(w));
+  const esperar = async (fn, ms = 8000) => { for (let t = 0; t < ms; t += 200) { const v = fn(); if (v) return v; await dormir(200); } return null; };
+  const elegir = async (sel, fn, que) => {
+    const o = await esperar(() => [...sel.options].find((o) => fn(o.text.trim())));
+    if (!o) throw new Error(`no encontré ${esc(que)}`);
+    sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await dormir(600);
+  };
+  const diaOk = (t) => norm(t).includes(norm(e.d)) || norm(e.d).includes(norm(t));
+  const pagoOk = (t) => norm(t) === norm(e.p);
+  // la función: misma hora y mismo formato; si a esa hora hay una sola, alcanza con la hora
+  const horaEn = (textos) => { const h = textos.filter((t) => t.startsWith(e.h)); return h.length === 1 ? h[0] : h.find(fmtOk); };
+
+  aviso('Completando tu elección…');
+  try {
+    let caja;
+    const rapido = await esperar(() => [...document.querySelectorAll('mv-quick-checkout-detail')].find(visible), 4000);
+    if (rapido) {
+      // escritorio: formulario ¿Dónde? ¿Cuándo? ¿A qué hora? Forma de pago
+      const s = () => [...rapido.querySelectorAll('select')].filter(visible).slice(1);
+      await elegir(s()[0], (t) => norm(t) === norm(e.c), 'el complejo ' + e.c);
+      await elegir(s()[1], diaOk, 'el día ' + e.d);
+      await elegir(s()[2], (t) => t === horaEn([...s()[2].options].map((o) => o.text.trim())), `la función de las ${e.h} (${e.t})`);
+      if (e.p) await elegir(s()[3], pagoOk, 'la forma de pago ' + e.p);
+      caja = rapido;
+    } else {
+      // celular: lista de horarios por complejo; tocar uno abre la ventana de compra
+      const fecha = [...document.querySelectorAll('select.date')].find(visible);
+      const dmy = e.f.split('-').reverse().join('/');   // 2026-12-17 → 17/12/2026
+      if (fecha) await elegir(fecha, (t) => [...fecha.options].some((o) => o.value === dmy && o.text.trim() === t), 'el día ' + e.d);
+      const bloque = await esperar(() => [...document.querySelectorAll('.mv-show')].find((b) => norm(b.querySelector('h5')?.textContent) === norm(e.c)));
+      if (!bloque) throw new Error('no encontré el complejo ' + e.c);
+      const links = [...bloque.querySelectorAll('ul.show-date a')], txt = (x) => x.textContent.replace(/\s+/g, ' ').trim();
+      const a = links.find((x) => txt(x) === horaEn(links.map(txt)));
+      if (!a) throw new Error(`no encontré la función de las ${e.h} (${e.t})`);
+      a.scrollIntoView({ block: 'center' }); a.click();
+      caja = await esperar(() => [...document.querySelectorAll('mv-checkout-modal')].find((x) => visible(x.querySelector('select'))));
+      if (!caja) throw new Error('no se abrió la ventana de compra');
+      if (e.p) await elegir(caja.querySelector('select'), pagoOk, 'la forma de pago ' + e.p);
+    }
+    // cantidad con los botones − y +
+    const inp = caja.querySelector('input'), [menos, mas] = [...caja.querySelectorAll('button')].filter((b) => /^[-+−]$/.test(b.textContent.trim()));
+    for (let i = 0; i < 12 && inp && +inp.value !== e.q; i++) { (+inp.value < e.q ? mas : menos)?.click(); await dormir(250); }
+    const comprar = [...caja.querySelectorAll('button')].find((b) => /COMPRAR/i.test(b.textContent));
+    if (comprar) { comprar.style.outline = '4px solid #ffd54f'; comprar.style.outlineOffset = '3px'; comprar.scrollIntoView({ block: 'center' }); }
+    const faltan = inp && +inp.value !== e.q ? ` <b>Ojo:</b> quedaron ${esc(inp.value)} entradas (Movie no deja más con esa forma de pago).` : '';
+    aviso(`<b>Listo.</b> Revisá y tocá <b>COMPRAR</b>.${faltan}${e.a ? `<br>En los asientos elegí: <b>${esc(e.a)}</b>` : ''}`);
+  } catch (err) {
+    aviso(`No pude completar todo: ${err.message}. Lo que falta marcalo a mano.`, false);
+  }
+})();

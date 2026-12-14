@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.5.0">
+<meta name="version" content="2.6.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -267,7 +267,8 @@
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
   .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: #fff; font-weight: 700; text-decoration: none; cursor: grab; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
-  .mkHint { margin-top: 8px; }
+  .ok { color: #5ee3a0; } .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
+  #marcadorInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
   .wcuenta { margin: 14px 0 0; min-height: 1.4em; } .wcuenta .err { color: #ff8a80; }
   /* tutorial guiado */
@@ -458,101 +459,21 @@
 </div>
 
 <dialog id="marcadorInfo" aria-labelledby="mkTitle">
-  <div class="dlgHead"><h2 id="mkTitle">Completar en Movie (marcador)</h2><button class="ghost" type="button" data-cerrar-mk>Cerrar</button></div>
+  <div class="dlgHead"><h2 id="mkTitle">Que Movie se complete solo</h2><button class="ghost" type="button" data-cerrar-mk>Cerrar</button></div>
   <div class="ivBody">
-    <p class="ivLead">Un <b>marcador</b> es un favorito que, en vez de abrir una página, hace algo en la que estás. Este completa en Movie el complejo, el día, la hora, la forma de pago y las entradas que elegiste acá.</p>
-    <h3>Instalarlo (una sola vez, en la computadora)</h3>
+    <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en Movie</b> deje todo marcado, hace falta la extensión <b>Completar en Movie</b>.</p>
+    <p>Solo funciona en movie.com.uy y solo cuando venís desde acá. Completa complejo, día, hora, forma de pago y entradas. <b>Nunca toca COMPRAR ni paga</b>: eso lo hacés vos.</p>
+    <p id="extEstado" class="extEstado"></p>
+    <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
     <ol class="ivSteps">
-      <li>Mostrá la barra de favoritos: <b>Ctrl + Shift + B</b> (en Mac, <b>Cmd + Shift + B</b>).</li>
-      <li>Arrastrá este botón hasta la barra: <a class="mkBtn" id="marcadorLink" href="#" draggable="true">🎬 Completar en Movie</a></li>
+      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/Completar-en-Movie-extension.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
+      <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span></li>
+      <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
+      <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
     </ol>
-    <h3>Usarlo</h3>
-    <ol class="ivSteps">
-      <li>Abrí una sala acá y tocá <b>Continuar en Movie</b>.</li>
-      <li>En la página de Movie, tocá el favorito <b>Completar en Movie</b>.</li>
-      <li>Revisá lo que quedó marcado y tocá <b>COMPRAR</b>. El marcador nunca compra ni paga: eso lo hacés vos.</li>
-    </ol>
-    <p class="hint">Si Movie cambia su página, puede que deje de completar algo; en ese caso te avisa qué falta y lo marcás a mano. Los asientos se eligen en Movie (te recuerda cuáles).</p>
+    <p class="hint">Después recargá esta página: acá va a decir "Extensión instalada". El navegador no deja abrir <code>chrome://extensions</code> con un enlace, por eso se copia. Si Movie cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
   </div>
 </dialog>
-<script type="text/plain" id="marcadorSrc">// Marcador "Completar en Movie": se toca estando en la página de la película en movie.com.uy.
-// Lee la elección que dejó el buscador en la dirección (#mdd=...) y completa complejo, día, hora,
-// forma de pago y cantidad. NO toca COMPRAR: eso lo hacés vos.
-(async () => {
-  const aviso = (msg, ok) => {
-    let d = document.getElementById('mddAviso');
-    if (!d) {
-      d = document.createElement('div'); d.id = 'mddAviso';
-      d.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,92vw);padding:14px 18px;border-radius:12px;font:15px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer';
-      d.onclick = () => d.remove();
-      document.body.appendChild(d);
-    }
-    d.style.background = ok === false ? '#b3261e' : '#1d1d1d';
-    d.style.border = '2px solid ' + (ok === false ? '#ff8a80' : '#d10073');
-    d.innerHTML = msg;
-  };
-  const m = location.hash.match(/mdd=([A-Za-z0-9_-]+)/);
-  if (!/movie\.com\.uy$/.test(location.hostname) || !m) {
-    aviso('Abrí la película desde el buscador con <b>Continuar en Movie</b> y tocá el marcador ahí.', false); return;
-  }
-  // la elección viaja en base64url (solo letras, números, - y _): Movie no la altera
-  let e; try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); e = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); } catch { aviso('No pude leer la elección del buscador.', false); return; }
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // lo que viene en la dirección no se toma como HTML
-  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
-  const visible = (x) => x && x.offsetParent !== null;
-  const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
-  const fmtOk = (txt) => norm(e.t).split(' ').filter(Boolean).every((w) => norm(txt).split(/[\s.\-]+/).includes(w));
-  const esperar = async (fn, ms = 8000) => { for (let t = 0; t < ms; t += 200) { const v = fn(); if (v) return v; await dormir(200); } return null; };
-  const elegir = async (sel, fn, que) => {
-    const o = await esperar(() => [...sel.options].find((o) => fn(o.text.trim())));
-    if (!o) throw new Error(`no encontré ${esc(que)}`);
-    sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
-    await dormir(600);
-  };
-  const diaOk = (t) => norm(t).includes(norm(e.d)) || norm(e.d).includes(norm(t));
-  const pagoOk = (t) => norm(t) === norm(e.p);
-  // la función: misma hora y mismo formato; si a esa hora hay una sola, alcanza con la hora
-  const horaEn = (textos) => { const h = textos.filter((t) => t.startsWith(e.h)); return h.length === 1 ? h[0] : h.find(fmtOk); };
-
-  aviso('Completando tu elección…');
-  try {
-    let caja;
-    const rapido = await esperar(() => [...document.querySelectorAll('mv-quick-checkout-detail')].find(visible), 4000);
-    if (rapido) {
-      // escritorio: formulario ¿Dónde? ¿Cuándo? ¿A qué hora? Forma de pago
-      const s = () => [...rapido.querySelectorAll('select')].filter(visible).slice(1);
-      await elegir(s()[0], (t) => norm(t) === norm(e.c), 'el complejo ' + e.c);
-      await elegir(s()[1], diaOk, 'el día ' + e.d);
-      await elegir(s()[2], (t) => t === horaEn([...s()[2].options].map((o) => o.text.trim())), `la función de las ${e.h} (${e.t})`);
-      if (e.p) await elegir(s()[3], pagoOk, 'la forma de pago ' + e.p);
-      caja = rapido;
-    } else {
-      // celular: lista de horarios por complejo; tocar uno abre la ventana de compra
-      const fecha = [...document.querySelectorAll('select.date')].find(visible);
-      const dmy = e.f.split('-').reverse().join('/');   // 2026-12-17 → 17/12/2026
-      if (fecha) await elegir(fecha, (t) => [...fecha.options].some((o) => o.value === dmy && o.text.trim() === t), 'el día ' + e.d);
-      const bloque = await esperar(() => [...document.querySelectorAll('.mv-show')].find((b) => norm(b.querySelector('h5')?.textContent) === norm(e.c)));
-      if (!bloque) throw new Error('no encontré el complejo ' + e.c);
-      const links = [...bloque.querySelectorAll('ul.show-date a')], txt = (x) => x.textContent.replace(/\s+/g, ' ').trim();
-      const a = links.find((x) => txt(x) === horaEn(links.map(txt)));
-      if (!a) throw new Error(`no encontré la función de las ${e.h} (${e.t})`);
-      a.scrollIntoView({ block: 'center' }); a.click();
-      caja = await esperar(() => [...document.querySelectorAll('mv-checkout-modal')].find((x) => visible(x.querySelector('select'))));
-      if (!caja) throw new Error('no se abrió la ventana de compra');
-      if (e.p) await elegir(caja.querySelector('select'), pagoOk, 'la forma de pago ' + e.p);
-    }
-    // cantidad con los botones − y +
-    const inp = caja.querySelector('input'), [menos, mas] = [...caja.querySelectorAll('button')].filter((b) => /^[-+−]$/.test(b.textContent.trim()));
-    for (let i = 0; i < 12 && inp && +inp.value !== e.q; i++) { (+inp.value < e.q ? mas : menos)?.click(); await dormir(250); }
-    const comprar = [...caja.querySelectorAll('button')].find((b) => /COMPRAR/i.test(b.textContent));
-    if (comprar) { comprar.style.outline = '4px solid #ffd54f'; comprar.style.outlineOffset = '3px'; comprar.scrollIntoView({ block: 'center' }); }
-    const faltan = inp && +inp.value !== e.q ? ` <b>Ojo:</b> quedaron ${esc(inp.value)} entradas (Movie no deja más con esa forma de pago).` : '';
-    aviso(`<b>Listo.</b> Revisá y tocá <b>COMPRAR</b>.${faltan}${e.a ? `<br>En los asientos elegí: <b>${esc(e.a)}</b>` : ''}`);
-  } catch (err) {
-    aviso(`No pude completar todo: ${err.message}. Lo que falta marcalo a mano.`, false);
-  }
-})();
-</script>
 
 <dialog id="ivInfo" aria-labelledby="ivTitle">
   <div class="dlgHead"><h2 id="ivTitle">¿Qué es IV (Infinity Vision)?</h2><button class="ghost" type="button" data-cerrar-iv>Cerrar</button></div>
@@ -1324,10 +1245,13 @@
     const selPago = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago para Movie">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
     return `<div class="eleccion">
       <h3>Tu elección</h3>
-      <p class="hint">Movie no deja que otra página le complete los datos, así que se abre <b>${esc(scan.movie.title)}</b> y marcás esto, en este orden:</p>
+      <p class="hint">${extInstalada()
+        ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado:`
+        : tactil.matches
+          ? `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (en la computadora, con la extensión, se marca solo):`
+          : `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (o <button type="button" class="link" data-mk>instalá la extensión</button> para que se marque solo):`}</p>
       <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selPago ? selPago : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
       <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
-      <p class="hint mkHint">Con el marcador <button type="button" class="link" data-mk>Completar en Movie</button> esto se marca solo en la página de Movie.</p>
     </div>
     <div class="seguir"><a class="primary big" id="seguirBtn" href="${esc(link + '#mdd=' + b64url(JSON.stringify(seguir.datos)))}" data-base="${esc(link)}" target="_blank" rel="noopener">Continuar en Movie <svg class="i"><use href="#i-arrow"/></svg></a></div>`;
   }
@@ -1341,10 +1265,18 @@
     seguir.texto = seguir.texto.replace(/^Forma de pago: .*$/m, 'Forma de pago: ' + e.target.value);
     const a = $('seguirBtn'); a.href = a.dataset.base + '#mdd=' + b64url(JSON.stringify(seguir.datos));
   });
-  $('marcadorLink').href = 'javascript:' + encodeURIComponent($('marcadorSrc').textContent.replace(/^\s*\/\/.*$/gm, '').replace(/;\s+\/\/.*$/gm, ';'));
-  $('marcadorLink').addEventListener('click', (e) => { e.preventDefault(); announce('Arrastralo a la barra de favoritos; tocarlo acá no hace nada.'); });
+  // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
+  const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
+  const extInstalada = () => !!document.documentElement.dataset.movieExt;
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-mk]')) { $('marcadorInfo').showModal(); $('marcadorInfo').querySelector('[data-cerrar-mk]').focus(); }
+    if (e.target.closest('[data-copiar-ext]')) {
+      navigator.clipboard?.writeText('chrome://extensions').then(() => { $('extCopiado').textContent = ' Copiada: pegala en una pestaña nueva.'; }, () => { $('extCopiado').textContent = ' No se pudo copiar.'; });
+      return;
+    }
+    if (e.target.closest('[data-mk]')) {
+      $('extEstado').innerHTML = extInstalada() ? `<b class="ok">✓ Extensión instalada</b> (versión ${esc(document.documentElement.dataset.movieExt)}). Ya está: tocá <b>Continuar en Movie</b>.` : 'Todavía no está instalada en este navegador.';
+      $('marcadorInfo').showModal(); $('marcadorInfo').querySelector('[data-cerrar-mk]').focus();
+    }
     else if (e.target.closest('[data-cerrar-mk]') || e.target === $('marcadorInfo')) $('marcadorInfo').close();
   });
   const copiarSel = async () => {

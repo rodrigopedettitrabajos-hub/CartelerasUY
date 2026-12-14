@@ -63,5 +63,5 @@ La versión actual se ve al lado del título del buscador y está en `<meta name
 
 Formato: `MAYOR.MENOR.ARREGLO`.
 
-## Completar en Movie (marcador)
-En cualquier sala, abajo de "Tu elección", está el botón para instalar el marcador: se arrastra una vez a la barra de favoritos. Después, con **Continuar en Movie** se abre la película y, al tocar el marcador, Movie queda con complejo, día, hora, forma de pago y entradas completos. Nunca compra ni paga: COMPRAR lo tocás vos.
+## Completar en Movie (extensión, solo computadora)
+`Completar-en-Movie-extension.zip` (el código está en `extension/`). Se instala una vez: descomprimir, abrir `chrome://extensions`, prender el Modo de desarrollador y tocar "Cargar descomprimida". Con la extensión instalada, **Continuar en Movie** abre la película con complejo, día, hora, forma de pago y entradas ya marcados. Nunca compra ni paga. En el celular no aplica: los navegadores del celular no aceptan extensiones de este tipo.

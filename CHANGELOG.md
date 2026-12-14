@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.6.0 — 2026-12-14
+- **Extensión "Completar en Movie"** (para Chrome o Edge en la computadora), en lugar del marcador. Con la extensión instalada, el botón grande **Continuar en Movie** abre Movie con complejo, día, hora, forma de pago y entradas ya marcados. Nunca toca COMPRAR ni paga.
+- La página detecta si la extensión está instalada. Si no está, "Tu elección" explica que hace falta y abre un panel con la descarga y los 4 pasos para instalarla.
+- En el celular no se ofrece la extensión, porque los navegadores del celular no la aceptan: se marca a mano con la lista de "Tu elección".
+- Se quitó el marcador.
+
 ## 2.5.0 — 2026-12-14
 **Nuevo**
 - **Marcador "Completar en Movie".** Se instala una vez arrastrándolo a la barra de favoritos (en "Tu elección" de cada sala está el botón para instalarlo). En la página de Movie completa complejo, día, hora, forma de pago y cantidad. Nunca toca COMPRAR ni paga, y te recuerda qué asientos elegir. "Continuar en Movie" ahora lleva la elección en la dirección.
