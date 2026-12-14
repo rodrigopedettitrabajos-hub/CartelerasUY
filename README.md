@@ -62,3 +62,6 @@ La versión actual se ve al lado del título del buscador y está en `<meta name
 3. Corré los tests.
 
 Formato: `MAYOR.MENOR.ARREGLO`.
+
+## Completar en Movie (marcador)
+En cualquier sala, abajo de "Tu elección", está el botón para instalar el marcador: se arrastra una vez a la barra de favoritos. Después, con **Continuar en Movie** se abre la película y, al tocar el marcador, Movie queda con complejo, día, hora, forma de pago y entradas completos. Nunca compra ni paga: COMPRAR lo tocás vos.

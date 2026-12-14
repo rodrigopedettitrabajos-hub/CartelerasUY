@@ -7,6 +7,13 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.5.0 — 2026-12-14
+**Nuevo**
+- **Marcador "Completar en Movie".** Se instala una vez arrastrándolo a la barra de favoritos (en "Tu elección" de cada sala está el botón para instalarlo). En la página de Movie completa complejo, día, hora, forma de pago y cantidad. Nunca toca COMPRAR ni paga, y te recuerda qué asientos elegir. "Continuar en Movie" ahora lleva la elección en la dirección.
+- En "Tu elección" se elige con qué forma de pago comprar (Movie pide una sola) y se recuerda para la próxima.
+- **Asistente, paso 4:** tipo de sala, idioma y formas de pago arrancan desmarcados (lo que no marques vale todo; "Limpiar" quita lo marcado). Si con lo marcado no queda ninguna función, avisa: "No hay salas disponibles con esa selección".
+- **Fechas limitadas a los días con funciones.** En el asistente, "Hoy", "Mañana" y "Este finde" se apagan si no hay funciones (por ejemplo, en un estreno), se dice desde y hasta cuándo hay, y "Elegir fechas" no deja salir de ese rango. En el panel, Desde y Hasta y los atajos hacen lo mismo.
+
 ## 2.4.0 — 2026-12-14
 **Nuevo**
 - Botón grande **Continuar en Movie** al pie de cada sala. Abre la película en movie.com.uy y deja a la vista "Tu elección" (complejo, día, hora, entradas, forma de pago y asientos recomendados), con "Copiar la elección". Movie guarda la compra en su propia pestaña y no deja que otra página le complete los datos, así que se marcan a mano en ese orden.
