@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.6.1 — 2026-12-14
+- El tutorial tiene un paso "La extensión" (solo en la computadora) que explica para qué sirve. Si ya está instalada, lo dice.
+- Nuevo botón **Extensión** en la cabecera (pasa a "✓ Extensión" cuando está instalada) que abre el panel de instalación. En el celular no aparece.
+
 ## 2.6.0 — 2026-12-14
 - **Extensión "Completar en Movie"** (para Chrome o Edge en la computadora), en lugar del marcador. Con la extensión instalada, el botón grande **Continuar en Movie** abre Movie con complejo, día, hora, forma de pago y entradas ya marcados. Nunca toca COMPRAR ni paga.
 - La página detecta si la extensión está instalada. Si no está, "Tu elección" explica que hace falta y abre un panel con la descarga y los 4 pasos para instalarla.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.6.0">
+<meta name="version" content="2.6.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -270,6 +270,7 @@
   .ok { color: #5ee3a0; } .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
   #marcadorInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
+  @media (pointer: coarse) { #openExt { display: none; } }   /* en el celular no hay extensiones */
   .wcuenta { margin: 14px 0 0; min-height: 1.4em; } .wcuenta .err { color: #ff8a80; }
   /* tutorial guiado */
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
@@ -379,6 +380,7 @@
   <h1>m<b>o</b>vie · días disponibles <span class="ver" id="ver" title="Versión del buscador"></span></h1>
   <span class="meta" id="meta">Cargando cartelera…</span>
   <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
+  <button class="ghost" id="openExt" type="button" data-mk>Extensión</button>
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
@@ -1268,6 +1270,7 @@
   // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
   const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
+  if (extInstalada()) { $('openExt').textContent = '✓ Extensión'; $('openExt').title = 'La extensión Completar en Movie está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
       navigator.clipboard?.writeText('chrome://extensions').then(() => { $('extCopiado').textContent = ' Copiada: pegala en una pestaña nueva.'; }, () => { $('extCopiado').textContent = ' No se pudo copiar.'; });
@@ -1823,6 +1826,9 @@
     { sel: '#autoCount', up: '.opt', t: 'Contar asientos', d: 'Con esta casilla, al buscar también se cuentan los asientos libres de cada sala. Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.' },
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
+        ? 'Ya tenés la extensión Completar en Movie: al tocar Continuar en Movie en una sala, Movie se abre con todo marcado. Solo te queda tocar COMPRAR.'
+        : 'Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en Movie en una sala, Movie se abre con complejo, día, hora, pago y entradas ya marcados. Cuando termine el tutorial, tocá este botón y te explico cómo (son 4 pasos).' },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
   const TOUR_MS = 6500;
