@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.18.1">
+<meta name="version" content="2.18.3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,6 +53,7 @@
   button { font: inherit; color: inherit; }
   svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
+  header h1 { white-space: nowrap; }
   header { background: var(--chrome); border-bottom: 2px solid var(--pink); padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   header h1 { margin: 0; font-size: 18px; }
   header h1 b { color: var(--pink-text); }
@@ -425,6 +426,10 @@
   .extAviso .extIco { font-size: 22px; } .extAviso > div { flex: 1; min-width: 0; }
   .extAviso .primary.chico { width: auto; margin: 0; padding: 9px 16px; white-space: nowrap; }
   @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso .primary.chico { width: 100%; } }
+  .tourHint { border: 1px solid var(--pink); background: var(--pink-tint); color: var(--text); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .tourHint b { color: var(--pink-text); } .tourHint:hover { background: var(--pink); color: var(--on-pink); } .tourHint:hover b { color: inherit; }
+  @media (max-width: 700px) { .tourHint { font-size: 12px; padding: 6px 10px; order: 99; flex-basis: 100%; text-align: center; } header .meta:has(+ .tourHint:not([hidden])) { display: none; } }
+  @media (prefers-reduced-motion: no-preference) { .tourHint { animation: asomar .5s ease-out both; } @keyframes asomar { from { opacity: 0; transform: translateX(8px); } } }
   #openTour.brillo, #openExt.brillo { border-color: var(--pink); color: var(--pink-text); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pink) 55%, transparent); }
   @media (prefers-reduced-motion: no-preference) {
     #openTour.brillo, #openExt.brillo { animation: respirar 2.2s ease-in-out infinite; }
@@ -449,6 +454,7 @@
 <header>
   <h1><span class="cart">Carteleras</span><b class="uy"><span class="sr">U</span><svg class="pop" viewBox="0 0 24 28" aria-hidden="true"><g fill="#fff3cf" stroke="#e8c15a" stroke-width=".6"><circle cx="6" cy="9" r="3.2"/><circle cx="10.5" cy="6.2" r="3.4"/><circle cx="15" cy="7.4" r="3.2"/><circle cx="18.6" cy="10" r="2.8"/><circle cx="12.5" cy="10" r="3"/></g><path d="M3.5 11h17l-2.6 16H6.1z" fill="#fff"/><path d="M6.6 11h2.9l.7 16H8.1zM13.8 11h2.9l-1.3 16h-2.1z" fill="var(--pink)"/><path d="M3.5 11h17l-2.6 16H6.1z" fill="none" stroke="var(--pink)" stroke-width=".9" stroke-linejoin="round"/></svg><span class="yUY">Y</span></b> <span class="ver" id="ver" title="Versión del buscador"></span></h1>
   <span class="meta" id="meta">Cargando cartelera…</span>
+  <button type="button" class="tourHint" id="tourHint" hidden>¿Es tu primera vez? <b>Probá el tutorial</b> <span aria-hidden="true">→</span></button>
   <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
   <button class="ghost" id="openExt" type="button" data-mk>Extensión</button>
   <button class="ghost" id="instalar" type="button" hidden>Instalar app</button>
@@ -491,7 +497,7 @@
         <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas">Todas</button>
       </div>
       <button class="primary" id="go" type="button" disabled>Buscar funciones</button>
-      <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Contar asientos al buscar</label>
+      <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
     </section>
 
     <section class="panel hidden" id="salaBox" aria-labelledby="tipoTitle">
@@ -604,7 +610,7 @@
 
 <footer>
   Datos en vivo de <span id="fuente"><a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a></span>.
-  "Disponible" significa que la forma de pago está habilitada para esa función y su tope alcanza para tu cantidad de entradas; los asientos se cuentan solo si tocás "Contar asientos" o un horario, o si marcás "Contar asientos al buscar".
+  "Disponible" significa que la forma de pago está habilitada para esa función y su tope alcanza para tu cantidad de entradas; los asientos se cuentan solo si tocás "Contar asientos" o un horario, o si marcás "Mostrar mejores asientos".
   <button type="button" class="link" data-aviso>Aviso</button>
 </footer>
 
@@ -2527,7 +2533,7 @@
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Arriba elegís la cadena: Movie, Life o Grupocine. Te muestro cómo se usa en unos segundos.` },
     { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
     { sel: 'main > aside section:nth-of-type(2)', t: 'Complejo, entradas y fechas', d: 'Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas). Después tocá Buscar funciones.' },
-    { sel: '#autoCount', up: '.opt', t: 'Contar asientos', d: () => `Con esta casilla, al buscar también se cuentan los asientos libres de cada sala. ${cadena() === 'grupo' ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
+    { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al buscar también se muestran los mejores asientos y cuántos libres quedan en cada sala. ${cadena() === 'grupo' ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
@@ -2630,8 +2636,9 @@
   });
   addEventListener('resize', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } });
   addEventListener('scroll', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } }, { passive: true });
-  if (!ls.get('tourVisto', false)) $('openTour').classList.add('brillo');
-  $('openTour').addEventListener('click', () => { ls.set('tourVisto', true); $('openTour').classList.remove('brillo'); if ($('wiz').open) $('wiz').close(); iniciarTour(); });
+  if (!ls.get('tourVisto', false)) { $('openTour').classList.add('brillo'); $('tourHint').hidden = false; }
+  $('tourHint').addEventListener('click', () => $('openTour').click());
+  $('openTour').addEventListener('click', () => { ls.set('tourVisto', true); $('openTour').classList.remove('brillo'); $('tourHint').hidden = true; if ($('wiz').open) $('wiz').close(); iniciarTour(); });
 
   limpiarCache();
   $('ver').textContent = 'v' + VERSION;

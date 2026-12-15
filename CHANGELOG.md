@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.18.3 — 2026-12-15
+- La primera vez aparece, al lado del **?**, el aviso "¿Es tu primera vez? Probá el tutorial". Se va cuando abrís el tutorial.
+- La casilla "Contar asientos al buscar" ahora se llama **Mostrar mejores asientos**.
+
 ## 2.18.1 — 2026-12-15
 - La extensión pasa a llamarse **CartelerasUY – Completar** (1.2.0, con íconos 16/48/128), lista para la Chrome Web Store. El zip ahora es `CartelerasUY-Completar.zip`.
 - Página de privacidad: `privacidad.html`.
