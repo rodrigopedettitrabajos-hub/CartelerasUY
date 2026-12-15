@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.10.0 — 2026-12-14
+- Colores según la cadena: con Life todo pasa a negro y dorado, como su web (botones dorados con texto oscuro, ícono de la pestaña dorado). Movie sigue en rosa.
+- Con Life se ocultan el botón Extensión y "Contar asientos al buscar", que son solo de Movie.
+
 ## 2.9.0 — 2026-12-14
 - Asistente, paso 1: selector Movie / Life Cinemas, chips para elegir primero el complejo (se ven solo sus películas y ese complejo queda elegido para la búsqueda) y, debajo de cada película, en qué complejos está.
 - Los afiches que no cargan ya no se ven rotos.

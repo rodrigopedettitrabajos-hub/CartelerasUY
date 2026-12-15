@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.9.0">
+<meta name="version" content="2.10.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
+  /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
+  body.esLife #openExt, body.esLife .soloMovie { display: none !important; }   /* la extensión y el conteo son solo de Movie */
+  body.esLife {
+    --pink: #e6a72a; --pink-text: #f2b84b; --pink-tint: #2b2210; --on-pink: #111111;
+    --bg: #0b0b0b; --card: #181818; --field: #222222; --chrome: #000000;
+  }
   :root {
     color-scheme: dark;
     --pink: #d10073;          /* rellenos (texto blanco encima: 5.3:1) */
     --pink-text: #ff4fa8;     /* texto rosa sobre oscuro (≥5:1) */
     --pink-tint: #2a1622;
+    --on-pink: #ffffff;       /* texto sobre el color de acento */
     --bg: #121212;
     --card: #1d1d1d;
     --field: #262626;
@@ -35,7 +42,7 @@
   * { box-sizing: border-box; }
   html { scrollbar-color: var(--border-2) var(--bg); }
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", Roboto, Arial, sans-serif; caret-color: var(--pink-text); accent-color: var(--pink); }
-  ::selection { background: var(--pink); color: #fff; }
+  ::selection { background: var(--pink); color: var(--on-pink); }
   :focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
   button { font: inherit; color: inherit; }
   svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -69,17 +76,17 @@
   .mv img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; }
   .mv .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.3; height: 2.6em; margin: 4px 5px; }
   .mv[aria-pressed=true] { border-color: var(--pink-text); }
-  .mv .tag { position: absolute; top: 4px; left: 4px; background: var(--pink); color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
+  .mv .tag { position: absolute; top: 4px; left: 4px; background: var(--pink); color: var(--on-pink); font-size: 9px; padding: 1px 5px; border-radius: 3px; text-transform: uppercase; }
 
   .row { display: flex; gap: 10px; }
   .row > :first-child { flex: 1; }
   .stepper { display: flex; }
-  .stepper button { width: 38px; border: 0; background: var(--pink); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .stepper button { width: 38px; border: 0; background: var(--pink); color: var(--on-pink); cursor: pointer; display: grid; place-items: center; }
   .stepper button:first-child { border-radius: 7px 0 0 7px; } .stepper button:last-child { border-radius: 0 7px 7px 0; }
   .stepper input { border-radius: 0; text-align: center; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
   .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
 
-  .primary { width: 100%; margin-top: 12px; background: var(--pink); color: #fff; border: 0; border-radius: 7px; padding: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
+  .primary { width: 100%; margin-top: 12px; background: var(--pink); color: var(--on-pink); border: 0; border-radius: 7px; padding: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
   .primary:hover:not(:disabled) { filter: brightness(1.1); }
   .primary:disabled, .primary.busy { opacity: .5; cursor: not-allowed; }
   .ghost { background: none; border: 1px solid var(--border-2); color: var(--text); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
@@ -265,7 +272,7 @@
   dialog#marcadorInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
   dialog#marcadorInfo::backdrop { background: rgba(0,0,0,.65); }
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
-  .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: #fff; font-weight: 700; text-decoration: none; }
+  .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: var(--on-pink); font-weight: 700; text-decoration: none; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
   .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
   #marcadorInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
@@ -333,7 +340,7 @@
   img.sinImg { background: #1a1a1a; }
   .wcf { margin-bottom: 14px; }
   #wizBody .seg.cadena { max-width: 360px; margin-bottom: 14px; }
-  .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
+  .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: var(--on-pink); font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
   .wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .wtiles.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .wtile { text-align: left; background: var(--card); border: 1px solid var(--border-2); border-radius: 12px; padding: 16px 18px; cursor: pointer; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
@@ -347,7 +354,7 @@
   .wlbl { display: block; font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 8px; font-weight: 600; }
   .wqty { margin-bottom: 22px; }
   .wstep { display: inline-flex; align-items: center; border: 1px solid var(--border-2); border-radius: 12px; overflow: hidden; }
-  .wstep button { width: 54px; height: 54px; border: 0; background: var(--pink); color: #fff; cursor: pointer; display: grid; place-items: center; }
+  .wstep button { width: 54px; height: 54px; border: 0; background: var(--pink); color: var(--on-pink); cursor: pointer; display: grid; place-items: center; }
   .wstep button svg { width: 22px; height: 22px; }
   .wstep output { min-width: 80px; text-align: center; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .wnote { color: var(--text-2); font-size: 13px; margin: 0; }
@@ -435,7 +442,7 @@
         <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas">Todas</button>
       </div>
       <button class="primary" id="go" type="button" disabled>Buscar funciones</button>
-      <label class="opt"><input type="checkbox" id="autoCount"> Contar asientos al buscar</label>
+      <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Contar asientos al buscar</label>
     </section>
 
     <section class="panel hidden" id="salaBox" aria-labelledby="tipoTitle">
@@ -1025,6 +1032,8 @@
     const life = cadena() === 'life';
     document.title = `${life ? 'Life Cinemas' : 'Movie'} · Buscador de días disponibles`;
     document.body.classList.toggle('esLife', life);
+    const ic = document.querySelector('link[rel=icon]');
+    if (ic) ic.href = ic.href.replace(/%23(d10073|e6a72a)/i, life ? '%23e6a72a' : '%23d10073');   // ícono de la pestaña con el color de la cadena
   }
   // Life sin intermediario configurado: pedir la dirección una vez
   function pedirIntermediario() {
