@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.17.1 — 2026-12-15
+- Enlace **Aviso** al pie: proyecto personal sin relación con los cines, no recopila datos, confirmar siempre en la web del cine, y cómo se cuentan los asientos en Movie.
+
 ## 2.17.0 — 2026-12-15
 - Ícono nuevo: una popera con franjas blancas y azules (colores de Uruguay) y borde dorado. Lo usan la pestaña del navegador, la app instalable y la extensión (1.1.2).
 - El ícono de la pestaña ya no cambia de color con la cadena.

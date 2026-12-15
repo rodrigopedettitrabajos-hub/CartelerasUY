@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.17.0">
+<meta name="version" content="2.17.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -252,6 +252,8 @@
   /* explicación IV */
   dialog#ivInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
   dialog#ivInfo::backdrop { background: rgba(0,0,0,.7); }
+  dialog#avisoInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+  dialog#avisoInfo::backdrop { background: rgba(0,0,0,.7); }
   .ivBody { padding: 14px 18px 18px; font-size: 14px; line-height: 1.55; }
   .ivBody p { margin: 0 0 10px; }
   .ivLead { font-size: 15px; }
@@ -545,6 +547,16 @@
   </div>
 </dialog>
 
+<dialog id="avisoInfo" aria-labelledby="avisoTitle">
+  <div class="dlgHead"><h2 id="avisoTitle">Aviso</h2><button class="ghost" type="button" data-cerrar-aviso>Cerrar</button></div>
+  <div class="ivBody">
+    <p>CartelerasUY es un proyecto personal, sin relación con Movie, Life Cinemas ni Grupocine. Las marcas, afiches y datos son de sus dueños y se muestran tal como los publican sus sitios.</p>
+    <p>No recopila datos personales: tus preferencias quedan solo en tu navegador.</p>
+    <p>Los horarios y lugares libres pueden cambiar; confirmá siempre en la web del cine antes de comprar.</p>
+    <p>Para contar asientos en Movie, el buscador abre y cancela al instante una compra de 1 entrada, sin pagar nada.</p>
+  </div>
+</dialog>
+
 <dialog id="ivInfo" aria-labelledby="ivTitle">
   <div class="dlgHead"><h2 id="ivTitle">¿Qué es IV (Infinity Vision)?</h2><button class="ghost" type="button" data-cerrar-iv>Cerrar</button></div>
   <div class="ivBody">
@@ -585,6 +597,7 @@
 <footer>
   Datos en vivo de <span id="fuente"><a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a></span>.
   "Disponible" significa que la forma de pago está habilitada para esa función y su tope alcanza para tu cantidad de entradas; los asientos se cuentan solo si tocás "Contar asientos" o un horario, o si marcás "Contar asientos al buscar".
+  <button type="button" class="link" data-aviso>Aviso</button>
 </footer>
 
 <!-- Lógica pura (sin DOM): se prueba con test-core.mjs -->
@@ -2484,6 +2497,8 @@
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
   $('openWiz').addEventListener('click', abrirAsistente);
   document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-aviso]')) { $('avisoInfo').showModal(); $('avisoInfo').querySelector('[data-cerrar-aviso]').focus(); }
+    else if (e.target.closest('[data-cerrar-aviso]') || e.target === $('avisoInfo')) $('avisoInfo').close();
     if (e.target.closest('[data-iv]')) { $('ivInfo').showModal(); $('ivInfo').querySelector('[data-cerrar-iv]').focus(); }
     else if (e.target.closest('[data-cerrar-iv]') || e.target === $('ivInfo')) $('ivInfo').close();
   });
