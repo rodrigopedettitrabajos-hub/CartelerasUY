@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.17.2 — 2026-12-15
+- Asistente: la rueda del mouse mueve siempre la lista del asistente (también sobre el título y el pie) y nunca la página de atrás. Con cualquier ventana abierta, la página de atrás queda quieta.
+
 ## 2.17.1 — 2026-12-15
 - Enlace **Aviso** al pie: proyecto personal sin relación con los cines, no recopila datos, confirmar siempre en la web del cine, y cómo se cuentan los asientos en Movie.
 

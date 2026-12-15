@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.17.1">
+<meta name="version" content="2.17.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -332,7 +332,9 @@
   .wizResumen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; min-height: 30px; }
   .wchip { background: var(--field); border: 1px solid var(--border-2); color: var(--text); border-radius: 15px; padding: 4px 11px; font-size: 12px; cursor: pointer; }
   .wchip:hover { border-color: var(--pink-text); }
-  .wizBody { flex: 1; overflow: auto; padding: 10px 28px 20px; }
+  .wizBody { flex: 1; overflow: auto; padding: 10px 28px 20px; overscroll-behavior: contain; }
+  html:has(dialog:modal) { overflow: hidden; }   /* con una ventana abierta, la página de atrás no se mueve */
+  dialog { overscroll-behavior: contain; }
   .wizSearch { margin-bottom: 14px; font-size: 15px !important; padding: 10px 12px !important; }
   .wizMovies { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
   .wmv { all: unset; cursor: pointer; border-radius: 9px; overflow: hidden; border: 2px solid transparent; background: #111; position: relative; display: block; }
@@ -2496,6 +2498,12 @@
   });
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
   $('openWiz').addEventListener('click', abrirAsistente);
+  // la rueda sobre el encabezado o el pie del asistente mueve la lista del asistente, no la página de atrás
+  $('wiz').addEventListener('wheel', (e) => {
+    if ($('wizBody').contains(e.target) || e.ctrlKey) return;
+    e.preventDefault();
+    $('wizBody').scrollBy({ top: e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY });
+  }, { passive: false });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-aviso]')) { $('avisoInfo').showModal(); $('avisoInfo').querySelector('[data-cerrar-aviso]').focus(); }
     else if (e.target.closest('[data-cerrar-aviso]') || e.target === $('avisoInfo')) $('avisoInfo').close();
