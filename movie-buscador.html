@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.11.1">
+<meta name="version" content="2.11.2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -642,12 +642,12 @@
       const t = String(a.tipo ?? '').toLowerCase();
       esp.set(`${a.fila}-${a.numero}`, /acomp/.test(t) ? 'Companion' : /movil|reduc|silla|rueda/.test(t) ? 'Special' : '');
     }
-    const nro = (n) => String(n || '').replace(/^\D+/, '');
+    const nro = (n) => String(n || '').trim().replace(/^\D+/, '');
     return resumenSala({ areaLayout: [[{
       description: d?.funcion?.sala?.nombre ? 'Sala ' + d.funcion.sala.nombre : '',
       rows: rows.map((r, ri) => ({
-        physicalName: ((r.seats || []).find((x) => x.Number)?.Number || '').replace(/\d+$/, '') || String(r.Id ?? ri + 1),
-        seats: (r.seats || []).map((x, ci) => (!x.State || !x.Number) ? { blankSpace: true }
+        physicalName: ((r.seats || []).find((x) => String(x.Number || '').trim())?.Number || '').trim().replace(/\d+$/, '').trim() || String(r.Id ?? ri + 1),   // "A10" → A; "   1" (sin letra) → número de fila
+        seats: (r.seats || []).map((x, ci) => (!x.State || !String(x.Number || '').trim()) ? { blankSpace: true }
           : { id: nro(x.Number) || String(ci + 1), status: x.State === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
       }))
     }]] });

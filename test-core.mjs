@@ -134,3 +134,12 @@ console.log('OK: todas las pruebas pasaron');
   assert.deepEqual(r.filas[0].ids.slice(1), ['3', '2', '1']);
 }
 console.log('OK: pruebas de Grupocine');
+{
+  const resumenGrupo = (...a) => JSON.parse(JSON.stringify(ctx.MovieCore.resumenGrupo(...a)));
+  const d = { funcion: { sala: { nombre: '2', asientos: [] } }, asientos: { Res: { MapInfo: { rows: [
+    { Id: '7', seats: [{ Number: '   2', State: 1 }, { Number: '   1', State: 2 }] } ] } } } };
+  const r = resumenGrupo(d);
+  assert.equal(r.filas[0].nombre, '7', 'sin letra: número de fila');
+  assert.deepEqual(r.filas[0].ids, ['2', '1']);
+}
+console.log('OK: filas sin letra');

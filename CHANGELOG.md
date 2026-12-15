@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.11.2 — 2026-12-14
+- Grupocine: nombres de fila también en salas cuyos asientos vienen con espacios (Ejido).
+
 ## 2.11.1 — 2026-12-14
 - Grupocine: contar asientos lee varias salas a la vez (no abre compras), mucho más rápido.
 - Grupocine: las salas cuyos asientos solo traen número (Punta del Este, Ejido) muestran el número de fila.
