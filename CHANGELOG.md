@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.20.1 — 2026-12-15
+- Redibujo liviano: al tocar + / − o un filtro solo cambian las filas que difieren. Con 189 funciones y CPU lenta: de ~90 ms a ~25 ms por cambio.
+- Escala de títulos más marcada (ventanas y logo 22 px).
+
 ## 2.20.0 — 2026-12-15
 Arreglos de la auditoría de diseño (impeccable):
 - Modo claro: los verdes de texto ("ideales", zona ideal, "listo") ahora se leen bien (contraste ≥ 5:1).
