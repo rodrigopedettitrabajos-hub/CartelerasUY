@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.16.2 — 2026-12-15
+- Logo: la Y de CartelerasUY lleva las franjas blancas y azules de la bandera de Uruguay.
+
 ## 2.16.1 — 2026-12-15
 - Logo: la U de CartelerasUY es un tarro de pop (toma el color de la cadena elegida). Los lectores de pantalla siguen leyendo "CartelerasUY".
 
