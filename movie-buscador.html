@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.20.2">
+<meta name="version" content="2.21.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1501,14 +1501,39 @@
     return shows;
   }
 
+  // Formas de pago guardadas por día: casi no cambian en el día, así que cada función se pide una sola vez.
+  // El "día" arranca a las 10:00 (hora local): la primera búsqueda después de esa hora trae todo de nuevo
+  // y las siguientes piden solo las funciones nuevas. La cartelera (qué funciones hay) se sigue pidiendo siempre.
+  const PAGOS_DIA = 'movieDD.pagosDia';
+  const diaPagos = () => iso(new Date(Date.now() - 10 * 3600e3));
+  let pagosDia = null, pagosDiaT = 0;
+  function pagosGuardados() {
+    if (pagosDia && pagosDia.dia === diaPagos()) return pagosDia;
+    let d = null; try { d = JSON.parse(localStorage.getItem(PAGOS_DIA)); } catch {}
+    pagosDia = d && d.dia === diaPagos() && d.f && typeof d.f === 'object' ? d : { dia: diaPagos(), f: {} };
+    return pagosDia;
+  }
+  function guardarPagosDia() {
+    clearTimeout(pagosDiaT);
+    pagosDiaT = setTimeout(() => {
+      try { localStorage.setItem(PAGOS_DIA, JSON.stringify(pagosDia)); }
+      catch { limpiarCache(); try { localStorage.setItem(PAGOS_DIA, JSON.stringify(pagosDia)); } catch {} }
+    }, 500);
+  }
+  const ok = (o) => o && typeof o === 'object';
+
   // formas de pago de una función (y su entrada normal, la que usa la web para abrir una compra común)
-  async function pagosDe(s) {
+  async function pagosDe(s, forzar = false) {
+    const k = s.cinemaId + '-' + s.session, g = pagosGuardados(), v = g.f[k];
+    if (!forzar && ok(v) && Array.isArray(v.p)) { s.normal = ok(v.n) ? v.n : null; s.pays = v.p; s.failed = false; s.delDia = true; return; }
     try {
       const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
       const lista = (Array.isArray(opts) ? opts : []).filter((o) => o && typeof o.name === 'string' && o.name.trim());
-      s.normal = lista.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0) || null;
+      const n = lista.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0);
+      s.normal = n ? { id: n.id, internalId: n.internalId, unitPrice: n.unitPrice, normalTicketTypeCode: n.normalTicketTypeCode, normalTicketTypePriceInCents: n.normalTicketTypePriceInCents } : null;
       s.pays = unicos(lista.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: Math.max(0, Number(o.maxTickets) || 0) })));
-      s.failed = false;
+      s.failed = false; s.delDia = false;
+      if (s.normal || s.pays.length) { g.f[k] = { n: s.normal, p: s.pays }; guardarPagosDia(); }   // una respuesta vacía no se guarda: se vuelve a pedir
     } catch { s.pays = []; s.failed = true; }
   }
   // "Reintentar": vuelve a pedir solo las funciones que fallaron; lo demás (y los asientos contados) queda
@@ -1601,6 +1626,10 @@
       if (d.error || !d.asientos) throw new Error(d.message || 'Grupocine no devolvió la sala');
       return resumenGrupo(d);
     }
+    if (show.delDia) { try { return await leerMovie(show, alLeer); } catch (e) { if (compraAbierta || !(await sinCompraPendiente())) throw e; await pagosDe(show, true); if (show.delDia) throw e; } }   // nunca con una compra sin cancelar   // entrada guardada vieja: se pide de nuevo y se reintenta una vez
+    return leerMovie(show, alLeer);
+  }
+  async function leerMovie(show, alLeer) {
     if (!show.normal) throw new Error('esta función no tiene entrada normal');
     const t = show.normal, userSessionId = uuid();
     compraAbierta = userSessionId;

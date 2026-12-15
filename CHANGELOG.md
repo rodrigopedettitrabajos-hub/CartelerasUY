@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.21.0 — 2026-12-15
+- Movie: las formas de pago de cada función se guardan por día (el día arranca a las 10:00). La cartelera se sigue pidiendo siempre, pero solo se consultan las funciones nuevas o las que fallaron. Si una entrada guardada quedó vieja, al leer la sala se pide de nuevo y se reintenta una vez, sin abrir nunca dos compras a la vez.
+
 ## 2.20.2 — 2026-12-15
 - Movie, mejores asientos: cada sala se muestra apenas se lee (la cancelación sigue atrás) y se quitó la pausa entre salas. En la prueba: primera sala 0,9 → 0,6 s y 18 salas 17,7 → 15,8 s. Sigue habiendo una sola compra abierta a la vez.
 
