@@ -42,6 +42,18 @@
   // la función: misma hora y mismo formato; si a esa hora hay una sola, alcanza con la hora
   const horaEn = (textos) => { const h = textos.filter((t) => t.startsWith(e.h)); return h.length === 1 ? h[0] : h.find(fmtOk); };
 
+  if (e.a != null && !/^[\p{L}\p{N} ,.·:()\u2013\-]*$/u.test(e.a)) { aviso('La elección del buscador no es válida.', false); return; }
+  // solo se completa sin preguntar si se llegó desde el buscador publicado; si no (otro sitio o el archivo local), se pide un toque
+  if (!/^https:\/\/rodrigopedettitrabajos-hub\.github\.io\//.test(document.referrer)) {
+    const si = await new Promise((res) => {
+      aviso(`¿Completar esta elección? <b>${esc(e.c)}</b> · ${esc(e.d)} · ${esc(e.h)} · ${e.q} entrada${e.q > 1 ? 's' : ''}<br><button type="button" id="mddSi" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:0;background:#d10073;color:#fff;font:inherit;cursor:pointer">Completar</button> <button type="button" id="mddNo" style="padding:6px 14px;border-radius:8px;border:1px solid #888;background:none;color:#fff;font:inherit;cursor:pointer">No</button>`);
+      const d = document.getElementById('mddAviso'); d.onclick = null; d.style.cursor = 'default';
+      d.querySelector('#mddSi').onclick = () => res(true);
+      d.querySelector('#mddNo').onclick = () => { d.remove(); res(false); };
+    });
+    if (!si) return;
+    const d = document.getElementById('mddAviso'); if (d) { d.onclick = () => d.remove(); d.style.cursor = 'pointer'; }
+  }
   aviso('Completando tu elección…');
   try {
     let caja;

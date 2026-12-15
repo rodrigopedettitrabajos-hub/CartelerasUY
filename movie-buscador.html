@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.11.3">
+<meta name="version" content="2.12.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -146,7 +148,7 @@
   .skMap { height: 330px; border: 1px dashed var(--border); border-radius: 8px; display: grid; place-items: center; color: var(--text-2); font-size: 13px; }
   .counting { font-weight: 600; font-variant-numeric: tabular-nums; }
   .btn2 { background: var(--pink-tint); border: 1px solid var(--pink-text); color: #fff; border-radius: 7px; padding: 8px 12px; cursor: pointer; font-weight: 600; }
-  .btn2:hover { background: #3a1d2e; }
+  .btn2:hover { background: var(--pink-tint); }
   .ok { color: var(--good); } .mid { color: var(--warn); } .bad { color: var(--danger); }
   dialog#sala { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
   dialog#sala::backdrop { background: rgba(0,0,0,.65); }
@@ -193,7 +195,7 @@
   .seg { display: inline-flex; border: 1px solid var(--border-2); border-radius: 8px; overflow: hidden; }
   .seg button { background: none; border: 0; color: var(--text-2); padding: 7px 12px; font-size: 13px; cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--border); }
-  .seg button[aria-pressed=true] { background: var(--pink-tint); color: #fff; }
+  .seg button[aria-pressed=true] { background: var(--pink-tint); color: #fff; box-shadow: inset 0 -3px 0 var(--pink); font-weight: 600; }
   .seg button:hover { color: #fff; }
   .group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
   .gh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border); }
@@ -281,16 +283,11 @@
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
   @media (pointer: coarse) {
     #openExt { display: none; }   /* en el celular no hay extensiones */
-    .chip, .quick button, .seg button, .link, #openTour, .stepper button, .wstep button { min-height: 44px; }
+    .chip, .quick button, .seg button, .link, #openTour, .stepper button, .wstep button, .ghost, .head a { min-height: 44px; }
     .stepper button, #openTour { min-width: 44px; }
     #pagoSel { min-height: 44px; }
   }
-  @media (max-height: 500px) {
-    .wizTop { padding: 6px 12px; } .wizHead { padding: 6px 16px 2px; } .wizHead h2 { font-size: 20px; margin: 0 0 4px; }
-    .wizFoot { padding: 6px 12px; } dialog#wiz { height: 100dvh; max-height: 100dvh; }
-    dialog#sala:modal { max-height: 100dvh; height: 100dvh; } dialog#sala .stats > div { padding: 6px 8px; }
-  }
-  .wcuenta { margin: 0 0 12px; min-height: 1.4em; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; } .wcuenta .err { color: #ff8a80; }
+  .wcuenta { margin: 0 0 12px; min-height: 1.4em; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; } .wcuenta .err { color: var(--danger); }
   .seg.cadena { display: flex; margin-bottom: 12px; } .seg.cadena button { flex: 1; }
   .lifeCfg { display: grid; gap: 8px; font-size: 13px; color: var(--text-2); } .lifeCfg input { width: 100%; }
   /* tutorial guiado */
@@ -390,6 +387,26 @@
   @media (max-width: 860px) {
     main { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
     .movies { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+  }
+  @media (max-height: 500px) {
+    .wizTop { padding: 6px 12px; } .wizHead { padding: 6px 16px 2px; } .wizHead h2 { font-size: 20px; margin: 0 0 4px; }
+    .wizFoot { padding: 6px 12px; } dialog#wiz { height: 100dvh; max-height: 100dvh; }
+    dialog#sala:modal { max-height: 100dvh; height: 100dvh; } dialog#sala .stats > div { padding: 6px 8px; }
+  }
+  /* extras v2.12 */
+  body.esLife { --danger: #ff7a7a; --warn: #ffd27a; }
+  body.esGrupo { --danger: #ff9f6b; --warn: #f5d04a; }
+  body.esLife :focus-visible, body.esLife .seg button:focus-visible { outline-color: var(--pink-text); }
+  body.esLife .primary:focus-visible, body.esLife .mkBtn:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 3px; box-shadow: 0 0 0 2px var(--on-pink); }
+  .head h2, .chip, .wmv .t, .mv .t, #sala, #sala * { overflow-wrap: anywhere; min-width: 0; }
+  .wmv .cs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
+  .counting { overflow-wrap: anywhere; min-width: 0; }
+  .wcuenta, .seguir { scroll-margin: 80px; } :focus { scroll-margin-block: 90px; }
+  body.esLife .soloPago { display: none !important; }
+  @media (forced-colors: active) {
+    .mapWrap, .legend, .ibar { forced-color-adjust: none; }
+    .chip[aria-pressed=true], .chip[aria-checked=true], .seg button[aria-pressed=true], .wtile[aria-checked=true], .mv[aria-pressed=true], .wmv[aria-pressed=true] { border: 2px solid Highlight; outline: 2px solid Highlight; }
+    :focus-visible { outline: 3px solid Highlight; }
   }
 </style>
 </head>
@@ -546,7 +563,7 @@
 
 
 <footer>
-  Datos en vivo de la API pública de <a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a>.
+  Datos en vivo de <span id="fuente"><a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a></span>.
   "Disponible" significa que la forma de pago está habilitada para esa función y su tope alcanza para tu cantidad de entradas; los asientos se cuentan solo si tocás "Contar asientos" o un horario, o si marcás "Contar asientos al buscar".
 </footer>
 
@@ -557,12 +574,14 @@
 
   // shows: [{date, label, cinema, cinemaId, session, screen, hour, fmt, pays:[{name,max}], failed}]
   // selected: Set de nombres. qty: entradas. max 0 = sin tope.
+  // una forma de pago sirve si su tope alcanza (0 = sin tope) y su mínimo no supera lo pedido (2x1 pide 2)
+  const sirve = (p, qty) => (!p.max || p.max >= qty) && (!p.min || qty >= p.min);
   function diasDisponibles(shows, selected, qty) {
     const days = new Map(), seen = new Map(), failedDays = new Set();
     for (const s of shows) {
       seen.set(s.date, s.label);
       if (s.failed) { failedDays.add(s.date); continue; }
-      const ok = s.pays.filter((p) => selected.has(p.name) && (p.max === 0 || p.max >= qty) && (!p.min || qty >= p.min)).map((p) => p.name);
+      const ok = (s.pays || []).filter((p) => selected.has(p.name) && sirve(p, qty)).map((p) => p.name);
       if (!ok.length) continue;
       if (!days.has(s.date)) days.set(s.date, { date: s.date, label: s.label, items: [] });
       days.get(s.date).items.push({ ...s, ok });
@@ -591,13 +610,15 @@
   function topes(shows) {
     const m = new Map();
     for (const s of shows) for (const p of s.pays || []) {
-      if (!m.has(p.name)) m.set(p.name, []);
-      if (p.max) m.get(p.name).push(p.max);
+      if (!m.has(p.name)) m.set(p.name, { max: [], min: [] });
+      if (p.max > 0) m.get(p.name).max.push(p.max);
+      if (p.min > 1) m.get(p.name).min.push(p.min);
     }
-    return new Map([...m].map(([n, v]) => {
-      if (!v.length) return [n, ''];
+    return new Map([...m].map(([n, { max: v, min: w }]) => {
+      const desde = w.length ? `desde ${Math.min(...w)}` : '';
+      if (!v.length) return [n, desde];
       const lo = Math.min(...v), hi = Math.max(...v);
-      return [n, lo === hi ? `hasta ${lo}` : `hasta ${lo}–${hi}`];
+      return [n, [desde, lo === hi ? `hasta ${lo}` : `hasta ${lo}–${hi}`].filter(Boolean).join(', ')];
     }));
   }
 
@@ -631,7 +652,7 @@
       if (cells.some((c) => c !== ' ')) filas.push({ nombre: r.physicalName || '', cells, ids, best });
     }
 
-    return zonificar({ total, libres, ocupados, silla, acomp, filas, sala: areas[0]?.description || '', ventaWeb: !j.webSaleDisabled });
+    return zonificar({ total, libres, ocupados, silla, acomp, filas, sala: areas[0]?.description || '', ventaWeb: !(j.webSaleDisabled === true || j.webSaleDisabled === 'true') });
   }
 
   // Grupocine: convierte su mapa (State 0 pasillo, 1 libre, 2 ocupado, 3 reservado, 4 no disponible)
@@ -647,8 +668,8 @@
       description: d?.funcion?.sala?.nombre ? 'Sala ' + d.funcion.sala.nombre : '',
       rows: rows.map((r, ri) => ({
         physicalName: ((r.seats || []).find((x) => String(x.Number || '').trim())?.Number || '').trim().replace(/\d+$/, '').trim() || String(r.Id ?? ri + 1),   // "A10" → A; "   1" (sin letra) → número de fila
-        seats: (r.seats || []).map((x, ci) => (!x.State || !String(x.Number || '').trim()) ? { blankSpace: true }
-          : { id: nro(x.Number) || String(ci + 1), status: x.State === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
+        seats: (r.seats || []).map((x, ci) => (!Number(x.State) || !String(x.Number || '').trim()) ? { blankSpace: true }
+          : { id: nro(x.Number) || String(ci + 1), status: Number(x.State) === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
       }))
     }]] });
   }
@@ -732,13 +753,13 @@
     return { tipo: [dim.toUpperCase(), ...extras].filter(Boolean).join(' ') || 'Otro', idioma: idioma ? idioma[0].toUpperCase() + idioma.slice(1).toLowerCase() : '' };
   }
 
-  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo };
+  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo } = window.MovieCore;
+  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -749,12 +770,22 @@
   const PAGO_LIFE = 'Cualquier forma de pago';
   const cadena = () => ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie';
   const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
-  const lifeUrl = () => (ls.get('lifeProxy', '') || (LIFE_PROXY.startsWith('http') ? LIFE_PROXY : '')).replace(/\/+$/, '');
+  const lifeUrl = () => LIFE_PROXY;
+  const NOMBRE = { movie: 'Movie', life: 'Life', grupo: 'Grupocine' };
+  const nombreCad = () => NOMBRE[cadena()];
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  // errores técnicos → texto para personas
+  const msgErr = (e) => { const m = String(e?.message || e || ''); return e?.name === 'TimeoutError' || /timed? ?out/i.test(m) ? 'no respondió a tiempo' : e?.name === 'SyntaxError' || /JSON|Unexpected token/i.test(m) ? 'respondió algo que no entiendo' : /^HTTP \d+/.test(m) ? m : /fetch|network/i.test(m) ? 'sin conexión' : !m || /[A-Za-z]+Error|is not|undefined|null|function|reading/.test(m) ? 'error inesperado' : m; };
   let lifeCache = null;
   async function lifeDatos(forzar = false) {
     if (!forzar && lifeCache && Date.now() - lifeCache.at < 120e3) return lifeCache;
+    if (lifeEnVuelo) return lifeEnVuelo;
+    lifeEnVuelo = lifeTraer().finally(() => { lifeEnVuelo = null; });
+    return lifeEnVuelo;
+  }
+  let lifeEnVuelo = null;
+  async function lifeTraer() {
     const base = lifeUrl();
-    if (!base) throw new Error('falta configurar el intermediario de Life');
     const get = async (path) => {
       for (let i = 0; ; i++) {
         try {
@@ -767,31 +798,33 @@
       }
     };
     const [movs, cplx] = await Promise.all([get('/api/movie'), get('/api/complex/active')]);
-    lifeCache = { at: Date.now(), movies: movs, complejos: new Map(cplx.map((c) => [c.id, 'Life ' + c.name])) };
+    lifeCache = { at: Date.now(), movies: movs.filter((m) => m && typeof m.name === 'string' && m.name.trim()), complejos: new Map(cplx.filter((c) => c && c.id != null).map((c) => [c.id, 'Life ' + String(c.name || c.id)])) };
     return lifeCache;
   }
   const MENORES = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'en', 'y', 'a', 'al', 'con', 'por', 'un', 'una']);
-  const tituloLife = (n) => n.toLowerCase().split(/(\s+)/).map((w, i, arr) => {
+  const tituloLife = (n) => String(n ?? '').toLowerCase().split(/(\s+)/).map((w, i, arr) => {
     const antes = arr.slice(0, i).join(''), letras = w.replace(/[^a-záéíóúñü]/g, '');
     const inicio = !antes.trim() || /[:¡¿(.!?\-]\s*$/.test(antes);
     if (!letras || (!inicio && MENORES.has(letras))) return w;
     return w.replace(/[a-záéíóúñü]/, (c) => c.toUpperCase());
   }).join('');
-  const slugLife = (n) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().replace(/\s+/g, '-');
-  const fmtLife = (t) => { t = t || ''; const vip = /\bvip\b/i.test(t); return (t.replace(/\bvip\b/i, '').replace(/subtitulad[ao]/i, 'Sub').replace(/español|castellano|doblad[ao]/i, 'Esp').replace(/\s+/g, ' ').trim() + (vip ? ' VIP' : '')).trim(); };   // "VIP 2D Subtitulada" → "2D Sub VIP" (como Movie)
+  const slugLife = (n) => String(n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().replace(/\s+/g, '-');
+  const fmtLife = (t) => { t = typeof t === 'string' ? t : ''; const vip = /\bvip\b/i.test(t); return (t.replace(/\bvip\b/i, '').replace(/subtitulad[ao]/i, 'Sub').replace(/español|castellano|doblad[ao]/i, 'Esp').replace(/\s+/g, ' ').trim() + (vip ? ' VIP' : '')).trim(); };   // "VIP 2D Subtitulada" → "2D Sub VIP" (como Movie)
   const TZ = 'America/Montevideo';
   const partes = (ms) => Object.fromEntries(new Intl.DateTimeFormat('es-UY', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
   const mesNum = (ms) => new Intl.DateTimeFormat('es-UY', { timeZone: TZ, month: '2-digit' }).format(new Date(ms));
   function showLife(sc, L) {
-    const p = partes(sc.startDate);
+    const ms = Number(sc.startDate);
+    if (!Number.isFinite(ms) || ms < 1e12) return null;   // fecha rara (texto o en segundos): se descarta
+    const p = partes(ms), tot = Math.max(0, Number(sc.totalSeats) || 0), vend = Math.max(0, Number(sc.soldSeats) || 0);
     return {
       cinemaId: sc.complexId, cinema: L.complejos.get(sc.complexId) || 'Life',
-      date: `${p.day}/${mesNum(sc.startDate)}/${p.year}`,
+      date: `${p.day}/${mesNum(ms)}/${p.year}`, ms,
       label: `${p.weekday[0].toUpperCase() + p.weekday.slice(1)} ${Number(p.day)} de ${p.month}`,
-      hour: `${p.hour}:${p.minute}`, screen: (sc.roomName || '').trim().replace(/\s+/g, ' ').replace(/^sala\s*/i, '').replace(/\bVIP\b/i, '').trim(),
+      hour: `${p.hour}:${p.minute}`, screen: String(sc.roomName ?? '').trim().replace(/\s+/g, ' ').replace(/^sala\s*/i, '').replace(/\bVIP\b/i, '').trim(),
       fmt: fmtLife(sc.filmTypeName) + (sc.hasDinner ? ' Cena' : ''), session: sc.id,
-      pays: [{ name: PAGO_LIFE, max: 10 }], failed: false, normal: null,
-      life: { libres: Math.max(0, (sc.totalSeats || 0) - (sc.soldSeats || 0)), total: sc.totalSeats || 0 }
+      pays: [{ name: PAGO_LIFE, max: 0 }], failed: false, normal: null,
+      life: { libres: Math.max(0, tot - vend), total: tot }
     };
   }
   // ---------- Grupocine (su API deja leer desde otras páginas) ----------
@@ -807,26 +840,35 @@
     }
   }
   // cartelera + funciones de cada película en cada complejo (Grupocine las da por complejo), en paralelo
-  async function grupoDatos(forzar = false) {
-    if (!forzar && grupoCache && Date.now() - grupoCache.at < 180e3) return grupoCache;
-    const [pelis, cplx] = await Promise.all([grupoGet('/api/peliculas'), grupoGet('/api/complejos')]);
-    const complejos = new Map(cplx.map((c) => [String(c.id), 'Grupocine ' + tituloLife(c.nombre)]));
+  async function grupoDatos(forzar = false, onStep) {
+    if (!forzar && grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < 15 * 60e3) return grupoCache;
+    if (grupoEnVuelo) return grupoEnVuelo;   // Actualizar varias veces seguidas no repite los 60 pedidos
+    grupoEnVuelo = grupoTraer(onStep).finally(() => { grupoEnVuelo = null; });
+    return grupoEnVuelo;
+  }
+  let grupoEnVuelo = null;
+  async function grupoTraer(onStep) {
+    let [pelis, cplx] = await Promise.all([grupoGet('/api/peliculas'), grupoGet('/api/complejos')]);
+    if (!Array.isArray(pelis) || !Array.isArray(cplx)) throw new Error('Grupocine respondió con error');
+    pelis = pelis.filter((pe) => pe && pe.id != null && typeof pe.nombre === 'string' && pe.nombre.trim());
+    const complejos = new Map(cplx.filter((c) => c && c.id != null).map((c) => [String(c.id), 'Grupocine ' + (tituloLife(c.nombre) || c.id)]));
     const funcs = new Map();
     const pares = pelis.flatMap((pe) => [...complejos.keys()].map((c) => ({ pe, c })));
     const res = await pool(pares, async ({ pe, c }) => {
       const d = await grupoGet(`/api/peliculas/${pe.id}?complejo=${c}`);
-      for (const f of d.funciones || []) { const k = String(pe.id); if (!funcs.has(k)) funcs.set(k, []); funcs.get(k).push(f); }
+      for (const f of Array.isArray(d?.funciones) ? d.funciones : []) { if (!f) continue; const k = String(pe.id); if (!funcs.has(k)) funcs.set(k, []); funcs.get(k).push(f); }
       return true;
-    });
+    }, onStep);
     if (pares.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
-    grupoCache = { at: Date.now(), pelis, complejos, funcs };
+    grupoCache = { at: Date.now(), pelis, complejos, funcs, fallas: res.filter((x) => x === null).length };
     return grupoCache;
   }
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   // la "fecha" de Grupocine viene con Z pero es la hora local de Uruguay (coincide con su descripción)
   function showGrupo(f, G) {
-    const [, y, mo, d, h, mi] = String(f.fecha).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/) || [];
+    const [, y, mo, d, h, mi] = String(f.fecha).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/) || [];
+    if (!y || +mo < 1 || +mo > 12) return null;
     const dia = new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay();
     const tipo = (t) => String(t || '').replace(/\s+/g, ' ').trim();
     return {
@@ -834,10 +876,12 @@
       date: `${d}/${mo}/${y}`, label: `${DIAS[dia]} ${+d} de ${MESES[+mo - 1]}`, hour: `${h}:${mi}`, screen: '',
       fmt: fmtLife(tipo(f.formato?.descripcion)), session: String(f.id), grupo: true, normal: true, failed: false,
       ms: Date.UTC(+y, +mo - 1, +d, +h, +mi) + 3 * 3600e3,   // Uruguay: UTC−3
-      pays: (f.tipos_de_entrada || []).map((t) => ({ name: /^comun$/i.test(tipo(t.promocion_descripcion)) ? 'Común' : tipo(t.promocion_descripcion), max: t.cantidad_maxima || 0, min: t.cantidad_minima || 0 }))
+      pays: unicos((Array.isArray(f.tipos_de_entrada) ? f.tipos_de_entrada : []).filter((t) => t && tipo(t.promocion_descripcion)).map((t) => ({ name: /^comun$/i.test(tipo(t.promocion_descripcion)) ? 'Común' : tipo(t.promocion_descripcion), max: Math.max(0, Number(t.cantidad_maxima) || 0), min: Math.max(0, Number(t.cantidad_minima) || 0) })))
     };
   }
-  const enlacePeli = (m) => m.grupo ? `${GRUPO_SITE}/pelicula/${m.slugGrupo}` : m.life ? `${LIFE_SITE}/pelicula/${m.slugLife}` : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
+  // la misma forma de pago dos veces: queda una (la de tope más alto)
+  const unicos = (ps) => { const m = new Map(); for (const p of ps) { const o = m.get(p.name); if (!o || (o.max && (!p.max || p.max > o.max))) m.set(p.name, p); } return [...m.values()]; };
+  const enlacePeli = (m) => m.grupo ? (m.slugGrupo ? `${GRUPO_SITE}/pelicula/${encodeURIComponent(m.slugGrupo)}` : GRUPO_SITE) : m.life ? (m.slugLife ? `${LIFE_SITE}/pelicula/${encodeURIComponent(m.slugLife)}` : LIFE_SITE) : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
   const ideales = (r) => (r.simple ? r.libres : r.zonas.A.libres);   // en Life no hay zonas: cuenta todo lo libre
   const CONCURRENCY = 10;   // medido contra la API de Movie: 10 a la vez es ~25 % más rápido que 6; más no mejora
   const mobile = matchMedia('(max-width: 860px)');
@@ -926,7 +970,7 @@
   const GRACIA_FUNCIONES = 30 * 60e3;   // funciones y formas de pago
   const GRACIA_ASIENTOS = 10 * 60e3;    // asientos (se llenan más rápido)
   const CACHE = 'movieDD.cache.';
-  const claveCache = (movieId, cinema) => CACHE + movieId + '|' + (cinema || 'todos');
+  const claveCache = (movieId, cinema) => CACHE + cadena() + '|' + movieId + '|' + (cinema || 'todos');
   const hace = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'hace menos de 1 min' : `hace ${m} min`; };
 
   function limpiarCache() {
@@ -968,6 +1012,10 @@
     let data; try { data = JSON.parse(localStorage.getItem(clave) || 'null'); } catch { data = null; }
     if (!data || typeof data.at !== 'number' || !Array.isArray(data.shows) || Date.now() - data.at > GRACIA_FUNCIONES) return false;
     if (data.salas && typeof data.salas !== 'object') data.salas = {};
+    try { return restaurarDatos(data, clave); }
+    catch { try { localStorage.removeItem(clave); } catch {} scan = null; salas.clear(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; return false; }
+  }
+  function restaurarDatos(data, clave) {
     scan = { movie: current, shows: data.shows, at: data.at, clave }; limitarFechas(data.shows);
     showsByKey = new Map(scan.shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     salas.clear();
@@ -1017,7 +1065,13 @@
     return out;
   }
 
-  const announce = (msg) => { $('announce').textContent = msg; };
+  // con un modal abierto lo de afuera queda inerte: el aviso se escribe dentro del modal
+  const announce = (msg) => {
+    const d = document.querySelector('dialog:modal');
+    let el = $('announce');
+    if (d) { el = d.querySelector('.srLive'); if (!el) { el = document.createElement('div'); el.className = 'sr srLive'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); d.prepend(el); } }
+    el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 30);
+  };
   const status = (msg, err) => { $('status').textContent = msg || ''; $('status').className = 'status' + (err ? ' err' : ''); };
   const pct = (n, t) => (t ? Math.min(100, Math.round((100 * n) / t)) : 0);
   const barra = (id, n, t, label) => { const p = pct(n, t); return `<span class="prog" id="${id}"><span class="pbar" role="progressbar" aria-label="${esc(label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p}"><i style="width:${p}%"></i></span><span class="pct">${p}%</span></span>`; };
@@ -1035,66 +1089,77 @@
   // al cruzar el ancho del panel lateral, la sala abierta se cierra (se reabre en el modo correcto)
   alCostado.addEventListener?.('change', () => { const d = $('sala'); if (!d.open) return; const k = d.dataset.key; d.close(); if (k && showsByKey.has(k)) abrirSala(k); });
   const qtyNow = () => Math.max(1, Math.min(10, parseInt($('qty').value, 10) || 1));
+  let cargaId = 0;   // cada carga de cartelera invalida la anterior (cambiar de cadena mientras carga)
 
   // ---------- Cartelera ----------
-  async function loadMovies() {
+  async function loadMovies(forzar = false) {
+    const tok = ++cargaId, viejo = () => tok !== cargaId;
     $('meta').textContent = 'Cargando cartelera…';
     marcarCadena();
     if (cadena() === 'grupo') {
       try {
-        const G = await grupoDatos(true);
+        const G = await grupoDatos(forzar, (n, t) => { if (!viejo()) $('meta').textContent = `Cargando cartelera… ${n} de ${t}`; });
+        if (viejo()) return;
         movies = G.pelis.filter((pe) => G.funcs.has(String(pe.id))).map((pe) => ({
           id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
           slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
           genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
           rating: pe.calificacion, duration: pe.duracion,
           cinemas: [...new Set(G.funcs.get(String(pe.id)).map((f) => String(f.complejo_id)))].map((id) => ({ id, name: G.complejos.get(id) || 'Grupocine' }))
-        }));
+        })).filter((mv) => (G.funcs.get(mv.id) || []).some((f) => { const x = showGrupo(f, G); return x && x.ms > Date.now() - 600e3; }));
+        if (G.fallas) status(`Grupocine no respondió ${plural(G.fallas, 'consulta', 'consultas')} de ${G.pelis.length * G.complejos.size}: puede faltar alguna película o función. Tocá Actualizar para reintentar.`, true);
       } catch (e) {
+        if (viejo()) return;
         movies = []; renderMovies();
         $('meta').textContent = 'No se pudo leer la cartelera de Grupocine';
-        status('No pude leer la cartelera de Grupocine (' + e.message + '). Tocá Actualizar para reintentar.', true);
+        status('No pude leer la cartelera de Grupocine (' + msgErr(e) + '). Tocá Actualizar para reintentar.', true);
         return;
       }
     } else if (cadena() === 'life') {
-      if (!lifeUrl()) { movies = []; pedirIntermediario(); $('meta').textContent = 'Life: falta configurar el intermediario'; return; }
       try {
         const L = await lifeDatos(true);
-        movies = L.movies.filter((m) => m.schedules?.some((x) => x.startDate > Date.now() - 600e3)).map((m) => ({
-          id: m.id, title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true,
+        if (viejo()) return;
+        movies = L.movies.filter((m) => Array.isArray(m.schedules) && m.schedules.some((x) => Number(x?.startDate) > Date.now() - 600e3)).map((m) => ({
+          id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true,
           tag: m.presale ? 'Preventa' : m.premiere ? 'Estreno' : '', genre: m.genre,
-          cinemas: [...new Set(m.schedules.map((x) => x.complexId))].map((id) => ({ id, name: L.complejos.get(id) || 'Life' }))
+          cinemas: [...new Set(m.schedules.filter(Boolean).map((x) => x.complexId))].map((id) => ({ id, name: L.complejos.get(id) || 'Life' }))
         }));
       } catch (e) {
+        if (viejo()) return;
         movies = []; renderMovies();
         $('meta').textContent = 'No se pudo leer la cartelera de Life';
-        status('No pude leer la cartelera de Life (' + e.message + '). Tocá Actualizar para reintentar.', true);
+        status('No pude leer la cartelera de Life (' + msgErr(e) + '). Tocá Actualizar para reintentar.', true);
         return;
       }
     } else try {
       const bb = await api('billboard/cinema/weekly');
-      movies = (bb.items || []).map(({ content: c }) => ({
-        id: c.id, title: c.title, poster: c.posterUrl, slug: c.urlSlug,
+      if (viejo()) return;
+      if (!Array.isArray(bb?.items)) throw new Error('cartelera rara');
+      movies = bb.items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim()).map((c) => ({
+        id: String(c.id), title: c.title, poster: c.posterUrl, slug: c.urlSlug,
         tag: c.isPreSale ? 'Preventa' : (c.stripe || ''),
         genre: c.genre, rating: c.ratingAlt, duration: c.duration,
-        cinemas: c.cinemasIds || []
+        cinemas: (Array.isArray(c.cinemasIds) ? c.cinemasIds : []).filter((x) => x && x.id != null).map((x) => ({ id: String(x.id), name: String(x.name || '') }))
       }));
     } catch {
-      if (cadena() !== 'movie') return;
+      if (viejo() || cadena() !== 'movie') return;
       try {   // plan B: lista simple, sin afiches
         const list = await api('shows/content/weekly/list', { showType: 1 });
-        movies = list.map((m) => ({ id: m.id, title: m.name, tag: m.stripe || '', cinemas: [] }));
+        if (viejo()) return;
+        movies = (Array.isArray(list) ? list : []).filter((m) => m && m.id != null && typeof m.name === 'string').map((m) => ({ id: String(m.id), title: m.name, tag: m.stripe || '', cinemas: [] }));
       } catch (e2) {
+        if (viejo()) return;
         $('meta').textContent = 'No se pudo leer la cartelera';
-        status('No pude conectar con la API de Movie (' + e2.message + '). Tocá Actualizar para reintentar.', true);
+        status('No pude conectar con la API de Movie (' + msgErr(e2) + '). Tocá Actualizar para reintentar.', true);
         return;
       }
     }
     movies.sort((a, b) => a.title.localeCompare(b.title, 'es'));
-    if ($('status').classList.contains('err')) status('');
-    $('meta').textContent = movies.length + ' películas · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+    if ($('status').classList.contains('err') && !(cadena() === 'grupo' && grupoCache?.fallas)) status('');
+    if (!movies.length) status(`${nombreCad()} no tiene películas con funciones publicadas ahora. Tocá Actualizar más tarde.`);
+    $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
     renderMovies();
-    const last = current?.id || ls.get(K('movie'));
+    const last = current?.id || (ls.get(K('movie')) != null ? String(ls.get(K('movie'))) : null);
     if (last && movies.some((m) => m.id === last)) pickMovie(last);
     if (!wizMostrado) {
       wizMostrado = true;
@@ -1115,32 +1180,31 @@
     document.body.classList.toggle('esLife', life);
     document.body.classList.toggle('esGrupo', grupo);
     const ic = document.querySelector('link[rel=icon]');
+    const f = $('fuente');
+    if (f) f.innerHTML = life ? '<a href="https://www.lifecinemas.com.uy/" target="_blank" rel="noopener">lifecinemas.com.uy</a> (a través de un intermediario propio)' : grupo ? '<a href="https://grupocine.com.uy/" target="_blank" rel="noopener">grupocine.com.uy</a>' : 'la API pública de <a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a>';
     if (ic) ic.href = ic.href.replace(/%23(d10073|e6a72a|d9043d)/i, life ? '%23e6a72a' : grupo ? '%23d9043d' : '%23d10073');   // ícono de la pestaña con el color de la cadena
   }
-  // Life sin intermediario configurado: pedir la dirección una vez
-  function pedirIntermediario() {
-    $('movies').innerHTML = `<div class="lifeCfg"><p>Para leer Life hace falta la dirección del intermediario (la que termina en <code>.workers.dev</code>).</p>
-      <input type="url" id="lifeProxyIn" placeholder="https://life-buscador….workers.dev" aria-label="Dirección del intermediario de Life">
-      <button type="button" class="primary" id="lifeProxyOk">Guardar</button></div>`;
-  }
+  try { localStorage.removeItem('movieDD.lifeProxy'); } catch {}   // versiones viejas dejaban cambiar el intermediario
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-cadena]');
     if (c && c.dataset.cadena !== cadena()) {
+      const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
       ls.set('cadena', c.dataset.cadena);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null;
       if ($('sala').open) $('sala').close();
       $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
-      $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; status(''); progress(0, 0);
+      $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
       announce('Cadena: ' + ({ life: 'Life Cinemas', grupo: 'Grupocine' }[c.dataset.cadena] || 'Movie'));
-      if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; $('wizBody').innerHTML = '<p class="wnote">Cargando cartelera…</p>'; }
-      loadMovies().then(() => { if ($('wiz').open && wiz.paso === 0) pintarAsistente(false); });
-    }
-    if (e.target.closest('#lifeProxyOk')) {
-      const v = $('lifeProxyIn').value.trim();
-      if (!/^https:\/\/[^\s/]+\.workers\.dev\/?$/.test(v) && !/^https:\/\/[^\s/]+\/?$/.test(v)) { status('Esa dirección no parece válida (tiene que empezar con https://).', true); return; }
-      ls.set('lifeProxy', v); status(''); loadMovies();
+      if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; const sel = $('wizBody').querySelector('.seg.cadena'); marcarCadena(); $('wizBody').innerHTML = (sel ? sel.outerHTML : '') + '<p class="wnote" role="status">Cargando cartelera…</p>'; $('wizBody').querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena())); $('wizBody').querySelector(`[data-cadena="${c.dataset.cadena}"]`)?.focus(); }
+      const cad = c.dataset.cadena;
+      if (enWiz) cargarWizSel();
+      loadMovies().then(() => {
+        if (cad !== cadena() || !$('wiz').open || wiz.paso !== 0) return;
+        pintarAsistente(false);
+        if (enWiz) $('wizBody').querySelector(`[data-cadena="${cad}"]`)?.focus();   // el foco vuelve al botón tocado
+      });
     }
   });
   function renderMovies() {
@@ -1177,7 +1241,7 @@
       const G = await grupoDatos();
       if (stale()) return null;
       const shows = (G.funcs.get(movie.id) || []).map((f) => showGrupo(f, G))
-        .filter((x) => (!cinemaId || x.cinemaId === cinemaId) && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
+        .filter((x) => x && (!cinemaId || x.cinemaId === cinemaId) && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
       onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
       onProgress?.(1, 1);
       return shows;
@@ -1185,9 +1249,9 @@
     if (movie.life) {
       const L = await lifeDatos();
       if (stale()) return null;
-      const m = L.movies.find((x) => x.id === movie.id);
-      const shows = (m?.schedules || []).filter((x) => (!cinemaId || x.complexId === cinemaId) && x.startDate > Date.now() - 600e3)
-        .sort((a, b) => a.startDate - b.startDate).map((x) => showLife(x, L));
+      const m = L.movies.find((x) => String(x.id) === movie.id);
+      const shows = (Array.isArray(m?.schedules) ? m.schedules : []).filter((x) => x && (!cinemaId || String(x.complexId) === String(cinemaId))).map((x) => showLife(x, L))
+        .filter((x) => x && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
       onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
       onProgress?.(1, 1);
       return shows;
@@ -1213,10 +1277,12 @@
     await Promise.all(cins.map(async (c) => {
       let days = [];
       try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos++; }
-      if (!stale()) for (const d of days || []) for (const s of d.shows || []) {
+      if (!stale()) for (const d of Array.isArray(days) ? days : []) for (const s of Array.isArray(d?.shows) ? d.shows : []) {
+        // una función con datos raros se descarta sola, sin tumbar la búsqueda
+        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(String(d?.date?.id || '')) || !/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) continue;
         const sh = {
-          cinemaId: c.id, cinema: c.name, date: d.date.id, label: d.date.name, hour: s.hour, screen: s.screenNumber,
-          fmt: (s.formatLang || '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
+          cinemaId: c.id, cinema: c.name, date: d.date.id, label: String(d.date.name || d.date.id), hour: s.hour, screen: String(s.screenNumber ?? ''),
+          fmt: String(s.formatLang ?? '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
           session: s.externalId
         };
         shows.push(sh); total++; meter(sh);
@@ -1239,8 +1305,9 @@
   async function pagosDe(s) {
     try {
       const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
-      s.normal = opts.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0) || null;
-      s.pays = opts.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: o.maxTickets || 0 }));
+      const lista = (Array.isArray(opts) ? opts : []).filter((o) => o && typeof o.name === 'string' && o.name.trim());
+      s.normal = lista.find((o) => o.id === o.normalTicketTypeCode && o.promotionType === 0 && o.unitPrice > 0) || null;
+      s.pays = unicos(lista.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: Math.max(0, Number(o.maxTickets) || 0) })));
       s.failed = false;
     } catch { s.pays = []; s.failed = true; }
   }
@@ -1254,8 +1321,8 @@
     if (id !== searchId) return;
     setBusy(false); progress(0, 0);
     const failed = scan.shows.filter((x) => x.failed).length;
-    status(`${scan.shows.length} funciones revisadas${failed ? ` · ${failed} sin respuesta` : ''}.`);
-    renderChips(scan.shows); guardarCache(); render();
+    status(`${plural(scan.shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
+    renderChips(scan.shows); render(); guardarCache();
   }
 
   // muestra en el panel funciones ya traídas
@@ -1263,14 +1330,14 @@
     if (!shows.length) { scan = null; progress(0, 0); status(`Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
     scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId) };
     limitarFechas(shows);
-    guardarCache();
     showsByKey = new Map(shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, { st: 'ok', at: new Date(lifeCache?.at || Date.now()), r: { simple: true, ventaWeb: true, libres: x.life.libres, total: x.life.total } });
     renderChips(shows);
     const failed = shows.filter((s) => s.failed).length;
-    status(`${shows.length} funciones revisadas${failed ? ` · ${failed} sin respuesta` : ''}.`);
+    status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
     progress(0, 0);
     render();
+    guardarCache();   // solo se guarda lo que se pudo mostrar
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
     if (!movie.life && $('autoCount').checked && visibleKeys.length) contarTodas();
   }
@@ -1288,7 +1355,7 @@
       if (!shows || stale()) return;
       aplicarFunciones(movie, cinemaId, shows);
     } catch (e) {
-      if (!stale()) { status('Error: ' + e.message + '. Tocá Buscar para reintentar.', true); progress(0, 0); $('out').innerHTML = `<div class="empty">No pude traer las funciones. Tocá <b>Buscar funciones</b> para reintentar.</div>`; }
+      if (!stale()) { status('Error: ' + msgErr(e) + '. Tocá Buscar para reintentar.', true); progress(0, 0); $('out').innerHTML = `<div class="empty">No pude traer las funciones. Tocá <b>Buscar funciones</b> para reintentar.</div>`; }
     } finally {
       if (!stale()) setBusy(false);
     }
@@ -1316,7 +1383,7 @@
     if (!selected.size) selected = new Set(names);
     $('pays').innerHTML = names.map((n) =>
       `<button type="button" class="chip" data-n="${esc(n)}" aria-pressed="${selected.has(n)}">${esc(n)}${tope.get(n) ? ` <small>${tope.get(n)}</small>` : ''}</button>`).join('');
-    $('payBox').classList.remove('hidden');
+    $('payBox').classList.toggle('hidden', !!scan?.movie?.life || names.length < 1);   // Life no publica formas de pago
   }
 
   // ---------- Asientos ----------
@@ -1383,7 +1450,11 @@
     const show = showsByKey.get(key); if (!show) return;
     const est = salas.get(key)?.st;
     if (est === 'ok') return;
-    if (est === 'load') return enCola(() => {});      // ya está en la cola: esperar a que termine
+    if (est === 'load') {   // ya se está leyendo: esperar a que termine (Grupocine lee en paralelo, fuera de la cola)
+      if (!show.grupo) return enCola(() => {});
+      for (let i = 0; i < 100 && salas.get(key)?.st === 'load'; i++) await sleep(150);
+      return;
+    }
     const gen = searchId;                              // si cambia la búsqueda, lo leído se descarta
     salas.set(key, { st: 'load' }); actualizarHorario(key);
     // 3) si la búsqueda cambió, no queda "contando…" colgado
@@ -1396,7 +1467,7 @@
       if (!show.grupo && !(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
       else {
         try { res = { st: 'ok', r: await leerSala(show), at: new Date() }; }
-        catch (e) { res = { st: 'err', msg: e.message }; }
+        catch (e) { res = { st: 'err', msg: msgErr(e) }; }
       }
       if (gen !== searchId) return soltar();
       salas.set(key, res);
@@ -1518,6 +1589,7 @@
     const show = showsByKey.get(key), s = salas.get(key), qty = qtyNow();
     const dlg = $('sala');
     if (!s || s.st !== 'ok') { $('salaBody').innerHTML = `<p class="status err">No pude leer la sala (${esc(s?.msg || 'sin respuesta')}).</p>`; return; }
+    if (!s.r.total) { $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p><p class="pick">${esc(nombreCad())} no publicó el mapa de esta sala. Los asientos se eligen en su web.</p>${seguir(key, show, qtyNow(), null, enlacePeli(scan.movie))}`; return; }
     const pintado = key + '|' + qty + '|' + s.at.getTime() + '|' + (okPorKey.get(key) || []).join(',');
     if (dlg.dataset.painted === pintado) return;          // nada cambió: no redibujar
     dlg.dataset.painted = pintado;
@@ -1570,7 +1642,7 @@
       </div>
       <div class="vacios">
         <h3>Libres en zona ideal${lista.length ? ` (${lista.reduce((n, x) => n + x.n, 0)})` : ''}</h3>
-        ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>'}
+        ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : (r.libres ? '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>' : '<p class="hint">La sala está llena.</p>')}
       </div>
       <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
       ${seguir(key, show, qty, b, link)}`;
@@ -1626,10 +1698,10 @@
   }
   const b64url = (txt) => btoa(String.fromCharCode(...new TextEncoder().encode(txt))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   // forma de pago para Movie: la última que usaste si sirve acá; si no, la primera de las que sirven
-  const pagoElegido = (pagos) => (pagos.includes(ls.get('pagoPref', '')) ? ls.get('pagoPref', '') : pagos[0] || '');
+  const pagoElegido = (pagos) => (pagos.includes(ls.get(K('pagoPref'), '')) ? ls.get(K('pagoPref'), '') : pagos[0] || '');
   $('salaBody').addEventListener('change', (e) => {
     if (e.target.id !== 'pagoSel') return;
-    ls.set('pagoPref', e.target.value);
+    ls.set(K('pagoPref'), e.target.value);
     if ($('copiado')) $('copiado').textContent = '';
     seguir.datos.p = e.target.value;
     seguir.texto = seguir.texto.replace(/^Forma de pago: .*$/m, 'Forma de pago: ' + e.target.value);
@@ -1824,6 +1896,7 @@
   function dyn(key, qty) {
     const s = salas.get(key);
     let lib = '<span class="mut" aria-hidden="true">—</span><span class="sr">sin contar</span>', ide = '', mej = '';
+    if (s?.st === 'ok' && !s.r.total) return `<span class="dyn"><span class="c-l"><span class="mut">sin mapa</span></span><span class="c-z"></span><span class="c-m"></span></span>`;
     if (s?.st === 'ok' && s.r.simple) {   // Life: libres y ocupación, sin mapa
       const r = s.r, pct = r.total ? Math.round(100 * (r.total - r.libres) / r.total) : 0;
       return `<span class="dyn"><span class="c-l">${r.libres} <span class="mut">libres</span></span><span class="c-z"><b class="${r.libres >= qty ? 'ide' : 'zero'}">de ${r.total}</b><span class="ibar" aria-hidden="true"><i style="width:${100 - pct}%"></i></span></span><span class="c-m"><span class="mut">${pct}% ocupada</span></span></span>`;
@@ -1868,6 +1941,7 @@
     d.close();
   });
   $('sala').addEventListener('close', () => {
+    if ($('sala').open) return;   // ya se reabrió (cruzó el ancho del panel lateral): no limpiar la sala nueva
     if (salas.get($('sala').dataset.key)?.st !== 'ok') { $('salaBody').innerHTML = ''; $('sala').dataset.painted = ''; }   // no queda "Leyendo…" guardado
     marcarFila(null);
     const k = $('sala').dataset.key;
@@ -1876,7 +1950,7 @@
     $('sala').dataset.key = '';
   });
   $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
-  $('reload').addEventListener('click', async () => { const had = !!scan; wiz.pre = null; await loadMovies(); if (had && current) search(true); });
+  $('reload').addEventListener('click', async () => { const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
 
   $('autoCount').checked = ls.get('autoCount', false);
   $('autoCount').addEventListener('change', () => ls.set('autoCount', $('autoCount').checked));
@@ -1889,8 +1963,8 @@
   $('hasta').addEventListener('change', cambioRango);
   document.querySelector('.quick').addEventListener('click', (e) => { const b = e.target.closest('[data-rango]'); if (b) atajo(b.dataset.rango); });
   $('qty').value = ls.get('qty', 2);
-  $('qty').addEventListener('input', () => { ls.set('qty', $('qty').value); render(); });
-  $('qty').addEventListener('change', () => { if ($('qty').value !== String(qtyNow())) { $('qty').value = qtyNow(); ls.set('qty', $('qty').value); } });
+  $('qty').addEventListener('input', () => { ls.set('qty', qtyNow()); render(); announce(plural(qtyNow(), 'entrada', 'entradas')); });
+  $('qty').addEventListener('change', () => { if ($('qty').value !== String(qtyNow())) { $('qty').value = qtyNow(); ls.set('qty', qtyNow()); } });
   const step = (d) => { $('qty').value = Math.max(1, Math.min(10, (+$('qty').value || 1) + d)); $('qty').dispatchEvent(new Event('input')); };
   $('qm').addEventListener('click', () => step(-1));
   $('qp').addEventListener('click', () => step(1));
@@ -1954,14 +2028,18 @@
     return wiz.pre.shows.filter((x) => (!wiz.cinema || x.cinemaId === wiz.cinema) && (() => { const d = ddmmAIso(x.date); return (!a || d >= a) && (!b || d <= b); })());
   }
 
+  function cargarWizSel() {
+    const g = ls.get(K('wizSel'), {}), lista = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+    wiz.selTipo = new Set(lista(g.tipo)); wiz.selIdioma = new Set(lista(g.idioma)); wiz.selPago = new Set(lista(g.pago));
+  }
   function abrirAsistente() {
-    if (!movies.length) { status('Todavía no pude leer la cartelera de Movie. Tocá Actualizar y probá de nuevo.', true); return; }
+    if (!movies.length) { status(/^Cargando/.test($('meta').textContent) ? `Todavía estoy cargando la cartelera de ${nombreCad()}. Esperá unos segundos y probá de nuevo.` : `Todavía no pude leer la cartelera de ${nombreCad()}. Tocá Actualizar y probá de nuevo.`, !/^Cargando/.test($('meta').textContent)); return; }
     Object.assign(wiz, { pasoPintado: 0, bloqueo: 0, paso: 0, movie: current?.id || null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
       rango: 'todas', desde: $('desde').value, hasta: $('hasta').value });
     for (const t of ['hoy', 'manana', 'finde', 'todas']) { const [a, b] = rangoDe(t); if (a === wiz.desde && b === wiz.hasta) wiz.rango = t; }
     if (wiz.rango === 'todas' && (wiz.desde || wiz.hasta)) wiz.rango = 'otra';
     // paso 4: todo arranca desmarcado; marcar algo filtra, no marcar nada = todas
-    { const g = ls.get(K('wizSel'), {}); wiz.selTipo = new Set(g.tipo || []); wiz.selIdioma = new Set(g.idioma || []); wiz.selPago = new Set(g.pago || []); }
+    cargarWizSel();
     $('wizNoMostrar').checked = !!ls.get('wizOff', false);
     anticipar();
     pintarAsistente();
@@ -1974,7 +2052,7 @@
     let n = 0;
     $('wizBody').querySelectorAll('.wmv').forEach((b) => {
       const t = b.querySelector('.t').textContent.toLowerCase();
-      b.hidden = (q && !t.includes(q)) || (wiz.cinema && !b.dataset.cines.split(' ').includes(wiz.cinema));
+      b.hidden = !!(q && !t.includes(q));   // el complejo se elige en el paso 3
       if (!b.hidden) n++;
     });
     if ($('wizSinPelis')) $('wizSinPelis').hidden = n > 0;
@@ -1997,7 +2075,6 @@
     if (wiz.paso === 0) {
       const corto = (n) => n.replace(/^(Movie|Life|Grupocine) /, '');
       const todos = new Map(); movies.forEach((x) => x.cinemas.forEach((c) => todos.set(c.id, c.name)));
-      if (wiz.cinema && !todos.has(wiz.cinema)) wiz.cinema = '';
       const dondeTxt = (x) => {
         if (!x.cinemas.length) return '';
         if (x.cinemas.length === todos.size && todos.size > 1) return 'En todos los complejos';
@@ -2007,18 +2084,13 @@
       html = `<div class="seg cadena" role="group" aria-label="Cadena de cines">
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
-        ${todos.size > 1 ? `<div class="wgh"><span class="wlbl" id="wgCineF">Complejo</span></div>
-        <div class="chips wcf" role="radiogroup" aria-labelledby="wgCineF">
-          <button type="button" class="chip big" role="radio" data-wcf="" aria-checked="${!wiz.cinema}">Todos</button>
-          ${[...todos].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, n]) => `<button type="button" class="chip big" role="radio" data-wcf="${esc(id)}" aria-checked="${wiz.cinema === id}">${esc(corto(n))}</button>`).join('')}
-        </div>` : ''}
         <input type="search" id="wizFiltro" class="wizSearch" placeholder="Escribí el nombre de la película…" aria-label="Buscar película">
         <p class="wnote" id="wizSinPelis" hidden>Ninguna película coincide con eso.</p>
         <div class="wizMovies">${movies.map((x) => `<button type="button" class="wmv" data-movie="${esc(x.id)}" data-cines="${esc(x.cinemas.map((c) => c.id).join(' '))}" aria-pressed="${x.id === wiz.movie}">
           ${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}<img loading="lazy" ${x.poster ? `src="${esc(x.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')"><span class="t">${esc(x.title)}</span><span class="cs">${esc(dondeTxt(x))}</span></button>`).join('')}</div>`;
     } else if (wiz.paso === 1) {
       // con las fechas de la película ya conocidas, solo se puede elegir lo que tiene funciones
-      const fs = wiz.pre?.movieId === wiz.movie ? wiz.pre.fechas : null;
+      const fs = wiz.pre?.movieId === wiz.movie && wiz.pre.fechas ? wiz.pre.fechas.filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)) : null;
       const fallo = wiz.pre?.movieId === wiz.movie && wiz.pre.done && !wiz.pre.fechas;   // Movie no respondió: no se sabe, se deja elegir
       const hay = (k) => { if (k === 'todas' || k === 'otra' || fallo) return true; if (!fs) return null; const [a, b] = rangoDe(k); return fs.some((d) => d >= a && d <= b); };
       if (fs && !hay(wiz.rango)) wiz.rango = 'todas';
@@ -2029,7 +2101,7 @@
         : `<button type="button" class="wtile off" role="radio" aria-disabled="true" aria-checked="false" tabindex="-1"><b>${t}</b><span>Sin funciones</span></button>`;
       const [h] = rangoDe('hoy'), [mn] = rangoDe('manana'), [fa, fb] = rangoDe('finde');
       const minF = fs?.[0] || iso(new Date()), maxF = fs?.[fs.length - 1] || '';
-      const aviso = fallo ? '<p class="wnote">No pude revisar qué días tiene funciones (Movie no respondió). Elegí igual y se busca al final.</p>'
+      const aviso = fallo ? `<p class="wnote">No pude revisar qué días tiene funciones (${esc(nombreCad())} no respondió). Elegí igual y se busca al final.</p>`
         : !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
         : !fs.length ? '<p class="wnote">Esta película todavía no tiene funciones publicadas.</p>'
         : fs[0] > iso(new Date()) ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
@@ -2040,8 +2112,8 @@
           ${op('otra', 'Elegir fechas', 'Desde / hasta')}
         </div>
         <div class="wdates${wiz.rango === 'otra' ? '' : ' hidden'}">
-          <label>Desde<input type="date" id="wDesde" value="${esc(wiz.desde)}" min="${minF}"${maxF ? ` max="${maxF}"` : ''}><span class="dtxt" id="wDesdeTxt">${wiz.desde ? fechaTxt(wiz.desde) : ''}</span></label>
-          <label>Hasta<input type="date" id="wHasta" value="${esc(wiz.hasta)}" min="${minF}"${maxF ? ` max="${maxF}"` : ''}><span class="dtxt" id="wHastaTxt">${wiz.hasta ? fechaTxt(wiz.hasta) : ''}</span></label>
+          <label>Desde<input type="date" id="wDesde" value="${esc(wiz.desde)}" min="${esc(minF)}"${maxF ? ` max="${esc(maxF)}"` : ''}><span class="dtxt" id="wDesdeTxt">${wiz.desde ? fechaTxt(wiz.desde) : ''}</span></label>
+          <label>Hasta<input type="date" id="wHasta" value="${esc(wiz.hasta)}" min="${esc(minF)}"${maxF ? ` max="${esc(maxF)}"` : ''}><span class="dtxt" id="wHastaTxt">${wiz.hasta ? fechaTxt(wiz.hasta) : ''}</span></label>
         </div>`;
     } else if (wiz.paso === 2) {
       const cines = m?.cinemas || [];
@@ -2054,9 +2126,12 @@
         </div>`;
     } else if (wiz.paso === P_SALA) {
       html = pasoSalaPago();
+    } else if (cadena() === 'life') {
+      html = '<p class="wnote">Life ya informa cuántos lugares libres quedan en cada función, así que no hace falta contar nada. Tocá <b>Buscar</b>.</p>';
     } else {
+      const grupoTxt = cadena() === 'grupo';
       html = `<div class="wtiles two" role="radiogroup" aria-label="¿Contamos los asientos?">
-          <button type="button" class="wtile big" role="radio" data-contar="1" aria-checked="${wiz.contar}"><b>Sí, contá los asientos</b><span>Te muestro cuántos libres hay, los de zona ideal y el mejor lugar para tu grupo. Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.</span></button>
+          <button type="button" class="wtile big" role="radio" data-contar="1" aria-checked="${wiz.contar}"><b>Sí, contá los asientos</b><span>Te muestro cuántos libres hay, los de zona ideal y el mejor lugar para tu grupo. ${grupoTxt ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}</span></button>
           <button type="button" class="wtile big" role="radio" data-contar="0" aria-checked="${!wiz.contar}"><b>No, solo las funciones</b><span>Más rápido. Después podés contar desde el panel.</span></button>
         </div>
         <p class="wnote">Todo esto se puede cambiar después en el panel.</p>`;
@@ -2092,7 +2167,6 @@
     if (r.dataset.rangoW != null) { wiz.rango = r.dataset.rangoW; $('wizBody').querySelector('.wdates')?.classList.toggle('hidden', wiz.rango !== 'otra'); $('wizNext').disabled = wiz.rango === 'otra' && !wiz.desde && !wiz.hasta; }
     if (r.dataset.cine != null) wiz.cinema = r.dataset.cine;
     if (r.dataset.contar != null) wiz.contar = r.dataset.contar === '1';
-    if (r.dataset.wcf != null) { wiz.cinema = r.dataset.wcf; filtrarPelis(); }
     const g = r.closest('[role=radiogroup]');
     g.querySelectorAll('[role=radio]').forEach((x) => x.setAttribute('aria-checked', x === r));
     prepararGrupo(g);
@@ -2102,7 +2176,7 @@
     if (!wiz.pre?.done) return `<div class="wload"><span id="wizPre">Cargando datos${wiz.pre?.t ? `… ${wiz.pre.n} de ${wiz.pre.t}` : '…'}</span>${barra('wizBar', wiz.pre?.n || 0, wiz.pre?.t || 0, 'Trayendo funciones')}
       <p class="wnote">Estoy trayendo las salas y formas de pago de esta película. Podés esperar unos segundos o tocar Siguiente: se usan todas.</p></div>`;
     const cs = candidatas();
-    if (wiz.pre?.done && !wiz.pre.shows) return `<p class="wnote">Movie no respondió, así que todavía no sé qué salas y formas de pago hay. Tocá Siguiente para intentar de nuevo al buscar.</p>`;
+    if (wiz.pre?.done && !wiz.pre.shows) return `<p class="wnote">${esc(nombreCad())} no respondió, así que todavía no sé qué salas y formas de pago hay. Tocá Siguiente para intentar de nuevo al buscar.</p>`;
     if (!cs.length) return `<p class="wnote">No encontré funciones con lo elegido. Tocá Siguiente para buscar igual, o volvé a cambiar la fecha o el complejo.</p>`;
     const tipos = new Map(), idiomas = new Map();
     for (const x of cs) { const t = tipoSala(x.fmt); tipos.set(t.tipo, (tipos.get(t.tipo) || 0) + 1); if (t.idioma) idiomas.set(t.idioma, (idiomas.get(t.idioma) || 0) + 1); }
@@ -2110,11 +2184,12 @@
     const chip = (attr, v, label, extra, on) => `<button type="button" class="chip big" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}${extra ? ` <small>${esc(typeof extra === 'number' ? `${extra} ${extra === 1 ? 'función' : 'funciones'}` : extra)}</small>` : ''}</button>`;
     const hayIV = [...tipos.keys()].some((t) => /\bIV\b/.test(t));
     const grupo = (titulo, id, cuerpo, extra = '') => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-limpiar="${id}" aria-label="${titulo}: quitar lo marcado">Limpiar</button>${extra}</div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
-    return `<p class="wnote" style="margin-bottom:6px">${cs.length} funciones con lo elegido. Marcá solo lo que te importa; lo que no marques, vale todo.</p><p class="wcuenta" id="wizCuenta" role="status">${cuentaSalaPago()}</p>` +
+    const sinPago = cadena() === 'life';   // Life no publica formas de pago
+    return `<p class="wnote" style="margin-bottom:6px">${plural(cs.length, 'función', 'funciones')} con lo elegido. Marcá solo lo que te importa; lo que no marques, vale todo.</p><p class="wcuenta" id="wizCuenta" role="status">${cuentaSalaPago()}</p>` +
       (tipos.size > 1 ? grupo('Tipo de sala', 'wgTipo', [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-wtipo', t, t, n, wiz.selTipo.has(t))).join(''),
         hayIV ? '<button type="button" class="link ivBtn" data-iv>¿No sabés lo que es IV?</button>' : '') : '') +
       (idiomas.size > 1 ? grupo('Idioma', 'wgIdioma', [...idiomas].sort().map(([i, n]) => chip('data-widioma', i, NOMBRE_IDIOMA[i] || i, n, wiz.selIdioma.has(i))).join('')) : '') +
-      grupo('Formas de pago', 'wgPago', nombres.map((n) => chip('data-wpay', n, n, tope.get(n), wiz.selPago.has(n))).join(''));
+      (sinPago ? '' : grupo('Formas de pago', 'wgPago', nombres.map((n) => chip('data-wpay', n, n, tope.get(n), wiz.selPago.has(n))).join('')));
   }
   // cuántas funciones quedan con lo marcado en el paso 4 (vacío = todas)
   function cuentaSalaPago() {
@@ -2122,7 +2197,7 @@
       const t = tipoSala(x.fmt);
       if (wiz.selTipo.size && !wiz.selTipo.has(t.tipo)) return false;
       if (wiz.selIdioma.size && t.idioma && !wiz.selIdioma.has(t.idioma)) return false;
-      if (wiz.selPago.size && !(x.pays || []).some((p) => wiz.selPago.has(p.name) && (!p.max || p.max >= wiz.qty))) return false;
+      if (wiz.selPago.size && cadena() !== 'life' && !(x.pays || []).some((p) => wiz.selPago.has(p.name) && sirve(p, wiz.qty))) return false;
       return true;
     }).length;
     if (!wiz.selTipo.size && !wiz.selIdioma.size && !wiz.selPago.size) return '';
@@ -2140,7 +2215,7 @@
     wiz.terminando = false;
     pickMovie(wiz.movie);
     $('cinema').value = wiz.cinema; ls.set(K('cinema'), wiz.cinema);
-    $('qty').value = wiz.qty; ls.set('qty', wiz.qty);
+    $('qty').value = wiz.qty; ls.set('qty', Number(wiz.qty) || 2);
     if (wiz.rango === 'otra') { $('desde').value = wiz.desde; $('hasta').value = wiz.hasta; }
     else [$('desde').value, $('hasta').value] = rangoDe(wiz.rango);
     ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value }); marcarAtajo();
@@ -2196,13 +2271,6 @@
       $('wizCuenta').innerHTML = cuentaSalaPago();
       return;
     }
-    const cf = e.target.closest('[data-wcf]');
-    if (cf) {
-      wiz.cinema = cf.dataset.wcf;
-      $('wizBody').querySelectorAll('[data-wcf]').forEach((b) => b.setAttribute('aria-checked', b === cf));
-      filtrarPelis();
-      return;
-    }
     const mv = e.target.closest('[data-movie]');
     if (mv) {
       const cambio = wiz.movie !== mv.dataset.movie;
@@ -2252,7 +2320,7 @@
     // el diálogo devuelve el foco a donde estaba antes (a veces el tutorial, ya oculto): llevarlo a algo útil
     setTimeout(() => {
       const a = document.activeElement;
-      if (!a || a === document.body || $('tour').contains(a)) ($('out').querySelector('.head h2') || $('go')).focus({ preventScroll: true });
+      if (!a || a === document.body || $('tour').contains(a)) { const t = $('out').querySelector('.head h2') || (!$('go').disabled ? $('go') : $('filter')); t.focus({ preventScroll: true }); }
     }, 0);
   });
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
@@ -2265,12 +2333,12 @@
 
   // ---------- Tutorial guiado (primera visita; avanza solo, se puede saltar) ----------
   const TOUR = [
-    { sel: 'header h1', t: 'Bienvenido', d: 'Este buscador te dice en qué días y funciones de Movie hay lugar para tu forma de pago, y cuáles son los mejores asientos. Te muestro cómo se usa en unos segundos.' },
+    { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Arriba elegís la cadena: Movie, Life o Grupocine. Te muestro cómo se usa en unos segundos.` },
     { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
     { sel: 'main > aside section:nth-of-type(2)', t: 'Complejo, entradas y fechas', d: 'Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas). Después tocá Buscar funciones.' },
-    { sel: '#autoCount', up: '.opt', t: 'Contar asientos', d: 'Con esta casilla, al buscar también se cuentan los asientos libres de cada sala. Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.' },
+    { sel: '#autoCount', up: '.opt', t: 'Contar asientos', d: () => `Con esta casilla, al buscar también se cuentan los asientos libres de cada sala. ${cadena() === 'grupo' ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
-    { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? 'Ya tenés la extensión Completar en Movie: al tocar Continuar en Movie en una sala, Movie se abre con todo marcado. Solo te queda elegir los asientos y tocar COMPRAR.'
         : 'Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en Movie en una sala, Movie se abre con complejo, día, hora, pago y entradas ya marcados. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.' },
@@ -2346,8 +2414,9 @@
     document.querySelectorAll('body > header, body > main, body > footer').forEach((el) => (el.inert = false));
     ls.set('tourDone', true);
     const fin = tour.fin; tour.fin = null;
-    if (fin) fin();
-    else if (tour.origen?.isConnected) tour.origen.focus({ preventScroll: true });   // abierto con "?": el foco vuelve ahí
+    if (fin) { fin(); setTimeout(() => { if (document.activeElement === document.body) $('filter').focus({ preventScroll: true }); }, 50); }
+    else if (tour.origen?.isConnected && tour.origen !== document.body) tour.origen.focus({ preventScroll: true });
+    else $('filter').focus({ preventScroll: true });   // abierto con "?": el foco vuelve ahí
   }
 
   $('tourNext').addEventListener('click', () => (tour.i < tour.pasos.length - 1 ? irTour(tour.i + 1, true) : terminarTour()));
@@ -2358,7 +2427,7 @@
   $('tourTip').addEventListener('pointerleave', () => { tour.porHover = false; });
   $('tourTip').addEventListener('focusin', (e) => { if (e.target.matches('button:focus-visible') && e.target.id !== 'tourPause') { tour.paused = true; $('tourPause').textContent = 'Seguir'; } });
   $('tour').addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); terminarTour(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminarTour(); }
     else if (e.key === 'ArrowRight') $('tourNext').click();
     else if (e.key === 'ArrowLeft') $('tourPrev').click();
     else if (e.key === 'Tab') {   // el foco queda dentro del cuadro

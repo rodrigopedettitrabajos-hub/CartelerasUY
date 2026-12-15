@@ -67,7 +67,7 @@ Formato: `MAYOR.MENOR.ARREGLO`.
 `Completar-en-Movie-extension.zip` (el código está en `extension/`). Se instala una vez: descomprimir, abrir `chrome://extensions`, prender el Modo de desarrollador y tocar "Cargar descomprimida". Con la extensión instalada, **Continuar en Movie** abre la película con complejo, día, hora, forma de pago y entradas ya marcados. Nunca compra ni paga. En el celular no aplica: los navegadores del celular no aceptan extensiones de este tipo.
 
 ## Life Cinemas
-Arriba de la lista de películas se elige la cadena: Movie o Life Cinemas. Life no deja que otra página lea su cartelera, así que se lee a través de un intermediario propio en Cloudflare Workers (`life-buscador.aukan3d.workers.dev`; código en `intermediario-life/worker.js`). Solo reenvía la cartelera y los complejos; no compra ni guarda nada. Cada función de Life ya trae cuántos lugares quedan.
+Arriba de la lista de películas se elige la cadena: Movie, Life Cinemas o Grupocine. Life no deja que otra página lea su cartelera, así que se lee a través de un intermediario propio en Cloudflare Workers (`life-buscador.aukan3d.workers.dev`; código en `intermediario-life/worker.js`). Solo reenvía la cartelera y los complejos; no compra ni guarda nada. Cada función de Life ya trae cuántos lugares quedan.
 
 ## Grupocine
 Tercera cadena. Su API (`grupocine.com.uy/api`) deja leer desde otras páginas, así que se consulta directo. Los mapas de sala se leen sin abrir compras.

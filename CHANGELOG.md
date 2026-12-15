@@ -7,6 +7,21 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.12.0 — 2026-12-14
+Auditoría completa (ponytail, impeccable, auditoría de seguridad y 5 agentes de prueba).
+- **Seguridad:** el total de asientos de Life y las fechas del asistente ya no pueden inyectar código; política de seguridad de contenido (CSP) que solo deja conectar con Movie, el intermediario de Life y Grupocine; se quitó la opción de cambiar la dirección del intermediario de Life.
+- **Cambiar de cadena mientras carga** ya no deja la cartelera de otra cadena (ni abre compras de Movie estando en Life).
+- **Datos raros de las APIs:** una película o función con datos rotos se descarta sola en vez de tumbar la cartelera o la búsqueda; números que llegan como texto se leen bien; un resultado roto ya no queda guardado.
+- **Grupocine:** la cartelera queda guardada 15 min y muestra el avance; avisa si alguna consulta falló; abrir una sala que se está contando ya no da un error falso; no lista películas sin funciones futuras.
+- **Formas de pago:** una sola regla para tope y mínimo (el 2X1 muestra "desde 2"); Life ya no muestra filtro de pago.
+- Cada cadena guarda su propia caché y su forma de pago preferida; la cantidad de entradas se recuerda bien al recargar.
+- Textos según la cadena: pie de página, tutorial, asistente y avisos; plurales ("1 función").
+- **Accesibilidad:** avisos dentro de las ventanas abiertas, foco que vuelve al botón de cadena, colores forzados de Windows, contorno de foco visible en Life, Esc en el tutorial ya no cierra la sala.
+- **Celular:** el ajuste en horizontal ahora sí aplica; textos muy largos no rompen el ancho; botones táctiles de 44 px.
+- Al cruzar el ancho del panel lateral con la sala abierta, la sala ya no queda vieja ni vacía.
+- Asistente: el paso 1 ya no tiene los chips de complejo (el complejo se elige en el paso 3); cada película sigue diciendo dónde se da.
+- Extensión 1.0.2: si el enlace no viene del buscador publicado, pide un toque antes de completar.
+
 ## 2.11.3 — 2026-12-14
 - El asistente ya no se abre solo si mientras cargaba la cartelera elegiste una película o buscaste.
 

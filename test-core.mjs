@@ -143,3 +143,16 @@ console.log('OK: pruebas de Grupocine');
   assert.deepEqual(r.filas[0].ids, ['2', '1']);
 }
 console.log('OK: filas sin letra');
+// ---- v2.12: datos raros
+{
+  const { sirve, topes: tp, resumenGrupo: rg, resumenSala: rs } = ctx.MovieCore;
+  assert.equal(sirve({ max: 0, min: 2 }, 1), false); assert.equal(sirve({ max: 0, min: 2 }, 2), true); assert.equal(sirve({ max: 4 }, 5), false);
+  assert.equal(tp([{ pays: [{ name: '2X1', max: 0, min: 2 }] }]).get('2X1'), 'desde 2');
+  assert.equal(tp([{ pays: [{ name: '2X1', max: 4, min: 2 }] }]).get('2X1'), 'desde 2, hasta 4');
+  assert.equal(tp([{ pays: [{ name: 'X', max: -1 }] }]).get('X'), '', 'tope negativo = sin tope');
+  const r = JSON.parse(JSON.stringify(rg({ asientos: { Res: { MapInfo: { rows: [{ seats: [{ Number: 'A1', State: '1' }, { Number: 'A2', State: '2' }] }] } } } })));
+  assert.equal(r.libres, 1, 'State "1" como texto cuenta como libre');
+  assert.equal(rg({}).total, 0, 'mapa vacío');
+  assert.equal(rs({ areaLayout: null, webSaleDisabled: 'false' }).ventaWeb, true, 'webSaleDisabled "false" = con venta web');
+}
+console.log('OK: datos raros (v2.12)');
