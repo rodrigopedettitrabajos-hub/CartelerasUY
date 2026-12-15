@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.11.0 — 2026-12-14
+- **Grupocine**, tercera cadena (Torre de los Profesionales, Punta Carretas, Ejido, Las Piedras, Punta del Este, Rivera). Su API deja leer desde otras páginas, así que no necesita intermediario.
+- En Grupocine se ven los mapas de sala, con zonas ideales y mejor bloque, leyéndolos con una consulta simple: no se abren compras.
+- Formas de pago de Grupocine (Común, 2X1 BROU…), respetando la cantidad mínima que piden algunas promos (el 2X1 pide 2 entradas).
+- Colores de Grupocine: rojo y negro.
+
 ## 2.10.0 — 2026-12-14
 - Colores según la cadena: con Life todo pasa a negro y dorado, como su web (botones dorados con texto oscuro, ícono de la pestaña dorado). Movie sigue en rosa.
 - Con Life se ocultan el botón Extensión y "Contar asientos al buscar", que son solo de Movie.

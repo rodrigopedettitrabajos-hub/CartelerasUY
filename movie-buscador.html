@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.10.0">
+<meta name="version" content="2.11.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
   /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
-  body.esLife #openExt, body.esLife .soloMovie { display: none !important; }   /* la extensión y el conteo son solo de Movie */
+  body.esLife #openExt, body.esLife .soloMovie, body.esGrupo #openExt { display: none !important; }   /* la extensión es solo de Movie; Life no necesita contar */
+  /* Grupocine: rojo y negro como su web */
+  body.esGrupo { --pink: #d9043d; --pink-text: #ff5c7a; --pink-tint: #2b0f16; --on-pink: #ffffff; --bg: #0a0a0a; --card: #171717; --field: #222222; --chrome: #000000; }
   body.esLife {
     --pink: #e6a72a; --pink-text: #f2b84b; --pink-tint: #2b2210; --on-pink: #111111;
     --bg: #0b0b0b; --card: #181818; --field: #222222; --chrome: #000000;
@@ -412,7 +414,7 @@
   <aside>
     <section class="panel" aria-labelledby="mvTitle">
       <div class="seg cadena" role="group" aria-label="Cadena de cines">
-        <button type="button" data-cadena="movie" aria-pressed="true">Movie</button><button type="button" data-cadena="life" aria-pressed="false">Life Cinemas</button>
+        <button type="button" data-cadena="movie" aria-pressed="true">Movie</button><button type="button" data-cadena="life" aria-pressed="false">Life</button><button type="button" data-cadena="grupo" aria-pressed="false">Grupocine</button>
       </div>
       <span class="lbl" id="mvTitle">Película publicada</span>
       <input type="search" id="filter" placeholder="Buscar película…" aria-label="Buscar película">
@@ -560,7 +562,7 @@
     for (const s of shows) {
       seen.set(s.date, s.label);
       if (s.failed) { failedDays.add(s.date); continue; }
-      const ok = s.pays.filter((p) => selected.has(p.name) && (p.max === 0 || p.max >= qty)).map((p) => p.name);
+      const ok = s.pays.filter((p) => selected.has(p.name) && (p.max === 0 || p.max >= qty) && (!p.min || qty >= p.min)).map((p) => p.name);
       if (!ok.length) continue;
       if (!days.has(s.date)) days.set(s.date, { date: s.date, label: s.label, items: [] });
       days.get(s.date).items.push({ ...s, ok });
@@ -630,6 +632,25 @@
     }
 
     return zonificar({ total, libres, ocupados, silla, acomp, filas, sala: areas[0]?.description || '', ventaWeb: !j.webSaleDisabled });
+  }
+
+  // Grupocine: convierte su mapa (State 0 pasillo, 1 libre, 2 ocupado, 3 reservado, 4 no disponible)
+  // al formato de Movie y usa el mismo resumen (zonas, bloques, sillas)
+  function resumenGrupo(d) {
+    const rows = d?.asientos?.Res?.MapInfo?.rows || [], esp = new Map();
+    for (const a of d?.funcion?.sala?.asientos || []) {
+      const t = String(a.tipo ?? '').toLowerCase();
+      esp.set(`${a.fila}-${a.numero}`, /acomp/.test(t) ? 'Companion' : /movil|reduc|silla|rueda/.test(t) ? 'Special' : '');
+    }
+    const nro = (n) => String(n || '').replace(/^\D+/, '');
+    return resumenSala({ areaLayout: [[{
+      description: d?.funcion?.sala?.nombre ? 'Sala ' + d.funcion.sala.nombre : '',
+      rows: rows.map((r, ri) => ({
+        physicalName: ((r.seats || []).find((x) => x.Number)?.Number || '').replace(/\d+$/, ''),
+        seats: (r.seats || []).map((x, ci) => (!x.State || !x.Number) ? { blankSpace: true }
+          : { id: nro(x.Number) || String(ci + 1), status: x.State === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
+      }))
+    }]] });
   }
 
   // zona de cada asiento, ocupado o no
@@ -711,13 +732,13 @@
     return { tipo: [dim.toUpperCase(), ...extras].filter(Boolean).join(' ') || 'Otro', idioma: idioma ? idioma[0].toUpperCase() + idioma.slice(1).toLowerCase() : '' };
   }
 
-  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar };
+  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar } = window.MovieCore;
+  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -726,8 +747,8 @@
   const LIFE_SITE = 'https://www.lifecinemas.com.uy';
   const LIFE_PROXY = 'https://life-buscador.aukan3d.workers.dev';   // intermediario propio en Cloudflare (código en intermediario-life/worker.js)
   const PAGO_LIFE = 'Cualquier forma de pago';
-  const cadena = () => (ls.get('cadena', 'movie') === 'life' ? 'life' : 'movie');
-  const K = (k) => (cadena() === 'life' ? k + 'Life' : k);   // cada cadena recuerda lo suyo
+  const cadena = () => ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie';
+  const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
   const lifeUrl = () => (ls.get('lifeProxy', '') || (LIFE_PROXY.startsWith('http') ? LIFE_PROXY : '')).replace(/\/+$/, '');
   let lifeCache = null;
   async function lifeDatos(forzar = false) {
@@ -773,7 +794,50 @@
       life: { libres: Math.max(0, (sc.totalSeats || 0) - (sc.soldSeats || 0)), total: sc.totalSeats || 0 }
     };
   }
-  const enlacePeli = (m) => m.life ? `${LIFE_SITE}/pelicula/${m.slugLife}` : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
+  // ---------- Grupocine (su API deja leer desde otras páginas) ----------
+  const GRUPO_SITE = 'https://grupocine.com.uy';
+  let grupoCache = null;
+  async function grupoGet(path) {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await fetch(GRUPO_SITE + path, { signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) { if (i >= 1) throw e; await sleep(400); }
+    }
+  }
+  // cartelera + funciones de cada película en cada complejo (Grupocine las da por complejo), en paralelo
+  async function grupoDatos(forzar = false) {
+    if (!forzar && grupoCache && Date.now() - grupoCache.at < 180e3) return grupoCache;
+    const [pelis, cplx] = await Promise.all([grupoGet('/api/peliculas'), grupoGet('/api/complejos')]);
+    const complejos = new Map(cplx.map((c) => [String(c.id), 'Grupocine ' + tituloLife(c.nombre)]));
+    const funcs = new Map();
+    const pares = pelis.flatMap((pe) => [...complejos.keys()].map((c) => ({ pe, c })));
+    const res = await pool(pares, async ({ pe, c }) => {
+      const d = await grupoGet(`/api/peliculas/${pe.id}?complejo=${c}`);
+      for (const f of d.funciones || []) { const k = String(pe.id); if (!funcs.has(k)) funcs.set(k, []); funcs.get(k).push(f); }
+      return true;
+    });
+    if (pares.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
+    grupoCache = { at: Date.now(), pelis, complejos, funcs };
+    return grupoCache;
+  }
+  const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  // la "fecha" de Grupocine viene con Z pero es la hora local de Uruguay (coincide con su descripción)
+  function showGrupo(f, G) {
+    const [, y, mo, d, h, mi] = String(f.fecha).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/) || [];
+    const dia = new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay();
+    const tipo = (t) => String(t || '').replace(/\s+/g, ' ').trim();
+    return {
+      cinemaId: String(f.complejo_id), cinema: G.complejos.get(String(f.complejo_id)) || 'Grupocine',
+      date: `${d}/${mo}/${y}`, label: `${DIAS[dia]} ${+d} de ${MESES[+mo - 1]}`, hour: `${h}:${mi}`, screen: '',
+      fmt: fmtLife(tipo(f.formato?.descripcion)), session: String(f.id), grupo: true, normal: true, failed: false,
+      ms: Date.UTC(+y, +mo - 1, +d, +h, +mi) + 3 * 3600e3,   // Uruguay: UTC−3
+      pays: (f.tipos_de_entrada || []).map((t) => ({ name: /^comun$/i.test(tipo(t.promocion_descripcion)) ? 'Común' : tipo(t.promocion_descripcion), max: t.cantidad_maxima || 0, min: t.cantidad_minima || 0 }))
+    };
+  }
+  const enlacePeli = (m) => m.grupo ? `${GRUPO_SITE}/pelicula/${m.slugGrupo}` : m.life ? `${LIFE_SITE}/pelicula/${m.slugLife}` : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
   const ideales = (r) => (r.simple ? r.libres : r.zonas.A.libres);   // en Life no hay zonas: cuenta todo lo libre
   const CONCURRENCY = 10;   // medido contra la API de Movie: 10 a la vez es ~25 % más rápido que 6; más no mejora
   const mobile = matchMedia('(max-width: 860px)');
@@ -976,7 +1040,23 @@
   async function loadMovies() {
     $('meta').textContent = 'Cargando cartelera…';
     marcarCadena();
-    if (cadena() === 'life') {
+    if (cadena() === 'grupo') {
+      try {
+        const G = await grupoDatos(true);
+        movies = G.pelis.filter((pe) => G.funcs.has(String(pe.id))).map((pe) => ({
+          id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
+          slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
+          genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
+          rating: pe.calificacion, duration: pe.duracion,
+          cinemas: [...new Set(G.funcs.get(String(pe.id)).map((f) => String(f.complejo_id)))].map((id) => ({ id, name: G.complejos.get(id) || 'Grupocine' }))
+        }));
+      } catch (e) {
+        movies = []; renderMovies();
+        $('meta').textContent = 'No se pudo leer la cartelera de Grupocine';
+        status('No pude leer la cartelera de Grupocine (' + e.message + '). Tocá Actualizar para reintentar.', true);
+        return;
+      }
+    } else if (cadena() === 'life') {
       if (!lifeUrl()) { movies = []; pedirIntermediario(); $('meta').textContent = 'Life: falta configurar el intermediario'; return; }
       try {
         const L = await lifeDatos(true);
@@ -1000,7 +1080,7 @@
         cinemas: c.cinemasIds || []
       }));
     } catch {
-      if (cadena() === 'life') return;
+      if (cadena() !== 'movie') return;
       try {   // plan B: lista simple, sin afiches
         const list = await api('shows/content/weekly/list', { showType: 1 });
         movies = list.map((m) => ({ id: m.id, title: m.name, tag: m.stripe || '', cinemas: [] }));
@@ -1029,11 +1109,12 @@
 
   function marcarCadena() {
     document.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
-    const life = cadena() === 'life';
-    document.title = `${life ? 'Life Cinemas' : 'Movie'} · Buscador de días disponibles`;
+    const cad = cadena(), life = cad === 'life', grupo = cad === 'grupo';
+    document.title = `${life ? 'Life Cinemas' : grupo ? 'Grupocine' : 'Movie'} · Buscador de días disponibles`;
     document.body.classList.toggle('esLife', life);
+    document.body.classList.toggle('esGrupo', grupo);
     const ic = document.querySelector('link[rel=icon]');
-    if (ic) ic.href = ic.href.replace(/%23(d10073|e6a72a)/i, life ? '%23e6a72a' : '%23d10073');   // ícono de la pestaña con el color de la cadena
+    if (ic) ic.href = ic.href.replace(/%23(d10073|e6a72a|d9043d)/i, life ? '%23e6a72a' : grupo ? '%23d9043d' : '%23d10073');   // ícono de la pestaña con el color de la cadena
   }
   // Life sin intermediario configurado: pedir la dirección una vez
   function pedirIntermediario() {
@@ -1050,7 +1131,7 @@
       $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; status(''); progress(0, 0);
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
-      announce(c.dataset.cadena === 'life' ? 'Cadena: Life Cinemas' : 'Cadena: Movie');
+      announce('Cadena: ' + ({ life: 'Life Cinemas', grupo: 'Grupocine' }[c.dataset.cadena] || 'Movie'));
       if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; $('wizBody').innerHTML = '<p class="wnote">Cargando cartelera…</p>'; }
       loadMovies().then(() => { if ($('wiz').open && wiz.paso === 0) pintarAsistente(false); });
     }
@@ -1090,6 +1171,15 @@
   // ---------- Búsqueda ----------
   // trae funciones y formas de pago de una película (no toca la pantalla). null si se canceló.
   async function traerFunciones(movie, cinemaId, { stale = () => false, onProgress, onFechas } = {}) {
+    if (movie.grupo) {
+      const G = await grupoDatos();
+      if (stale()) return null;
+      const shows = (G.funcs.get(movie.id) || []).map((f) => showGrupo(f, G))
+        .filter((x) => (!cinemaId || x.cinemaId === cinemaId) && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
+      onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
+      onProgress?.(1, 1);
+      return shows;
+    }
     if (movie.life) {
       const L = await lifeDatos();
       if (stale()) return null;
@@ -1236,6 +1326,11 @@
   // Igual que la web: abre una compra de 1 entrada normal, lee la sala y la cancela enseguida.
   // La cancelación corre siempre, aunque falle un paso anterior.
   async function leerSala(show) {
+    if (show.grupo) {
+      const d = await grupoGet(`/api/funciones/${show.session}?complejo=${show.cinemaId}`);
+      if (d.error || !d.asientos) throw new Error(d.message || 'Grupocine no devolvió la sala');
+      return resumenGrupo(d);
+    }
     if (!show.normal) throw new Error('esta función no tiene entrada normal');
     const t = show.normal, userSessionId = uuid();
     compraAbierta = userSessionId;
@@ -1462,7 +1557,7 @@
         <h3>Libres en zona ideal${lista.length ? ` (${lista.reduce((n, x) => n + x.n, 0)})` : ''}</h3>
         ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>'}
       </div>
-      <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento. Puede haber ±1 por la entrada que se abre para leer la sala.</p>
+      <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
       ${seguir(key, show, qty, b, link)}`;
   }
 
@@ -1491,6 +1586,16 @@
     ];
     seguir.texto = `${scan.movie.title}\n` + pasos.map(([k, v]) => `${k}: ${v}`).join('\n');
     seguir.datos = { c: show.cinema, d: show.label, f: ddmmAIso(show.date), h: show.hour, t: show.fmt, p: pagoElegido(pagos), q: qty, a: b ? `Fila ${b.fila}, ${qty > 1 ? 'asientos' : 'asiento'} ${b.rango}` : '' };
+    if (scan.movie.grupo) {
+      const selG = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
+      return `<div class="eleccion">
+        <h3>Tu elección</h3>
+        <p class="hint">Al tocar <b>Continuar en Grupocine</b> se abre <b>${esc(scan.movie.title)}</b> en grupocine.com.uy. Marcá esto en este orden:</p>
+        <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selG ? selG : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
+        <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
+      </div>
+      <div class="seguir"><a class="primary big" id="seguirBtn" href="${esc(link)}" data-base="${esc(link)}" target="_blank" rel="noopener">Continuar en Grupocine <svg class="i"><use href="#i-arrow"/></svg><span class="sr"> (se abre en otra pestaña)</span></a></div>`;
+    }
     const selPago = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago para Movie">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
     return `<div class="eleccion">
       <h3>Tu elección</h3>
@@ -1513,7 +1618,7 @@
     if ($('copiado')) $('copiado').textContent = '';
     seguir.datos.p = e.target.value;
     seguir.texto = seguir.texto.replace(/^Forma de pago: .*$/m, 'Forma de pago: ' + e.target.value);
-    const a = $('seguirBtn'); a.href = a.dataset.base + '#mdd=' + b64url(JSON.stringify(seguir.datos));
+    const a = $('seguirBtn'); a.href = scan.movie.grupo ? a.dataset.base : a.dataset.base + '#mdd=' + b64url(JSON.stringify(seguir.datos));
   });
   // botón Atrás: con una ventana abierta, Atrás la cierra en vez de salir de la página
   const marcarAtras = () => { if (!history.state?.capa) history.pushState({ capa: 1 }, ''); };
@@ -1577,10 +1682,10 @@
         ${m.poster ? `<img src="${esc(m.poster)}" alt="">` : ''}
         <div><h2 tabindex="-1">${esc(m.title)}</h2>
         <div class="sub">${[m.genre, m.rating, m.duration ? m.duration + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div>
-        <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div></div>`;
+        <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div></div>`;
 
     const notes =
-      (unknown.length ? `<div class="note warn"><b>Sin datos (${m.life ? 'Life' : 'Movie'} no respondió):</b> ${unknown.map(esc).join(', ')}. <button class="link" type="button" data-retry>Reintentar</button></div>` : '') +
+      (unknown.length ? `<div class="note warn"><b>Sin datos (${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió):</b> ${unknown.map(esc).join(', ')}. <button class="link" type="button" data-retry>Reintentar</button></div>` : '') +
       (missing.length ? `<div class="note"><b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}</div>` : '') +
       (fueraRango ? `<div class="note">${fueraRango} ${fueraRango === 1 ? 'función oculta' : 'funciones ocultas'} por fecha, tipo de sala o idioma.</div>` : '');
 
@@ -1615,6 +1720,7 @@
       : `<span class="done">${contadas} sala${contadas === 1 ? '' : 's'} contada${contadas === 1 ? '' : 's'}</span>`;
     const linea = m.life ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.'
       : salas.size ? (resumenMejor() || countMsg)
+      : m.grupo ? 'Contar asientos lee el mapa de cada sala. En Grupocine no hace falta abrir compras.'
       : 'Contar asientos abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.';
     const toolbar = `<div class="toolbar">
         <div class="tb1">
@@ -1678,7 +1784,7 @@
       const cont = l.filter(contado), con = cont.filter((f) => ideales(salas.get(f.key).r) >= qty && salas.get(f.key).r.ventaWeb), life = scan.movie.life;
       const titulo = porCine ? esc(k) : (() => { const [wd, ...r] = l[0].day.split(' '); return `<span>${esc(wd)}</span> ${esc(r.join(' '))}`; })();
       const meta = cont.length
-        ? `${con.length} de ${l.length} con ${life ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
+        ? `${con.length} de ${l.length} con ${life ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
         : `${l.length} ${l.length === 1 ? 'función' : 'funciones'}`;
       return `<section class="group"><div class="gh"><h3 class="${porCine ? 'gc' : 'gd'}">${titulo}</h3><span>${meta}</span></div>
         <ul class="rows">${l.map((f) => fila(f, qty, { conCine: !porCine, conDia: porCine })).join('')}</ul></section>`;
@@ -1689,7 +1795,7 @@
     const s = salas.get(f.key);
     const apagada = s && (s.st === 'err' || (s.st === 'ok' && (!s.r.ventaWeb || ideales(s.r) < qty)));
     const [wd, num] = f.day.split(' ');
-    const lugar = [conDia ? `${wd.slice(0, 3)} ${num}` : '', conCine ? f.cinema.replace(/^(Movie|Life) /, '') : ''].filter(Boolean).join(' · ');
+    const lugar = [conDia ? `${wd.slice(0, 3)} ${num}` : '', conCine ? f.cinema.replace(/^(Movie|Life|Grupocine) /, '') : ''].filter(Boolean).join(' · ');
     return `<li><button type="button" class="frow${apagada ? ' off' : ''}" data-key="${esc(f.key)}">
       ${rank ? `<span class="rank${rank <= 3 ? ' top' : ''}">${rank}</span>` : ''}
       <span class="c-h"><b>${esc(f.hour)}</b>${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
@@ -1873,7 +1979,7 @@
 
     let html = '';
     if (wiz.paso === 0) {
-      const corto = (n) => n.replace(/^(Movie|Life) /, '');
+      const corto = (n) => n.replace(/^(Movie|Life|Grupocine) /, '');
       const todos = new Map(); movies.forEach((x) => x.cinemas.forEach((c) => todos.set(c.id, c.name)));
       if (wiz.cinema && !todos.has(wiz.cinema)) wiz.cinema = '';
       const dondeTxt = (x) => {
@@ -1883,7 +1989,7 @@
         return n.length > 3 ? `${n.slice(0, 3).join(' · ')} +${n.length - 3}` : n.join(' · ');
       };
       html = `<div class="seg cadena" role="group" aria-label="Cadena de cines">
-          <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life Cinemas</button>
+          <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
         ${todos.size > 1 ? `<div class="wgh"><span class="wlbl" id="wgCineF">Complejo</span></div>
         <div class="chips wcf" role="radiogroup" aria-labelledby="wgCineF">
@@ -1928,7 +2034,7 @@
         <span class="wlbl">Complejo</span>
         <div class="wtiles" role="radiogroup" aria-label="Complejo">
           <button type="button" class="wtile" role="radio" data-cine="" aria-checked="${!wiz.cinema}"><b>Cualquiera</b><span>Todos los complejos</span></button>
-          ${cines.map((c) => `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^(Movie|Life) /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
+          ${cines.map((c) => `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^(Movie|Life|Grupocine) /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
         </div>`;
     } else if (wiz.paso === P_SALA) {
       html = pasoSalaPago();

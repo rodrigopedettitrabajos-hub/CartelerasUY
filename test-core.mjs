@@ -109,3 +109,28 @@ assert.deepEqual(plain(tipoSala('3D Esp')), { tipo: '3D', idioma: 'Esp' });
 assert.deepEqual(plain(tipoSala('')), { tipo: 'Otro', idioma: '' });
 
 console.log('OK: todas las pruebas pasaron');
+
+// ---- mínimo de entradas por forma de pago (ej. 2X1 de Grupocine pide 2)
+{
+  const P2 = (name, max, min) => ({ name, max, min });
+  const sh = [{ date: '16/12/2026', label: 'Miércoles 16 de diciembre', hour: '20:00', cinema: 'X', cinemaId: '1', session: 'a', fmt: '2D', pays: [P2('Común', 0, 0), P2('2X1 BROU', 0, 2)] }];
+  assert.equal(diasDisponibles(sh, new Set(['2X1 BROU']), 1).days.length, 0, '2X1 con 1 entrada no sirve');
+  assert.equal(diasDisponibles(sh, new Set(['2X1 BROU']), 2).days.length, 1, '2X1 con 2 entradas sirve');
+}
+// ---- mapa de Grupocine → resumen (pasillos, libres, ocupados, reservados, nombres de fila y números)
+{
+  const resumenGrupo = (...a) => JSON.parse(JSON.stringify(ctx.MovieCore.resumenGrupo(...a)));
+  const S = (Number, State) => ({ Number, State });
+  const d = { funcion: { sala: { nombre: '4', asientos: [{ fila: 2, numero: '1', tipo: 'MOVILIDAD_REDUCIDA' }] } },
+    asientos: { Res: { MapInfo: { rows: [
+      { seats: [S('', 0), S('A3', 1), S('A2', 1), S('A1', 2)] },
+      { seats: [S('B4', 1), S('B3', 3), S('B2', 1), S('B1', 4)] }
+    ] } } } };
+  const r = resumenGrupo(d);
+  assert.equal(r.total, 7); assert.equal(r.libres, 3, 'libres: A3, A2, B2 (B4 es silla de ruedas)'); assert.equal(r.silla, 1);
+  assert.equal(r.sala, 'Sala 4');
+  assert.deepEqual(r.filas.map((f) => f.nombre), ['A', 'B']);
+  assert.deepEqual(r.filas[0].cells, [' ', 'f', 'f', 'o']);
+  assert.deepEqual(r.filas[0].ids.slice(1), ['3', '2', '1']);
+}
+console.log('OK: pruebas de Grupocine');
