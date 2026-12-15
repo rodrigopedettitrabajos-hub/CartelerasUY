@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.14.2 — 2026-12-15
+- Asistente: **Siguiente** también queda a la derecha en el paso 1, donde no hay botón Atrás.
+
 ## 2.14.1 — 2026-12-15
 - Asistente en el celular: **Siguiente** queda a la derecha y **Atrás** a la izquierda.
 
