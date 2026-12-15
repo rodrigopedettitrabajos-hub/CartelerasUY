@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.21.0">
+<meta name="version" content="2.22.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -751,6 +751,25 @@
     }]] });
   }
 
+  // Life: /api/seat/schedule/{id} → mismo formato que Movie. Su web dibuja la fila 1 junto a la pantalla y las
+  // columnas al revés (la columna 1 queda a la derecha); los asientos UNAVAILABLE no se dibujan (son pasillo).
+  function resumenLife(d) {
+    const seats = (Array.isArray(d?.data?.seats) ? d.data.seats : []).filter((x) => x && x.status !== 'UNAVAILABLE' && Number.isFinite(Number(x.column)) && Number.isFinite(Number(x.rowNumber)));
+    const cols = Math.max(Number(d?.data?.columns) || 0, ...seats.map((x) => Number(x.column)));
+    const porFila = new Map();
+    for (const x of seats) { const f = Number(x.rowNumber); if (!porFila.has(f)) porFila.set(f, new Map()); porFila.get(f).set(Number(x.column), x); }
+    return resumenSala({ areaLayout: [[{
+      description: '',
+      rows: [...porFila.keys()].sort((a, b) => a - b).map((f) => ({
+        physicalName: String(f),
+        seats: Array.from({ length: cols }, (_, k) => {
+          const x = porFila.get(f).get(cols - k);
+          return x ? { id: String(x.seatNumber ?? cols - k), status: x.status === 'AVAILABLE' ? 0 : 1, originalStatus: 'Empty' } : { blankSpace: true };
+        })
+      }))
+    }]] });
+  }
+
   // zona de cada asiento, ocupado o no
   function zonificar(r) {
     const filas = r.filas;
@@ -830,13 +849,13 @@
     return { tipo: [dim.toUpperCase(), ...extras].filter(Boolean).join(' ') || 'Otro', idioma: idioma ? idioma[0].toUpperCase() + idioma.slice(1).toLowerCase() : '' };
   }
 
-  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, sirve };
+  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, sirve } = window.MovieCore;
+  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -848,6 +867,7 @@
   const cadena = () => ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie';
   const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
   const lifeUrl = () => LIFE_PROXY;
+  let lifeMapa = true;   // pasa a false si el intermediario todavía no permite leer mapas: Life sigue con libres y totales
   const NOMBRE = { movie: 'Movie', life: 'Life', grupo: 'Grupocine' };
   const nombreCad = () => NOMBRE[cadena()];
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
@@ -1043,6 +1063,8 @@
 
   // asientos
   const salas = new Map();   // key -> {st:'load'|'ok'|'err', r, at, msg}
+  // falta leer el mapa: sin datos, o en Life con solo libres y totales (mientras se pueda leer el mapa)
+  const sinContar = (k) => { const x = salas.get(k); return x?.st !== 'ok' || (!!x.r.simple && lifeMapa); };
   let showsByKey = new Map();
   let visibleKeys = [];
   let counting = null;       // {id, done, total} mientras cuenta
@@ -1565,7 +1587,7 @@
     render();
     guardarCache();   // solo se guarda lo que se pudo mostrar
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
-    if (!movie.life && $('autoCount').checked && visibleKeys.length) contarTodas();
+    if ((!movie.life || lifeMapa) && $('autoCount').checked && visibleKeys.length) contarTodas();
   }
 
   async function search(conservar = false) {
@@ -1626,6 +1648,14 @@
       if (d.error || !d.asientos) throw new Error(d.message || 'Grupocine no devolvió la sala');
       return resumenGrupo(d);
     }
+    if (show.life) {
+      const r = await fetch(`${LIFE_PROXY}/api/seat/schedule/${encodeURIComponent(show.session)}`, { signal: AbortSignal.timeout(8000) });
+      if (r.status === 404 || r.status === 403) { lifeMapa = false; throw new Error('Life no permite leer el mapa'); }
+      if (!r.ok) throw new Error('Life no respondió');
+      const res = resumenLife(await r.json());
+      if (!res.total) throw new Error('Life no devolvió la sala');
+      return res;
+    }
     if (show.delDia) { try { return await leerMovie(show, alLeer); } catch (e) { if (compraAbierta || !(await sinCompraPendiente())) throw e; await pagosDe(show, true); if (show.delDia) throw e; } }   // nunca con una compra sin cancelar   // entrada guardada vieja: se pide de nuevo y se reintenta una vez
     return leerMovie(show, alLeer);
   }
@@ -1680,28 +1710,29 @@
 
   async function contarUna(key) {
     const show = showsByKey.get(key); if (!show) return;
-    const est = salas.get(key)?.st;
-    if (est === 'ok') return;
-    if (est === 'load') {   // ya se está leyendo: esperar a que termine (Grupocine lee en paralelo, fuera de la cola)
-      if (!show.grupo) return enCola(() => {});
+    const est = salas.get(key)?.st, antes = salas.get(key);
+    if (!sinContar(key)) return;
+    const directo = show.grupo || show.life;   // Grupocine y Life no abren compras: van en paralelo, fuera de la fila de Movie
+    if (est === 'load') {   // ya se está leyendo: esperar a que termine
+      if (!directo) return enCola(() => {});
       for (let i = 0; i < 100 && salas.get(key)?.st === 'load'; i++) await sleep(150);
       return;
     }
     const gen = searchId;                              // si cambia la búsqueda, lo leído se descarta
     salas.set(key, { st: 'load' }); actualizarHorario(key);
     // 3) si la búsqueda cambió, no queda "contando…" colgado
-    const soltar = () => { if (salas.get(key)?.st === 'load') { salas.delete(key); actualizarHorario(key); } };
+    const soltar = () => { if (salas.get(key)?.st === 'load') { antes ? salas.set(key, antes) : salas.delete(key); actualizarHorario(key); } };
     // Grupocine no abre compras para leer la sala: va directo, sin esperar la fila de Movie
-    const correr = show.grupo ? (fn) => fn() : enCola;
+    const correr = directo ? (fn) => fn() : enCola;
     await correr(async () => {
       if (gen !== searchId) return soltar();
       let res;
-      if (!show.grupo && !(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
+      if (!directo && !(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
       else {
         try {
           res = { st: 'ok', r: await leerSala(show, (r) => { if (gen === searchId) { salas.set(key, { st: 'ok', r, at: new Date() }); actualizarHorario(key); } }), at: new Date() };
         }
-        catch (e) { res = { st: 'err', msg: msgErr(e) }; }
+        catch (e) { res = show.life && antes ? antes : { st: 'err', msg: msgErr(e) }; }   // Life: si no hay mapa, quedan libres y totales
       }
       if (gen !== searchId) return soltar();
       salas.set(key, res);
@@ -1712,18 +1743,18 @@
 
   // de a una función por vez: nunca hay más de una compra abierta
   async function contarTodas() {
-    if (scan?.movie.life) return;   // Life ya trae los lugares libres
+    if (scan?.movie.life && !lifeMapa) return;   // sin mapas de Life: ya trae los lugares libres
     const id = ++countId;
-    const keys = visibleKeys.filter((k) => salas.get(k)?.st !== 'ok');
+    const keys = visibleKeys.filter(sinContar);
     counting = { done: 0, total: keys.length };
     countMsg = '';
     render();
     announce(`Contando asientos de ${keys.length} funciones…`);
-    if (scan?.movie.grupo) {
-      // Grupocine: varias salas a la vez (solo lectura, no se abre ninguna compra)
+    if (scan?.movie.grupo || scan?.movie.life) {
+      // Grupocine y Life: varias salas a la vez (solo lectura, no se abre ninguna compra)
       await pool(keys, async (k) => {
         if (id !== countId) return;
-        if (salas.get(k)?.st !== 'ok') await contarUna(k);
+        if (sinContar(k)) await contarUna(k);
         if (id !== countId) return;
         counting.done++;
         const p = $('countProg'); if (p) p.textContent = `Contando asientos… ${counting.done} de ${counting.total}`;
@@ -1806,6 +1837,12 @@
       if (alCostado.matches) { dlg.show(); $('salaClose').focus({ preventScroll: true }); } else dlg.showModal();
     }
     marcarFila(key);
+    if (salas.get(key)?.st === 'ok' && sinContar(key)) {   // Life: libres ya, el mapa enseguida
+      pintarSala(key); await contarUna(key);
+      if (!lifeMapa) render();   // el intermediario no deja leer mapas: la lista vuelve a "libres según Life"
+      if (dlg.open && dlg.dataset.key === key) { dlg.dataset.painted = ''; pintarSala(key); }
+      return;
+    }
     if (salas.get(key)?.st !== 'ok') {
       $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p>
         <div class="stats sk">${'<div><b>&nbsp;</b><span>&nbsp;</span></div>'.repeat(4)}</div>
@@ -1838,7 +1875,7 @@
           <div><b class="${r.libres >= qty ? 'ok' : 'bad'}">${r.libres}</b><span>libres de ${r.total}</span></div>
           <div><b>${pct}%</b><span>de la sala ocupada</span></div>
         </div>
-        <div class="pick${r.libres >= qty ? '' : ' bad'}">${r.libres >= qty ? `Hay lugar para ${qty}.` : `No quedan ${qty} lugares libres en esta función.`} Life no publica el mapa de la sala desde afuera: los asientos se eligen en su web.</div>
+        <div class="pick${r.libres >= qty ? '' : ' bad'}">${r.libres >= qty ? `Hay lugar para ${qty}.` : `No quedan ${qty} lugares libres en esta función.`} ${lifeMapa ? 'Leyendo el mapa de la sala…' : 'No pude leer el mapa de esta sala: los asientos se eligen en la web de Life.'}</div>
         <p class="salaFoot">Dato de Life de las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.</p>
         ${seguir(key, show, qty, null, link)}`;
       return;
@@ -1877,7 +1914,7 @@
         <h3>Libres en zona ideal${lista.length ? ` (${lista.reduce((n, x) => n + x.n, 0)})` : ''}</h3>
         ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : (r.libres ? '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>' : '<p class="hint">La sala está llena.</p>')}
       </div>
-      <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
+      <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo || m.life ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
       ${seguir(key, show, qty, b, link)}`;
   }
 
@@ -2065,15 +2102,16 @@
     const ocultos = soloIdeales ? filas.filter((f) => !conIdeales(f.key)).length : 0;
     if (soloIdeales) filas = filas.filter((f) => conIdeales(f.key));
 
-    const pending = visibleKeys.filter((k) => salas.get(k)?.st !== 'ok').length;
+    const pending = visibleKeys.filter(sinContar).length;
     const contadas = visibleKeys.filter((k) => salas.get(k)?.st === 'ok').length;
-    const accion = m.life ? `<span class="done">Lugares libres según Life</span>` : counting
+    const lifeSimple = m.life && !lifeMapa;
+    const accion = lifeSimple ? `<span class="done">Lugares libres según Life</span>` : counting
       ? `<span class="counting" id="countProg">Contando asientos… ${counting.done} de ${counting.total}</span>${barra('countBar', counting.done, counting.total, 'Contando asientos')}<button class="link" type="button" data-stop>Detener</button>`
       : pending ? `<button class="btn2" type="button" data-count>Contar asientos (${pending})</button>`
       : `<span class="done">${contadas} sala${contadas === 1 ? '' : 's'} contada${contadas === 1 ? '' : 's'}</span>`;
-    const linea = m.life ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? (m.grupo ? 'Leyendo varias salas a la vez. Podés ir abriendo horarios mientras tanto.' : 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.')
+    const linea = lifeSimple ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? (m.grupo || m.life ? 'Leyendo varias salas a la vez. Podés ir abriendo horarios mientras tanto.' : 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.')
       : salas.size ? (resumenMejor() || countMsg)
-      : m.grupo ? 'Contar asientos lee el mapa de cada sala. En Grupocine no hace falta abrir compras.'
+      : m.grupo || m.life ? `Contar asientos lee el mapa de cada sala. En ${m.life ? 'Life' : 'Grupocine'} no hace falta abrir compras.`
       : 'Contar asientos abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.';
     const toolbar = `<div class="toolbar">
         <div class="tb1">
@@ -2621,7 +2659,7 @@
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Arriba elegís la cadena: Movie, Life o Grupocine. Te muestro cómo se usa en unos segundos.` },
     { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
     { sel: 'main > aside section:nth-of-type(2)', t: 'Complejo, entradas y fechas', d: 'Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas). Después tocá Buscar funciones.' },
-    { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al buscar también se muestran los mejores asientos y cuántos libres quedan en cada sala. ${cadena() === 'grupo' ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
+    { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al buscar también se muestran los mejores asientos y cuántos libres quedan en cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()

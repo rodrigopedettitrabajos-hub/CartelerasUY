@@ -169,3 +169,14 @@ console.log('OK: asientos especiales de Grupocine con datos reales');
   assert.equal(tp([{ pays: [{ name: 'Grupo', max: 0, min: 12 }] }]).get('Grupo'), 'pide 12 o más (acá el máximo es 10)');
 }
 console.log('OK: etiquetas (v2.13.1)');
+{
+  // mapa real de Life (Tres Cruces, 15/12/2026): fila 1 junto a la pantalla, columnas al revés, UNAVAILABLE = pasillo
+  const d = JSON.parse(readFileSync(new URL('./fixtures/life-seats.json', import.meta.url), 'utf8'));
+  const r = plain(ctx.MovieCore.resumenLife(d));
+  assert.equal(r.libres, 118, 'libres = AVAILABLE'); assert.equal(r.total, 175, 'sin contar los UNAVAILABLE');
+  assert.equal(r.filas[0].nombre, '1', 'la primera fila es la de la pantalla');
+  assert.equal(r.filas[0].cells.join(''), '      fffffffffff', 'la columna 1 queda a la derecha');
+  assert.equal(r.filas[12].cells.join(''), '    of     ffffoo', 'la última fila, con su hueco');
+  assert.equal(plain(ctx.MovieCore.resumenLife({})).total, 0, 'respuesta vacía: sala sin mapa');
+}
+console.log('OK: mapa de Life (v2.22)');

@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.22.0 — 2026-12-15
+- Life: mapa de la sala, zona ideal y mejores asientos (como Grupocine), leídos de la misma consulta pública que usa su web (`/api/seat/schedule/{id}`), varias salas a la vez y sin abrir compras. Necesita la versión nueva del intermediario (`intermediario-life/worker.js`); mientras no esté, Life sigue mostrando libres y totales.
+- Prueba con un mapa real de Life en `fixtures/life-seats.json`.
+
 ## 2.21.0 — 2026-12-15
 - Movie: las formas de pago de cada función se guardan por día (el día arranca a las 10:00). La cartelera se sigue pidiendo siempre, pero solo se consultan las funciones nuevas o las que fallaron. Si una entrada guardada quedó vieja, al leer la sala se pide de nuevo y se reintenta una vez, sin abrir nunca dos compras a la vez.
 
