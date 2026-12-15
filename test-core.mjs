@@ -163,3 +163,9 @@ console.log('OK: datos raros (v2.12)');
   assert.equal(r.filas[0].cells[2], 'w', 'la silla va en la columna 3 (asiento 1), como en la web de Grupocine');
 }
 console.log('OK: asientos especiales de Grupocine con datos reales');
+{
+  const { tipoSala: ts, topes: tp } = ctx.MovieCore;
+  assert.equal(ts('2D Sub VIP Cena').tipo, '2D Cena VIP', 'siglas en mayúscula, palabras normales');
+  assert.equal(tp([{ pays: [{ name: 'Grupo', max: 0, min: 12 }] }]).get('Grupo'), 'pide 12 o más (acá el máximo es 10)');
+}
+console.log('OK: etiquetas (v2.13.1)');

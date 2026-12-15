@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.13.0">
+<meta name="version" content="2.13.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
   /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
-  body.esLife #openExt, body.esLife .soloMovie, body.esGrupo #openExt { display: none !important; }   /* la extensión es solo de Movie; Life no necesita contar */
+  body.esLife .soloMovie { display: none !important; }   /* Life ya trae los lugares libres: no hace falta contar */
   /* Grupocine: rojo y negro como su web */
   body.esGrupo { --pink: #d9043d; --pink-text: #ff5c7a; --pink-tint: #2b0f16; --on-pink: #ffffff; --bg: #0a0a0a; --card: #171717; --field: #222222; --chrome: #000000; }
   body.esLife {
@@ -205,6 +205,7 @@
   .gh > span { color: var(--text-2); font-size: 12px; }
   .rows { list-style: none; margin: 0; padding: 0; }
   .rows li + li .frow { border-top: 1px solid #2a2a2a; }
+  .rows > li { content-visibility: auto; contain-intrinsic-size: auto 58px; }   /* con cientos de funciones, solo se dibuja lo visible */
   .frow { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; align-items: center; gap: 4px 14px; padding: 9px 14px;
          grid-template-columns: 112px minmax(0, 1fr) 96px 150px 112px 74px; font-variant-numeric: tabular-nums; }
   .frow:has(.rank) { grid-template-columns: 28px 150px minmax(0, 1fr) 88px 130px 100px 70px; }
@@ -273,13 +274,13 @@
   .eleccion .hint { margin: 0 0 8px; } .eleccion .hint .link { padding: 0; font-size: inherit; vertical-align: baseline; }
   .pasos { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; }
   .pasos li span { color: #9a9a9a; margin-right: 6px; } .pasos li span::after { content: ':'; }
-  dialog#marcadorInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
-  dialog#marcadorInfo::backdrop { background: rgba(0,0,0,.65); }
+  dialog#extInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
+  dialog#extInfo::backdrop { background: rgba(0,0,0,.65); }
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
   .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: var(--on-pink); font-weight: 700; text-decoration: none; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
   .extEstado { padding: 10px 12px; border-radius: 8px; background: var(--bg); }
-  #marcadorInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+  #extInfo code { background: var(--bg); padding: 1px 5px; border-radius: 4px; }
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
   @media (pointer: coarse) {
     #openExt { display: none; }   /* en el celular no hay extensiones */
@@ -289,7 +290,6 @@
   }
   .wcuenta { margin: 0 0 12px; min-height: 1.4em; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; } .wcuenta .err { color: var(--danger); }
   .seg.cadena { display: flex; margin-bottom: 12px; } .seg.cadena button { flex: 1; }
-  .lifeCfg { display: grid; gap: 8px; font-size: 13px; color: var(--text-2); } .lifeCfg input { width: 100%; }
   /* tutorial guiado */
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
   #tour { position: fixed; inset: 0; z-index: 50; }
@@ -505,11 +505,11 @@
   </div>
 </div>
 
-<dialog id="marcadorInfo" aria-labelledby="mkTitle">
-  <div class="dlgHead"><h2 id="mkTitle">Que Movie se complete solo</h2><button class="ghost" type="button" data-cerrar-mk>Cerrar</button></div>
+<dialog id="extInfo" aria-labelledby="mkTitle">
+  <div class="dlgHead"><h2 id="mkTitle">Que el cine se complete solo</h2><button class="ghost" type="button" data-cerrar-mk>Cerrar</button></div>
   <div class="ivBody">
-    <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en Movie</b> deje todo marcado, hace falta la extensión <b>Completar en Movie</b>.</p>
-    <p>Solo funciona en movie.com.uy y solo cuando venís desde acá. Completa complejo, día, hora, forma de pago y entradas. <b>Nunca toca COMPRAR ni paga</b>: eso lo hacés vos.</p>
+    <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en…</b> deje tu elección marcada en la web del cine, hace falta la extensión <b>Completar en Movie</b>.</p>
+    <p>Solo actúa cuando venís desde acá. En <b>Movie</b> completa complejo, día, hora, forma de pago y entradas; en <b>Grupocine</b> abre directo el mapa de asientos de tu función; en <b>Life</b> marca el horario. <b>Nunca toca comprar ni paga</b>: eso lo hacés vos.</p>
     <p id="extEstado" class="extEstado"></p>
     <div id="extPasos">
     <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
@@ -521,7 +521,7 @@
     </ol>
     </div>
     <p class="hint" id="extArchivo" hidden>Estás usando el buscador como archivo de tu computadora: en <code>chrome://extensions</code>, en <b>Detalles</b> de la extensión, prendé <b>Permitir el acceso a URLs de archivo</b>. O usá la versión online.</p>
-    <p class="hint">Después recargá esta página: acá va a decir "Extensión instalada". El navegador no deja abrir <code>chrome://extensions</code> con un enlace, por eso se copia. Si Movie cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
+    <p class="hint">Después recargá esta página: acá va a decir "Extensión instalada". El navegador no deja abrir <code>chrome://extensions</code> con un enlace, por eso se copia. Si un cine cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
   </div>
 </dialog>
 
@@ -615,7 +615,7 @@
       if (p.min > 1) m.get(p.name).min.push(p.min);
     }
     return new Map([...m].map(([n, { max: v, min: w }]) => {
-      const desde = w.length ? `desde ${Math.min(...w)}` : '';
+      const mn = w.length ? Math.min(...w) : 0, desde = !mn ? '' : mn > 10 ? `pide ${mn} o más (acá el máximo es 10)` : `desde ${mn}`;
       if (!v.length) return [n, desde];
       const lo = Math.min(...v), hi = Math.max(...v);
       return [n, [desde, lo === hi ? `hasta ${lo}` : `hasta ${lo}–${hi}`].filter(Boolean).join(', ')];
@@ -749,7 +749,7 @@
     const t = String(fmt || '').split(/\s+/).filter(Boolean);
     const idioma = t.find((x) => /^(sub|esp|dob)/i.test(x)) || '';
     const dim = t.find((x) => /^\dD$/i.test(x)) || '';
-    const extras = [...new Set(t.filter((x) => x !== idioma && x !== dim).map((x) => x.toUpperCase()))].sort();
+    const extras = [...new Set(t.filter((x) => x !== idioma && x !== dim).map((x) => (x.length <= 3 || /\d/.test(x) ? x.toUpperCase() : x[0].toUpperCase() + x.slice(1).toLowerCase())))].sort();
     return { tipo: [dim.toUpperCase(), ...extras].filter(Boolean).join(' ') || 'Otro', idioma: idioma ? idioma[0].toUpperCase() + idioma.slice(1).toLowerCase() : '' };
   }
 
@@ -778,6 +778,10 @@
   const msgErr = (e) => { const m = String(e?.message || e || ''); return e?.name === 'TimeoutError' || /timed? ?out/i.test(m) ? 'no respondió a tiempo' : e?.name === 'SyntaxError' || /JSON|Unexpected token/i.test(m) ? 'respondió algo que no entiendo' : /^HTTP \d+/.test(m) ? m : /fetch|network/i.test(m) ? 'sin conexión' : !m || /[A-Za-z]+Error|is not|undefined|null|function|reading/.test(m) ? 'error inesperado' : m; };
   let lifeCache = null;
   async function lifeDatos(forzar = false) {
+    if (!forzar && !lifeCache) try {   // lo guardado en el navegador, si es reciente
+      const g = JSON.parse(localStorage.getItem('movieDD.lifeCartelera') || 'null');
+      if (g && Date.now() - g.at < 120e3 && Array.isArray(g.movies) && Array.isArray(g.complejos)) lifeCache = { at: g.at, movies: g.movies, complejos: new Map(g.complejos) };
+    } catch {}
     if (!forzar && lifeCache && Date.now() - lifeCache.at < 120e3) return lifeCache;
     if (lifeEnVuelo) return lifeEnVuelo;
     lifeEnVuelo = lifeTraer().finally(() => { lifeEnVuelo = null; });
@@ -799,6 +803,12 @@
     };
     const [movs, cplx] = await Promise.all([get('/api/movie'), get('/api/complex/active')]);
     lifeCache = { at: Date.now(), movies: movs.filter((m) => m && typeof m.name === 'string' && m.name.trim()), complejos: new Map(cplx.filter((c) => c && c.id != null).map((c) => [c.id, 'Life ' + String(c.name || c.id)])) };
+    try {
+      const S = ['id', 'complexId', 'startDate', 'roomName', 'filmTypeName', 'hasDinner', 'soldSeats', 'totalSeats'];
+      localStorage.setItem('movieDD.lifeCartelera', JSON.stringify({ at: lifeCache.at, complejos: [...lifeCache.complejos],
+        movies: lifeCache.movies.map((m) => ({ id: m.id, name: m.name, imagePath: m.imagePath, presale: m.presale, premiere: m.premiere, genre: m.genre,
+          schedules: (Array.isArray(m.schedules) ? m.schedules : []).filter(Boolean).map((x) => Object.fromEntries(S.map((k) => [k, x[k]]))) })) }));
+    } catch {}
     return lifeCache;
   }
   const MENORES = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'en', 'y', 'a', 'al', 'con', 'por', 'un', 'una']);
@@ -1157,7 +1167,7 @@
       }
     } else if (cadena() === 'life') {
       try {
-        const L = await lifeDatos(true);
+        const L = await lifeDatos(forzar);
         if (viejo()) return;
         movies = L.movies.filter((m) => Array.isArray(m.schedules) && m.schedules.some((x) => Number(x?.startDate) > Date.now() - 600e3)).map((m) => ({
           id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true,
@@ -1837,9 +1847,9 @@
       $('extEstado').innerHTML = extInstalada() ? `<b class="ok">✓ Extensión instalada</b> (versión ${esc(document.documentElement.dataset.movieExt)}). Ya está: tocá <b>Continuar en Movie</b>.` : 'Todavía no está instalada en este navegador.';
       $('extArchivo').hidden = location.protocol !== 'file:' || extInstalada();
       $('extPasos').hidden = extInstalada();
-      $('marcadorInfo').showModal(); $('marcadorInfo').querySelector('[data-cerrar-mk]').focus();
+      $('extInfo').showModal(); $('extInfo').querySelector('[data-cerrar-mk]').focus();
     }
-    else if (e.target.closest('[data-cerrar-mk]') || e.target === $('marcadorInfo')) $('marcadorInfo').close();
+    else if (e.target.closest('[data-cerrar-mk]') || e.target === $('extInfo')) $('extInfo').close();
   });
   const copiarSel = async () => {
     try { await navigator.clipboard.writeText(seguir.texto); $('copiado').textContent = ' Copiada.'; }
@@ -2458,8 +2468,8 @@
     { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
-        ? 'Ya tenés la extensión Completar en Movie: al tocar Continuar en Movie en una sala, Movie se abre con todo marcado. Solo te queda elegir los asientos y tocar COMPRAR.'
-        : 'Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en Movie en una sala, Movie se abre con complejo, día, hora, pago y entradas ya marcados. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.' },
+        ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
+        : `Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.` },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
   const TOUR_MS = 6500;

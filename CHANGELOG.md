@@ -7,6 +7,14 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.13.1 — 2026-12-15
+- El botón Extensión y su explicación aparecen también en Life y Grupocine (la extensión ya sirve en las tres cadenas); el tutorial lo explica según la cadena.
+- Life: la cartelera queda guardada 2 min en el navegador; recargar no la vuelve a pedir.
+- Listas con cientos de funciones: el navegador solo dibuja las filas visibles.
+- Etiquetas de sala: "Cena" en vez de "CENA" (las siglas como VIP o 2D siguen en mayúscula).
+- Promos que piden más de 10 entradas lo explican ("pide 12 o más; acá el máximo es 10").
+- Limpieza de nombres internos de versiones viejas.
+
 ## 2.13.0 — 2026-12-15
 - **Continuar en Life** abre la película ya en el complejo y el día elegidos (Life los toma de la dirección), también en el celular. Con la extensión, además queda marcado el horario: solo hay que tocarlo.
 - **Continuar en Grupocine**, con la extensión, abre directo el mapa de asientos de esa función en ese complejo (elige el complejo como lo hace su propio selector; si el carrito tiene entradas de otro complejo, no cambia nada y avisa).
