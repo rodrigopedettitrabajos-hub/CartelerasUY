@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.8.0">
+<meta name="version" content="2.8.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -1192,7 +1192,7 @@
   function renderTipos(shows) {
     const tipos = new Map(), idiomas = new Map();
     for (const s of shows) { const t = tipoSala(s.fmt); tipos.set(t.tipo, (tipos.get(t.tipo) || 0) + 1); if (t.idioma) idiomas.set(t.idioma, (idiomas.get(t.idioma) || 0) + 1); }
-    const off = ls.get('tiposOff', []), offI = ls.get('idiomasOff', []);
+    const off = ls.get(K('tiposOff'), []), offI = ls.get(K('idiomasOff'), []);
     const chip = (attr, v, label, n, apagado) => `<button type="button" class="chip" ${attr}="${esc(v)}" aria-pressed="${!apagado}">${esc(label)} <small>${n}</small></button>`;
     $('tipos').innerHTML = [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-tipo', t, t, n, off.includes(t))).join('');
     $('idiomas').innerHTML = [...idiomas].sort().map(([i, n]) => chip('data-idioma', i, NOMBRE_IDIOMA[i] || i, n, offI.includes(i))).join('');
@@ -1551,7 +1551,7 @@
     if (!scan) return;
     const foco = focoActual();
     const qty = qtyNow();
-    const tOff = new Set(ls.get('tiposOff', [])), iOff = new Set(ls.get('idiomasOff', []));
+    const tOff = new Set(ls.get(K('tiposOff'), [])), iOff = new Set(ls.get(K('idiomasOff'), []));
     const enFechas = scan.shows.filter((x) => enRango(x) && pasaSala(x, tOff, iOff));
     const fueraRango = scan.shows.length - enFechas.length;
     const { days, missing, unknown } = diasDisponibles(enFechas, selected, qty);
@@ -1761,7 +1761,7 @@
 
   $('salaBox').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tipo], [data-idioma]'); if (!b) return;
-    const [clave, v] = b.dataset.tipo != null ? ['tiposOff', b.dataset.tipo] : ['idiomasOff', b.dataset.idioma];
+    const [clave, v] = b.dataset.tipo != null ? [K('tiposOff'), b.dataset.tipo] : [K('idiomasOff'), b.dataset.idioma];
     const off = new Set(ls.get(clave, []));
     off.has(v) ? off.delete(v) : off.add(v);
     ls.set(clave, [...off]);
@@ -1984,8 +1984,8 @@
     if (wiz.pre?.done && wiz.pre.shows) {
       const cs = candidatas(), tipos = new Set(), idiomas = new Set(), pagos = new Set();
       for (const x of cs) { const t = tipoSala(x.fmt); tipos.add(t.tipo); if (t.idioma) idiomas.add(t.idioma); (x.pays || []).forEach((p) => pagos.add(p.name)); }
-      ls.set('tiposOff', wiz.selTipo.size ? [...tipos].filter((t) => !wiz.selTipo.has(t)) : []);
-      ls.set('idiomasOff', wiz.selIdioma.size ? [...idiomas].filter((i) => !wiz.selIdioma.has(i)) : []);
+      ls.set(K('tiposOff'), wiz.selTipo.size ? [...tipos].filter((t) => !wiz.selTipo.has(t)) : []);
+      ls.set(K('idiomasOff'), wiz.selIdioma.size ? [...idiomas].filter((i) => !wiz.selIdioma.has(i)) : []);
       ls.set(K('pays'), wiz.selPago.size ? [...wiz.selPago] : [...pagos]);
       ls.set(K('wizSel'), { tipo: [...wiz.selTipo], idioma: [...wiz.selIdioma], pago: [...wiz.selPago] });
     }

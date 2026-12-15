@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.8.1 — 2026-12-14
+- Los filtros de tipo de sala e idioma son de cada cadena: lo que ocultaste en Movie ya no esconde funciones de Life.
+
 ## 2.8.0 — 2026-12-14
 - **Life Cinemas**, además de Movie: arriba de la lista de películas se elige la cadena. Life se lee a través de un intermediario propio en Cloudflare (`life-buscador.aukan3d.workers.dev`), porque Life no deja que otra página lea su cartelera.
 - En Life, cada función ya trae cuántos lugares quedan: no hace falta contar asientos ni abrir compras de prueba. La sala muestra libres y ocupación, y el botón **Continuar en Life**. Life no publica el mapa de la sala ni las formas de pago desde afuera.
