@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.9.0 — 2026-12-14
+- Asistente, paso 1: selector Movie / Life Cinemas, chips para elegir primero el complejo (se ven solo sus películas y ese complejo queda elegido para la búsqueda) y, debajo de cada película, en qué complejos está.
+- Los afiches que no cargan ya no se ven rotos.
+
 ## 2.8.1 — 2026-12-14
 - Los filtros de tipo de sala e idioma son de cada cadena: lo que ocultaste en Movie ya no esconde funciones de Life.
 

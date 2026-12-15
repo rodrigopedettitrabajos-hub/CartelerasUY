@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.8.1">
+<meta name="version" content="2.9.0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -92,7 +92,7 @@
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--border-2); background: var(--field); color: var(--text); border-radius: 15px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
   .chip small { color: var(--text-2); }
-  .chip[aria-pressed=true] { border-color: var(--pink-text); background: var(--pink-tint); color: #fff; }
+  .chip[aria-pressed=true], .chip[aria-checked=true] { border-color: var(--pink-text); background: var(--pink-tint); color: #fff; }
 
   .status { color: var(--text-2); min-height: 20px; margin-bottom: 10px; }
   .status.err { color: var(--danger); }
@@ -329,6 +329,10 @@
   .wmv[aria-pressed=true] { border-color: var(--pink-text); }
   .wmv img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; }
   .wmv .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.3; height: 2.6em; margin: 6px 8px; }
+  .wmv .cs { display: block; margin: -2px 8px 8px; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  img.sinImg { background: #1a1a1a; }
+  .wcf { margin-bottom: 14px; }
+  #wizBody .seg.cadena { max-width: 360px; margin-bottom: 14px; }
   .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
   .wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .wtiles.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -1038,7 +1042,8 @@
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; status(''); progress(0, 0);
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
       announce(c.dataset.cadena === 'life' ? 'Cadena: Life Cinemas' : 'Cadena: Movie');
-      loadMovies();
+      if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; $('wizBody').innerHTML = '<p class="wnote">Cargando cartelera…</p>'; }
+      loadMovies().then(() => { if ($('wiz').open && wiz.paso === 0) pintarAsistente(false); });
     }
     if (e.target.closest('#lifeProxyOk')) {
       const v = $('lifeProxyIn').value.trim();
@@ -1051,7 +1056,7 @@
     $('movies').innerHTML = movies.filter((m) => !q || m.title.toLowerCase().includes(q)).map((m) => `
       <button type="button" class="mv" data-id="${esc(m.id)}" aria-pressed="${current?.id === m.id}">
         ${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
-        <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="">
+        <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')">
         <span class="t">${esc(m.title)}</span>
       </button>`).join('') || '<div style="color:var(--text-2);grid-column:1/-1">Sin resultados</div>';
   }
@@ -1832,6 +1837,17 @@
     if (!$('wiz').open) $('wiz').showModal();
   }
 
+  // paso 1: muestra solo las películas que coinciden con el texto y con el complejo elegido
+  function filtrarPelis() {
+    const q = ($('wizFiltro')?.value || '').trim().toLowerCase();
+    let n = 0;
+    $('wizBody').querySelectorAll('.wmv').forEach((b) => {
+      const t = b.querySelector('.t').textContent.toLowerCase();
+      b.hidden = (q && !t.includes(q)) || (wiz.cinema && !b.dataset.cines.split(' ').includes(wiz.cinema));
+      if (!b.hidden) n++;
+    });
+    if ($('wizSinPelis')) $('wizSinPelis').hidden = n > 0;
+  }
   function pintarAsistente(enfocar = true) {
     if (wiz.paso !== wiz.pasoPintado) { wiz.pasoPintado = wiz.paso; wiz.bloqueo = Date.now() + 280; wiz.bx = wiz.px; wiz.by = wiz.py; }   // un doble toque no cae en el paso nuevo
     const m = movies.find((x) => x.id === wiz.movie);
@@ -1848,9 +1864,27 @@
 
     let html = '';
     if (wiz.paso === 0) {
-      html = `<input type="search" id="wizFiltro" class="wizSearch" placeholder="Escribí el nombre de la película…" aria-label="Buscar película">
-        <div class="wizMovies">${movies.map((x) => `<button type="button" class="wmv" data-movie="${esc(x.id)}" aria-pressed="${x.id === wiz.movie}">
-          ${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}<img loading="lazy" ${x.poster ? `src="${esc(x.poster)}"` : ''} alt=""><span class="t">${esc(x.title)}</span></button>`).join('')}</div>`;
+      const corto = (n) => n.replace(/^(Movie|Life) /, '');
+      const todos = new Map(); movies.forEach((x) => x.cinemas.forEach((c) => todos.set(c.id, c.name)));
+      if (wiz.cinema && !todos.has(wiz.cinema)) wiz.cinema = '';
+      const dondeTxt = (x) => {
+        if (!x.cinemas.length) return '';
+        if (x.cinemas.length === todos.size && todos.size > 1) return 'En todos los complejos';
+        const n = x.cinemas.map((c) => corto(c.name));
+        return n.length > 3 ? `${n.slice(0, 3).join(' · ')} +${n.length - 3}` : n.join(' · ');
+      };
+      html = `<div class="seg cadena" role="group" aria-label="Cadena de cines">
+          <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life Cinemas</button>
+        </div>
+        ${todos.size > 1 ? `<div class="wgh"><span class="wlbl" id="wgCineF">Complejo</span></div>
+        <div class="chips wcf" role="radiogroup" aria-labelledby="wgCineF">
+          <button type="button" class="chip big" role="radio" data-wcf="" aria-checked="${!wiz.cinema}">Todos</button>
+          ${[...todos].sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([id, n]) => `<button type="button" class="chip big" role="radio" data-wcf="${esc(id)}" aria-checked="${wiz.cinema === id}">${esc(corto(n))}</button>`).join('')}
+        </div>` : ''}
+        <input type="search" id="wizFiltro" class="wizSearch" placeholder="Escribí el nombre de la película…" aria-label="Buscar película">
+        <p class="wnote" id="wizSinPelis" hidden>Ninguna película coincide con eso.</p>
+        <div class="wizMovies">${movies.map((x) => `<button type="button" class="wmv" data-movie="${esc(x.id)}" data-cines="${esc(x.cinemas.map((c) => c.id).join(' '))}" aria-pressed="${x.id === wiz.movie}">
+          ${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}<img loading="lazy" ${x.poster ? `src="${esc(x.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')"><span class="t">${esc(x.title)}</span><span class="cs">${esc(dondeTxt(x))}</span></button>`).join('')}</div>`;
     } else if (wiz.paso === 1) {
       // con las fechas de la película ya conocidas, solo se puede elegir lo que tiene funciones
       const fs = wiz.pre?.movieId === wiz.movie ? wiz.pre.fechas : null;
@@ -1885,7 +1919,7 @@
         <span class="wlbl">Complejo</span>
         <div class="wtiles" role="radiogroup" aria-label="Complejo">
           <button type="button" class="wtile" role="radio" data-cine="" aria-checked="${!wiz.cinema}"><b>Cualquiera</b><span>Todos los complejos</span></button>
-          ${cines.map((c) => `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^Movie /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
+          ${cines.map((c) => `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^(Movie|Life) /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
         </div>`;
     } else if (wiz.paso === P_SALA) {
       html = pasoSalaPago();
@@ -1908,10 +1942,8 @@
         e.preventDefault();
         $('wizBody').querySelector('.wmv:not([hidden])')?.click();
       });
-      $('wizFiltro').addEventListener('input', (e) => {
-        const q = e.target.value.trim().toLowerCase();
-        $('wizBody').querySelectorAll('.wmv').forEach((b) => { b.hidden = q && !b.textContent.toLowerCase().includes(q); });
-      });
+      $('wizFiltro').addEventListener('input', filtrarPelis);
+      filtrarPelis();
     }
     // roving tabindex: en cada grupo de opción única se entra por la elegida (o la primera)
     $('wizBody').querySelectorAll('[role=radiogroup]').forEach(prepararGrupo);
@@ -1929,6 +1961,7 @@
     if (r.dataset.rangoW != null) { wiz.rango = r.dataset.rangoW; $('wizBody').querySelector('.wdates')?.classList.toggle('hidden', wiz.rango !== 'otra'); $('wizNext').disabled = wiz.rango === 'otra' && !wiz.desde && !wiz.hasta; }
     if (r.dataset.cine != null) wiz.cinema = r.dataset.cine;
     if (r.dataset.contar != null) wiz.contar = r.dataset.contar === '1';
+    if (r.dataset.wcf != null) { wiz.cinema = r.dataset.wcf; filtrarPelis(); }
     const g = r.closest('[role=radiogroup]');
     g.querySelectorAll('[role=radio]').forEach((x) => x.setAttribute('aria-checked', x === r));
     prepararGrupo(g);
@@ -2032,6 +2065,13 @@
       $('wizCuenta').innerHTML = cuentaSalaPago();
       return;
     }
+    const cf = e.target.closest('[data-wcf]');
+    if (cf) {
+      wiz.cinema = cf.dataset.wcf;
+      $('wizBody').querySelectorAll('[data-wcf]').forEach((b) => b.setAttribute('aria-checked', b === cf));
+      filtrarPelis();
+      return;
+    }
     const mv = e.target.closest('[data-movie]');
     if (mv) {
       const cambio = wiz.movie !== mv.dataset.movie;
@@ -2051,7 +2091,7 @@
   });
   $('wizBody').addEventListener('keydown', (e) => {
     const r = e.target.closest('[role=radio]'); if (!r) return;
-    if (e.key === 'Enter') { e.preventDefault(); marcarOpcion(r); if (!(wiz.paso === 1 && wiz.rango === 'otra') && !$('wizNext').disabled) $('wizNext').click(); return; }
+    if (e.key === 'Enter') { e.preventDefault(); marcarOpcion(r); if (wiz.paso !== 0 && !(wiz.paso === 1 && wiz.rango === 'otra') && !$('wizNext').disabled) $('wizNext').click(); return; }   // en el paso 1 el complejo solo filtra
     if (e.key === ' ') { e.preventDefault(); marcarOpcion(r); return; }
     const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!k) return;
     e.preventDefault();
