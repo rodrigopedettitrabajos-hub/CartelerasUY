@@ -71,3 +71,7 @@ Arriba de la lista de películas se elige la cadena: Movie, Life Cinemas o Grupo
 
 ## Grupocine
 Tercera cadena. Su API (`grupocine.com.uy/api`) deja leer desde otras páginas, así que se consulta directo. Los mapas de sala se leen sin abrir compras.
+
+
+## Instalarlo como app
+En Android, abrí la página en Chrome y tocá **Instalar app** (arriba) o ⋮ → *Instalar app*. Queda con ícono propio y se abre a pantalla completa.

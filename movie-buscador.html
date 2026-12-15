@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.13.1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="version" content="2.14.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -423,6 +425,7 @@
   <span class="meta" id="meta">Cargando cartelera…</span>
   <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
   <button class="ghost" id="openExt" type="button" data-mk>Extensión</button>
+  <button class="ghost" id="instalar" type="button" hidden>Instalar app</button>
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
@@ -1266,6 +1269,17 @@
       status(`No pude revisar todas las funciones de Grupocine (${msgErr(e)}). Igual podés buscar cada película.`, true);
     });
   }
+  // como app instalable (Android): el navegador avisa cuándo se puede instalar y ahí aparece el botón
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  let pedidoInstalar = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedidoInstalar = e; $('instalar').hidden = false; });
+  window.addEventListener('appinstalled', () => { pedidoInstalar = null; $('instalar').hidden = true; status('Listo: el buscador quedó instalado como app.'); });
+  $('instalar').addEventListener('click', async () => {
+    if (!pedidoInstalar) return;
+    pedidoInstalar.prompt();
+    try { await pedidoInstalar.userChoice; } catch {}
+    pedidoInstalar = null; $('instalar').hidden = true;
+  });
   function marcarCadena() {
     document.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
     const cad = cadena(), life = cad === 'life', grupo = cad === 'grupo';
@@ -1273,6 +1287,7 @@
     document.body.classList.toggle('esLife', life);
     document.body.classList.toggle('esGrupo', grupo);
     const ic = document.querySelector('link[rel=icon]');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', life ? '#1a1300' : grupo ? '#1a0008' : '#000000');
     const f = $('fuente');
     if (f) f.innerHTML = life ? '<a href="https://www.lifecinemas.com.uy/" target="_blank" rel="noopener">lifecinemas.com.uy</a> (a través de un intermediario propio)' : grupo ? '<a href="https://grupocine.com.uy/" target="_blank" rel="noopener">grupocine.com.uy</a>' : 'la API pública de <a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a>';
     if (ic) ic.href = ic.href.replace(/%23(d10073|e6a72a|d9043d)/i, life ? '%23e6a72a' : grupo ? '%23d9043d' : '%23d10073');   // ícono de la pestaña con el color de la cadena

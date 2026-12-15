@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.14.0 — 2026-12-15
+- **Se puede instalar como app** (Android y computadora): ícono propio, se abre a pantalla completa sin la barra del navegador. En Chrome aparece el botón **Instalar app** arriba, o en el menú ⋮ → *Instalar app*.
+- Si no hay conexión, la app abre la última versión que usaste (los datos de los cines siempre se piden en vivo).
+- La barra del celular toma el color de la cadena elegida.
+
 ## 2.13.1 — 2026-12-15
 - El botón Extensión y su explicación aparecen también en Life y Grupocine (la extensión ya sirve en las tres cadenas); el tutorial lo explica según la cadena.
 - Life: la cartelera queda guardada 2 min en el navegador; recargar no la vuelve a pedir.
