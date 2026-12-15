@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.11.0">
+<meta name="version" content="2.11.1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
 <title>Movie · Buscador de días disponibles</title>
 <style>
@@ -646,7 +646,7 @@
     return resumenSala({ areaLayout: [[{
       description: d?.funcion?.sala?.nombre ? 'Sala ' + d.funcion.sala.nombre : '',
       rows: rows.map((r, ri) => ({
-        physicalName: ((r.seats || []).find((x) => x.Number)?.Number || '').replace(/\d+$/, ''),
+        physicalName: ((r.seats || []).find((x) => x.Number)?.Number || '').replace(/\d+$/, '') || String(r.Id ?? ri + 1),
         seats: (r.seats || []).map((x, ci) => (!x.State || !x.Number) ? { blankSpace: true }
           : { id: nro(x.Number) || String(ci + 1), status: x.State === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
       }))
@@ -773,7 +773,7 @@
   const MENORES = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'en', 'y', 'a', 'al', 'con', 'por', 'un', 'una']);
   const tituloLife = (n) => n.toLowerCase().split(/(\s+)/).map((w, i, arr) => {
     const antes = arr.slice(0, i).join(''), letras = w.replace(/[^a-záéíóúñü]/g, '');
-    const inicio = !antes.trim() || /[:¡¿(\-]\s*$/.test(antes);
+    const inicio = !antes.trim() || /[:¡¿(.!?\-]\s*$/.test(antes);
     if (!letras || (!inicio && MENORES.has(letras))) return w;
     return w.replace(/[a-záéíóúñü]/, (c) => c.toUpperCase());
   }).join('');
@@ -1130,6 +1130,7 @@
       if ($('sala').open) $('sala').close();
       $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; status(''); progress(0, 0);
+      movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
       announce('Cadena: ' + ({ life: 'Life Cinemas', grupo: 'Grupocine' }[c.dataset.cadena] || 'Movie'));
       if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; $('wizBody').innerHTML = '<p class="wnote">Cargando cartelera…</p>'; }
@@ -1386,10 +1387,12 @@
     salas.set(key, { st: 'load' }); actualizarHorario(key);
     // 3) si la búsqueda cambió, no queda "contando…" colgado
     const soltar = () => { if (salas.get(key)?.st === 'load') { salas.delete(key); actualizarHorario(key); } };
-    await enCola(async () => {
+    // Grupocine no abre compras para leer la sala: va directo, sin esperar la fila de Movie
+    const correr = show.grupo ? (fn) => fn() : enCola;
+    await correr(async () => {
       if (gen !== searchId) return soltar();
       let res;
-      if (!(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
+      if (!show.grupo && !(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
       else {
         try { res = { st: 'ok', r: await leerSala(show), at: new Date() }; }
         catch (e) { res = { st: 'err', msg: e.message }; }
@@ -1410,7 +1413,18 @@
     countMsg = '';
     render();
     announce(`Contando asientos de ${keys.length} funciones…`);
-    for (const k of keys) {
+    if (scan?.movie.grupo) {
+      // Grupocine: varias salas a la vez (solo lectura, no se abre ninguna compra)
+      await pool(keys, async (k) => {
+        if (id !== countId) return;
+        if (salas.get(k)?.st !== 'ok') await contarUna(k);
+        if (id !== countId) return;
+        counting.done++;
+        const p = $('countProg'); if (p) p.textContent = `Contando asientos… ${counting.done} de ${counting.total}`;
+        setBarra('countBar', counting.done, counting.total);
+      });
+      if (id !== countId) return;
+    } else for (const k of keys) {
       if (id !== countId) return;
       if (salas.get(k)?.st !== 'ok') await contarUna(k);   // la pudo haber leído "Ver sala" mientras tanto
       if (compraAbierta) {                                   // no se pudo cancelar una: no seguir abriendo
@@ -1718,7 +1732,7 @@
       ? `<span class="counting" id="countProg">Contando asientos… ${counting.done} de ${counting.total}</span>${barra('countBar', counting.done, counting.total, 'Contando asientos')}<button class="link" type="button" data-stop>Detener</button>`
       : pending ? `<button class="btn2" type="button" data-count>Contar asientos (${pending})</button>`
       : `<span class="done">${contadas} sala${contadas === 1 ? '' : 's'} contada${contadas === 1 ? '' : 's'}</span>`;
-    const linea = m.life ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.'
+    const linea = m.life ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? (m.grupo ? 'Leyendo varias salas a la vez. Podés ir abriendo horarios mientras tanto.' : 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.')
       : salas.size ? (resumenMejor() || countMsg)
       : m.grupo ? 'Contar asientos lee el mapa de cada sala. En Grupocine no hace falta abrir compras.'
       : 'Contar asientos abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.';

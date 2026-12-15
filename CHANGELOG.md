@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.11.1 — 2026-12-14
+- Grupocine: contar asientos lee varias salas a la vez (no abre compras), mucho más rápido.
+- Grupocine: las salas cuyos asientos solo traen número (Punta del Este, Ejido) muestran el número de fila.
+- Títulos con mayúscula después de un punto. Al cambiar de cadena ya no queda a la vista la lista anterior mientras carga.
+
 ## 2.11.0 — 2026-12-14
 - **Grupocine**, tercera cadena (Torre de los Profesionales, Punta Carretas, Ejido, Las Piedras, Punta del Este, Rivera). Su API deja leer desde otras páginas, así que no necesita intermediario.
 - En Grupocine se ven los mapas de sala, con zonas ideales y mejor bloque, leyéndolos con una consulta simple: no se abren compras.
