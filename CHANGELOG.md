@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.19.0 — 2026-12-15
+- **Modo claro y oscuro.** Botón ☀ / ☾ arriba. Arranca como el sistema (celular o PC) y, si lo cambiás, queda guardado. En modo claro los colores de cada cine se oscurecen para que se lean bien sobre blanco.
+
 ## 2.18.3 — 2026-12-15
 - La primera vez aparece, al lado del **?**, el aviso "¿Es tu primera vez? Probá el tutorial". Se va cuando abrís el tutorial.
 - La casilla "Contar asientos al buscar" ahora se llama **Mostrar mejores asientos**.
