@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.11.3 — 2026-12-14
+- El asistente ya no se abre solo si mientras cargaba la cartelera elegiste una película o buscaste.
+
 ## 2.11.2 — 2026-12-14
 - Grupocine: nombres de fila también en salas cuyos asientos vienen con espacios (Ejido).
 
