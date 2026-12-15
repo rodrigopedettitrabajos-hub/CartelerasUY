@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.12.1">
+<meta name="version" content="2.12.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
@@ -840,23 +840,56 @@
     }
   }
   // cartelera + funciones de cada película en cada complejo (Grupocine las da por complejo), en paralelo
-  async function grupoDatos(forzar = false, onStep) {
-    if (!forzar && !grupoCache) try {   // lo guardado en el navegador, si es reciente
+  const FRESCO = 15 * 60e3;
+  // lo guardado en el navegador, si es reciente
+  function grupoRestaurar() {
+    if (grupoCache) return;
+    try {
       const g = JSON.parse(localStorage.getItem('movieDD.grupoCartelera') || 'null');
-      if (g && Date.now() - g.at < 15 * 60e3 && Array.isArray(g.pelis) && Array.isArray(g.complejos) && Array.isArray(g.funcs))
+      if (g && Date.now() - g.at < FRESCO && Array.isArray(g.pelis) && Array.isArray(g.complejos) && Array.isArray(g.funcs))
         grupoCache = { at: g.at, pelis: g.pelis, complejos: new Map(g.complejos), funcs: new Map(g.funcs), fallas: 0 };
     } catch {}
-    if (!forzar && grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < 15 * 60e3) return grupoCache;
+  }
+  const grupoListo = () => { grupoRestaurar(); return !!grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < FRESCO; };
+  // películas y complejos: 2 pedidos, alcanza para mostrar la cartelera enseguida
+  let grupoBaseCache = null, grupoBaseVuelo = null;
+  async function grupoBase(forzar = false) {
+    if (!forzar && grupoBaseCache && Date.now() - grupoBaseCache.at < FRESCO) return grupoBaseCache;
+    if (!forzar && grupoListo()) return grupoCache;
+    if (grupoBaseVuelo) return grupoBaseVuelo;
+    grupoBaseVuelo = (async () => {
+      let [pelis, cplx] = await Promise.all([grupoGet('/api/peliculas'), grupoGet('/api/complejos')]);
+      if (!Array.isArray(pelis) || !Array.isArray(cplx)) throw new Error('Grupocine respondió con error');
+      pelis = pelis.filter((pe) => pe && pe.id != null && typeof pe.nombre === 'string' && pe.nombre.trim());
+      const complejos = new Map(cplx.filter((c) => c && c.id != null).map((c) => [String(c.id), 'Grupocine ' + (tituloLife(c.nombre) || c.id)]));
+      return (grupoBaseCache = { at: Date.now(), pelis, complejos });
+    })().finally(() => { grupoBaseVuelo = null; });
+    return grupoBaseVuelo;
+  }
+  // funciones de una sola película (un pedido por complejo): para buscar sin esperar la cartelera completa
+  const grupoPorPeli = new Map();
+  async function grupoPeli(id) {
+    const c = grupoPorPeli.get(id);
+    if (c && Date.now() - c.at < FRESCO) return c.funcs;
+    const B = await grupoBase(), funcs = [];
+    const res = await pool([...B.complejos.keys()], async (cx) => {
+      const d = await grupoGet(`/api/peliculas/${encodeURIComponent(id)}?complejo=${cx}`);
+      for (const f of Array.isArray(d?.funciones) ? d.funciones : []) if (f) funcs.push(f);
+      return true;
+    });
+    if (res.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
+    if (!res.includes(null)) grupoPorPeli.set(id, { at: Date.now(), funcs });
+    return funcs;
+  }
+  async function grupoDatos(forzar = false, onStep) {
+    if (!forzar && grupoListo()) return grupoCache;
     if (grupoEnVuelo) return grupoEnVuelo;   // Actualizar varias veces seguidas no repite los 60 pedidos
-    grupoEnVuelo = grupoTraer(onStep).finally(() => { grupoEnVuelo = null; });
+    grupoEnVuelo = grupoTraer(onStep, forzar).finally(() => { grupoEnVuelo = null; });
     return grupoEnVuelo;
   }
   let grupoEnVuelo = null;
-  async function grupoTraer(onStep) {
-    let [pelis, cplx] = await Promise.all([grupoGet('/api/peliculas'), grupoGet('/api/complejos')]);
-    if (!Array.isArray(pelis) || !Array.isArray(cplx)) throw new Error('Grupocine respondió con error');
-    pelis = pelis.filter((pe) => pe && pe.id != null && typeof pe.nombre === 'string' && pe.nombre.trim());
-    const complejos = new Map(cplx.filter((c) => c && c.id != null).map((c) => [String(c.id), 'Grupocine ' + (tituloLife(c.nombre) || c.id)]));
+  async function grupoTraer(onStep, forzar) {
+    const { pelis, complejos } = await grupoBase(forzar);
     const funcs = new Map();
     const pares = pelis.flatMap((pe) => [...complejos.keys()].map((c) => ({ pe, c })));
     const res = await pool(pares, async ({ pe, c }) => {
@@ -1108,16 +1141,13 @@
     marcarCadena();
     if (cadena() === 'grupo') {
       try {
-        const G = await grupoDatos(forzar, (n, t) => { if (!viejo()) $('meta').textContent = `Cargando cartelera… ${n} de ${t}`; });
-        if (viejo()) return;
-        movies = G.pelis.filter((pe) => G.funcs.has(String(pe.id))).map((pe) => ({
-          id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
-          slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
-          genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
-          rating: pe.calificacion, duration: pe.duracion,
-          cinemas: [...new Set(G.funcs.get(String(pe.id)).map((f) => String(f.complejo_id)))].map((id) => ({ id, name: G.complejos.get(id) || 'Grupocine' }))
-        })).filter((mv) => (G.funcs.get(mv.id) || []).some((f) => { const x = showGrupo(f, G); return x && x.ms > Date.now() - 600e3; }));
-        if (G.fallas) status(`Grupocine no respondió ${plural(G.fallas, 'consulta', 'consultas')} de ${G.pelis.length * G.complejos.size}: puede faltar alguna película o función. Tocá Actualizar para reintentar.`, true);
+        if (!forzar && grupoListo()) movies = armarGrupo(grupoCache);
+        else {   // primero la lista (2 pedidos); dónde y cuándo se da cada una se completa atrás
+          const B = await grupoBase(forzar);
+          if (viejo()) return;
+          movies = B.pelis.map((pe) => peliGrupo(pe, []));
+          setTimeout(() => completarGrupo(tok, forzar), 0);
+        }
       } catch (e) {
         if (viejo()) return;
         movies = []; renderMovies();
@@ -1183,6 +1213,49 @@
     }
   }
 
+  const peliGrupo = (pe, cinemas) => ({
+    id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
+    slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
+    genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
+    rating: pe.calificacion, duration: pe.duracion, cinemas
+  });
+  // cartelera completa: solo películas con funciones por venir, con sus complejos
+  const armarGrupo = (G) => G.pelis.filter((pe) => (G.funcs.get(String(pe.id)) || []).some((f) => { const x = showGrupo(f, G); return x && x.ms > Date.now() - 600e3; }))
+    .map((pe) => peliGrupo(pe, [...new Set(G.funcs.get(String(pe.id)).map((f) => String(f.complejo_id)))].map((id) => ({ id, name: G.complejos.get(id) || 'Grupocine' }))))
+    .sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  // complejos de la película elegida en el selector (sin cambiar lo que ya eligió)
+  function actualizarComplejos() {
+    if (!current) return;
+    const v = $('cinema').value;
+    $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    if (current.cinemas.some((c) => c.id === v)) $('cinema').value = v;
+  }
+  // segundo tiempo de Grupocine: revisa todas las funciones y completa la cartelera sin tocar lo que estás haciendo
+  function completarGrupo(tok, forzar) {
+    const viejo = () => tok !== cargaId || cadena() !== 'grupo';
+    const base = $('meta').textContent.replace(/ · .*/, '');
+    grupoDatos(forzar, (n, t) => { if (!viejo()) $('meta').textContent = `${base} · revisando funciones ${n} de ${t}…`; }).then((G) => {
+      if (viejo()) return;
+      const nuevas = armarGrupo(G);
+      movies = nuevas.map((m) => (m.id === current?.id ? Object.assign(current, m) : m));
+      if (current && !movies.includes(current) && !scan) current.cinemas = [];   // ya no tiene funciones: Buscar lo dirá
+      if (current && !scan) actualizarComplejos();
+      renderMovies();
+      $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+      if (G.fallas) status(`Grupocine no respondió ${plural(G.fallas, 'consulta', 'consultas')} de ${G.pelis.length * G.complejos.size}: puede faltar alguna película o función. Tocá Actualizar para reintentar.`, true);
+      if ($('wiz').open && wiz.paso === 0) {   // el asistente ya abierto: se actualiza sin mover el foco ni borrar lo escrito
+        const q = $('wizFiltro')?.value || '', a = document.activeElement;
+        const sel = !$('wizBody').contains(a) ? null : a.id ? '#' + a.id : a.dataset.cadena ? `[data-cadena="${a.dataset.cadena}"]` : a.dataset.movie ? `[data-movie="${CSS.escape(a.dataset.movie)}"]` : null;
+        pintarAsistente(false);
+        if (q) { $('wizFiltro').value = q; filtrarPelis(); }
+        if (sel) $('wizBody').querySelector(sel)?.focus({ preventScroll: true });
+      }
+    }).catch((e) => {
+      if (viejo()) return;
+      $('meta').textContent = base;
+      status(`No pude revisar todas las funciones de Grupocine (${msgErr(e)}). Igual podés buscar cada película.`, true);
+    });
+  }
   function marcarCadena() {
     document.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
     const cad = cadena(), life = cad === 'life', grupo = cad === 'grupo';
@@ -1248,9 +1321,14 @@
   // trae funciones y formas de pago de una película (no toca la pantalla). null si se canceló.
   async function traerFunciones(movie, cinemaId, { stale = () => false, onProgress, onFechas } = {}) {
     if (movie.grupo) {
-      const G = await grupoDatos();
+      let G, funcs;
+      if (grupoListo()) { G = grupoCache; funcs = G.funcs.get(movie.id) || []; }
+      else {   // la cartelera completa todavía se está armando: se piden solo las funciones de esta película
+        G = await grupoBase(); funcs = await grupoPeli(movie.id);
+        if (!movie.cinemas.length) movie.cinemas = [...new Set(funcs.map((f) => String(f.complejo_id)))].map((id) => ({ id, name: G.complejos.get(id) || 'Grupocine' }));
+      }
       if (stale()) return null;
-      const shows = (G.funcs.get(movie.id) || []).map((f) => showGrupo(f, G))
+      const shows = funcs.map((f) => showGrupo(f, G))
         .filter((x) => x && (!cinemaId || x.cinemaId === cinemaId) && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
       onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
       onProgress?.(1, 1);
@@ -1341,6 +1419,7 @@
     scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId) };
     limitarFechas(shows);
     showsByKey = new Map(shows.map((s) => [s.cinemaId + '-' + s.session, s]));
+    if (movie === current && $('cinema').options.length < 2 && movie.cinemas.length) actualizarComplejos();
     if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, { st: 'ok', at: new Date(lifeCache?.at || Date.now()), r: { simple: true, ventaWeb: true, libres: x.life.libres, total: x.life.total } });
     renderChips(shows);
     const failed = shows.filter((s) => s.failed).length;

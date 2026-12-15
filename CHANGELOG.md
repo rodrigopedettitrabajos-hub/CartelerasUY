@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.12.2 — 2026-12-15
+- **Grupocine carga mucho más rápido la primera vez:** la cartelera aparece en ~1 s (2 consultas) y dónde se da cada película se completa atrás, sin tocar lo que estés haciendo. Buscar una película antes de que termine pide solo sus funciones (~2 s en vez de ~8 s).
+
 ## 2.12.1 — 2026-12-14
 - **Grupocine: ahora se marcan las sillas de ruedas y los acompañantes.** Su API manda el tipo como número (1 movilidad reducida, 2 acompañante) y antes no se reconocía; la ubicación se confirmó contra su propia web y una sala real.
 - Grupocine: la cartelera queda guardada en el navegador 15 min; recargar la página es instantáneo en vez de ~8 s.
