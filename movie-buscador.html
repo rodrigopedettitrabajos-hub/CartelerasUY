@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.14.2">
+<meta name="version" content="2.15.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -411,6 +411,12 @@
     .mapWrap, .legend, .ibar { forced-color-adjust: none; }
     .chip[aria-pressed=true], .chip[aria-checked=true], .seg button[aria-pressed=true], .wtile[aria-checked=true], .mv[aria-pressed=true], .wmv[aria-pressed=true] { border: 2px solid Highlight; outline: 2px solid Highlight; }
     :focus-visible { outline: 3px solid Highlight; }
+  }
+  .tilde { color: #3ddc84; font-weight: 700; }
+  #openTour.brillo { border-color: var(--pink); color: var(--pink-text); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pink) 55%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    #openTour.brillo { animation: respirar 2.2s ease-in-out infinite; }
+    @keyframes respirar { 0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--pink) 35%, transparent); } 50% { box-shadow: 0 0 16px 5px color-mix(in srgb, var(--pink) 75%, transparent); } }
   }
 </style>
 </head>
@@ -1224,7 +1230,7 @@
         if (yaUso) return;   // ya eligió o buscó algo mientras cargaba: no taparlo
         if (!ls.get('wizOff', false)) abrirAsistente();
       };
-      setTimeout(() => (ls.get('tourDone', false) ? asistente() : iniciarTour(asistente)), 0);
+      setTimeout(asistente, 0);   // el tutorial ya no arranca solo: se abre con el botón ? (que brilla hasta que lo tocás)
     }
   }
 
@@ -1854,7 +1860,7 @@
   // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
   const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
-  if (extInstalada()) { $('openExt').textContent = '✓ Extensión'; $('openExt').title = 'La extensión Completar en Movie está instalada'; }
+  if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión Completar en Movie está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
       navigator.clipboard?.writeText('chrome://extensions').then(() => { $('extCopiado').textContent = ' Copiada: pegala en una pestaña nueva.'; }, () => { $('extCopiado').textContent = ' No se pudo copiar.'; });
@@ -2584,7 +2590,8 @@
   });
   addEventListener('resize', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } });
   addEventListener('scroll', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } }, { passive: true });
-  $('openTour').addEventListener('click', () => { if ($('wiz').open) $('wiz').close(); iniciarTour(); });
+  if (!ls.get('tourVisto', false)) $('openTour').classList.add('brillo');
+  $('openTour').addEventListener('click', () => { ls.set('tourVisto', true); $('openTour').classList.remove('brillo'); if ($('wiz').open) $('wiz').close(); iniciarTour(); });
 
   limpiarCache();
   $('ver').textContent = 'v' + VERSION;

@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.15.0 — 2026-12-15
+- El tutorial ya no arranca solo al entrar: el botón **?** brilla (efecto de respiración) hasta que lo tocás. Con "reducir movimiento" activado brilla fijo, sin animación.
+- El botón Extensión muestra el ✓ en verde cuando está instalada.
+
 ## 2.14.2 — 2026-12-15
 - Asistente: **Siguiente** también queda a la derecha en el paso 1, donde no hay botón Atrás.
 
