@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.20.2 — 2026-12-15
+- Movie, mejores asientos: cada sala se muestra apenas se lee (la cancelación sigue atrás) y se quitó la pausa entre salas. En la prueba: primera sala 0,9 → 0,6 s y 18 salas 17,7 → 15,8 s. Sigue habiendo una sola compra abierta a la vez.
+
 ## 2.20.1 — 2026-12-15
 - Redibujo liviano: al tocar + / − o un filtro solo cambian las filas que difieren. Con 189 funciones y CPU lenta: de ~90 ms a ~25 ms por cambio.
 - Escala de títulos más marcada (ventanas y logo 22 px).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.20.1">
+<meta name="version" content="2.20.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1595,7 +1595,7 @@
 
   // Igual que la web: abre una compra de 1 entrada normal, lee la sala y la cancela enseguida.
   // La cancelación corre siempre, aunque falle un paso anterior.
-  async function leerSala(show) {
+  async function leerSala(show, alLeer) {
     if (show.grupo) {
       const d = await grupoGet(`/api/funciones/${show.session}?complejo=${show.cinemaId}`);
       if (d.error || !d.asientos) throw new Error(d.message || 'Grupocine no devolvió la sala');
@@ -1612,7 +1612,9 @@
         isFromSeatSelection: false, barcode: null
       });
       const seats = await api('checkout/seats/get', { userSessionId, cinemaId: show.cinemaId, sessionId: show.session, ...CLIENT, ticketTypeCode: t.id }, 1);
-      return resumenSala(seats);
+      const r = resumenSala(seats);
+      alLeer?.(r);   // se muestra ya; la cancelación sigue y la próxima sala espera a que termine
+      return r;
     } finally {
       if (!(await cancelar(userSessionId))) throw new Error('no pude cancelar la compra de prueba');
     }
@@ -1667,7 +1669,9 @@
       let res;
       if (!show.grupo && !(await sinCompraPendiente())) res = { st: 'err', msg: 'frené por una compra sin cancelar' };
       else {
-        try { res = { st: 'ok', r: await leerSala(show), at: new Date() }; }
+        try {
+          res = { st: 'ok', r: await leerSala(show, (r) => { if (gen === searchId) { salas.set(key, { st: 'ok', r, at: new Date() }); actualizarHorario(key); } }), at: new Date() };
+        }
         catch (e) { res = { st: 'err', msg: msgErr(e) }; }
       }
       if (gen !== searchId) return soltar();
@@ -1710,7 +1714,6 @@
       const p = $('countProg'); if (p) p.textContent = `Contando asientos… ${counting.done} de ${counting.total}`;
       setBarra('countBar', counting.done, counting.total);
       if (counting.done % Math.max(1, Math.ceil(keys.length / 4)) === 0 && counting.done < keys.length) announce(`Contando asientos… ${counting.done} de ${counting.total}`);
-      await sleep(120);   // respiro corto entre salas para no saturar a Movie
     }
     const errs = keys.filter((k) => salas.get(k)?.st === 'err').length;
     counting = null;
