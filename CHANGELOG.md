@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.12.3 — 2026-12-15
+- Movie: si cerró la venta online (pasa de noche: su API dice "Venta online deshabilitada"), el buscador lo dice en vez de "no tiene funciones publicadas".
+
 ## 2.12.2 — 2026-12-15
 - **Grupocine carga mucho más rápido la primera vez:** la cartelera aparece en ~1 s (2 consultas) y dónde se da cada película se completa atrás, sin tocar lo que estés haciendo. Buscar una película antes de que termine pide solo sus funciones (~2 s en vez de ~8 s).
 

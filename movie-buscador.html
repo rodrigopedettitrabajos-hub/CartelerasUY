@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.12.2">
+<meta name="version" content="2.12.3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
@@ -1353,7 +1353,7 @@
 
     // todos los complejos a la vez; las formas de pago de cada función arrancan apenas llega su complejo
     const shows = [];
-    let caidos = 0, hechas = 0, total = 0, avisadas = false;
+    let caidos = 0, hechas = 0, total = 0, avisadas = false, deshab = false;
     const cola = [], esperando = [];
     let abiertos = cins.length;
     const sacar = () => cola.length ? Promise.resolve(cola.shift()) : abiertos ? new Promise((r) => esperando.push(r)) : Promise.resolve(null);
@@ -1365,6 +1365,7 @@
     await Promise.all(cins.map(async (c) => {
       let days = [];
       try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos++; }
+      if (Array.isArray(days) && days.some((d) => /deshabilitad/i.test(String(d?.date?.name || '')))) deshab = true;   // Movie cierra la venta online (p. ej. de noche)
       if (!stale()) for (const d of Array.isArray(days) ? days : []) for (const s of Array.isArray(d?.shows) ? d.shows : []) {
         // una función con datos raros se descarta sola, sin tumbar la búsqueda
         if (!/^\d{2}\/\d{2}\/\d{4}$/.test(String(d?.date?.id || '')) || !/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) continue;
@@ -1386,6 +1387,7 @@
     // mismo orden que antes (por complejo, como los devolvió Movie)
     const orden = new Map(cins.map((c, k) => [c.id, k]));
     shows.sort((a, b) => orden.get(a.cinemaId) - orden.get(b.cinemaId));
+    if (!shows.length && deshab) shows.deshab = true;
     return shows;
   }
 
@@ -1415,7 +1417,7 @@
 
   // muestra en el panel funciones ya traídas
   function aplicarFunciones(movie, cinemaId, shows) {
-    if (!shows.length) { scan = null; progress(0, 0); status(`Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
+    if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
     scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId) };
     limitarFechas(shows);
     showsByKey = new Map(shows.map((s) => [s.cinemaId + '-' + s.session, s]));
