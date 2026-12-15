@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.12.4 — 2026-12-15
+- Life: cada función aparecía dos veces (su API repite algunas con el mismo id: 303 funciones, 237 distintas para Avengers) y al tocar una se marcaban las dos. Ahora queda una sola; lo mismo vale para Movie y Grupocine si alguna vez pasa.
+
 ## 2.12.3 — 2026-12-15
 - Movie: si cerró la venta online (pasa de noche: su API dice "Venta online deshabilitada"), el buscador lo dice en vez de "no tiene funciones publicadas".
 
