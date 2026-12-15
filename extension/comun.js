@@ -1,4 +1,4 @@
-// Ayudas compartidas de "Completar en Movie" para Life y Grupocine. Nunca compra ni paga.
+// Ayudas compartidas de "CartelerasUY – Completar" para Life y Grupocine. Nunca compra ni paga.
 window.mddComun = {
   aviso(msg, ok) {
     let d = document.getElementById('mddAviso');

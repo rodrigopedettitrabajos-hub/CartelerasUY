@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.18.1 — 2026-12-15
+- La extensión pasa a llamarse **CartelerasUY – Completar** (1.2.0, con íconos 16/48/128), lista para la Chrome Web Store. El zip ahora es `CartelerasUY-Completar.zip`.
+- Página de privacidad: `privacidad.html`.
+
 ## 2.18.0 — 2026-12-15
 - Sin la extensión (en computadora) se avisa bien visible: un cartel arriba de la página y en el paso 1 del asistente, con el botón **Cómo instalarla**, y el botón Extensión brilla. Con la extensión instalada, o en el celular, no aparece.
 

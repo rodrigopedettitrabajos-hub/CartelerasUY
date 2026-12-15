@@ -1,4 +1,4 @@
-// Extensión "Completar en Movie": corre sola cuando se abre la página de una película en movie.com.uy
+// Extensión "CartelerasUY – Completar": corre sola cuando se abre la página de una película en movie.com.uy
 // desde el buscador (con #mdd=... en la dirección). Completa complejo, día, hora, forma de pago y
 // cantidad. NUNCA toca COMPRAR ni paga: eso lo hace la persona.
 (async () => {

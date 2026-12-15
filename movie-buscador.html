@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.18.0">
+<meta name="version" content="2.18.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -455,7 +455,7 @@
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
-<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>Completar en Movie</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div></div>
+<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div></div>
 
 <main>
   <aside>
@@ -538,13 +538,13 @@
 <dialog id="extInfo" aria-labelledby="mkTitle">
   <div class="dlgHead"><h2 id="mkTitle">Que el cine se complete solo</h2><button class="ghost" type="button" data-cerrar-mk>Cerrar</button></div>
   <div class="ivBody">
-    <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en…</b> deje tu elección marcada en la web del cine, hace falta la extensión <b>Completar en Movie</b>.</p>
+    <p class="ivLead">Por seguridad, el navegador no deja que una página (como este buscador) toque otra (como la de Movie). Para que <b>Continuar en…</b> deje tu elección marcada en la web del cine, hace falta la extensión <b>CartelerasUY – Completar</b>.</p>
     <p>Solo actúa cuando venís desde acá. En <b>Movie</b> completa complejo, día, hora, forma de pago y entradas; en <b>Grupocine</b> abre directo el mapa de asientos de tu función; en <b>Life</b> marca el horario. <b>Nunca toca comprar ni paga</b>: eso lo hacés vos.</p>
     <p id="extEstado" class="extEstado"></p>
     <div id="extPasos">
     <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
     <ol class="ivSteps">
-      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/Completar-en-Movie-extension.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
+      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/CartelerasUY-Completar.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
       <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span></li>
       <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
       <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
@@ -1885,14 +1885,14 @@
     else return;
     if (document.querySelector('dialog:modal') || !$('tour').hidden) marcarAtras();   // quedó otra abierta debajo
   });
-  // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
+  // la extensión "CartelerasUY – Completar" avisa que está instalada poniendo data-movie-ext en <html>
   const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
   // sin la extensión (en computadora) se avisa bien visible: arriba de la página, en el asistente y con el botón brillando
   const faltaExt = () => !extInstalada() && !tactil.matches;
-  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>Completar en Movie</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div>`;
+  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div>`;
   if (faltaExt()) { $('extBanner').hidden = false; $('openExt').classList.add('brillo'); }
-  if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión Completar en Movie está instalada'; }
+  if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
       navigator.clipboard?.writeText('chrome://extensions').then(() => { $('extCopiado').textContent = ' Copiada: pegala en una pestaña nueva.'; }, () => { $('extCopiado').textContent = ' No se pudo copiar.'; });
@@ -2532,7 +2532,7 @@
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
-        : `Lo primero: instalá una vez la extensión Completar en Movie. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.` },
+        : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.` },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
   const TOUR_MS = 6500;

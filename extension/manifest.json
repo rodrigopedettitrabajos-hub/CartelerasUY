@@ -1,9 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Completar en Movie",
-  "version": "1.1.2",
-  "description": "Completa en Movie la función elegida en el buscador (complejo, día, hora, pago y entradas), abre el mapa de asientos en Grupocine y marca el horario en Life. Nunca compra ni paga.",
+  "name": "CartelerasUY – Completar",
+  "version": "1.2.0",
+  "description": "Abre la web del cine con la función que elegiste en CartelerasUY (Movie, Life y Grupocine). Nunca compra ni paga.",
   "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
     "128": "icon128.png"
   },
   "content_scripts": [
@@ -50,5 +52,6 @@
       ],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "short_name": "CartelerasUY"
 }
