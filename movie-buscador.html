@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.15.0">
+<meta name="version" content="2.15.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -77,6 +77,9 @@
   ::placeholder { color: var(--placeholder); }
 
   .movies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 430px; overflow-y: auto; margin-top: 10px; padding: 2px 4px 2px 2px; }
+  /* se ven 2 filas de afiches (y un poquito de la tercera, para que se note que hay más): los filtros quedan más arriba */
+  aside .panel:has(> .movies) { container-type: inline-size; }
+  @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 41px) + 8px + 4px + 18px); } }
   .mv { all: unset; cursor: pointer; border-radius: 7px; overflow: hidden; border: 2px solid transparent; background: #111; position: relative; display: block; }
   .mv:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
   .mv img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: #222; }
