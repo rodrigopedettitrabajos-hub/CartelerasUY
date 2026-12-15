@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.19.0">
+<meta name="version" content="2.19.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -274,12 +274,15 @@
   .seg button:focus-visible, .wstep button:focus-visible, .stepper button:focus-visible { outline: 2px solid var(--strong); outline-offset: -4px; }
   /* cabecera compacta en el celular */
   @media (max-width: 600px) {
-    header { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px 8px; padding: 10px 12px; }
-    header h1 { font-size: 15px; grid-column: 1; grid-row: 1; }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; padding: 10px 12px; }
+    header h1 { font-size: 15px; flex: 1 1 auto; min-width: 0; }
     header .ver { display: none; }
-    #openTour { grid-column: 2; grid-row: 1; } #openWiz { grid-column: 3; grid-row: 1; } #reload { grid-column: 4; grid-row: 1; padding: 6px 8px; }
+    header .ghost { min-height: 38px; padding: 6px 9px; font-size: 13px; flex: none; }
+    header .ghost.round { width: 38px; height: 38px; min-height: 38px; padding: 0; }
+    #tema { order: 1; } #openTour { order: 2; } #openWiz { order: 3; } #reload { order: 4; } #openExt, #instalar { order: 5; }
     #reload .btxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-    header .meta { grid-column: 1 / -1; grid-row: 2; margin: 0; font-size: 11px; }
+    header .meta { order: 10; flex-basis: 100%; margin: 0; font-size: 11px; }
+    header .tourHint { order: 11; }
   }
   /* continuar en Movie: fijo al pie del panel de sala */
   .seguir { position: sticky; bottom: -16px; z-index: 3; margin: 14px -16px -16px; padding: 12px 16px 16px; background: var(--card); border-top: 1px solid var(--border-2); box-shadow: 0 -8px 16px rgba(0,0,0,.35); }

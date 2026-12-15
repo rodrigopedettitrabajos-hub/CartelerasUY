@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.19.1 — 2026-12-15
+- Celular: la barra de arriba ya no queda cortada. Logo, ☀/☾, ?, Asistente y Actualizar entran en una fila, con botones redondos parejos; debajo va el aviso del tutorial o la fecha de actualización.
+
 ## 2.19.0 — 2026-12-15
 - **Modo claro y oscuro.** Botón ☀ / ☾ arriba. Arranca como el sistema (celular o PC) y, si lo cambiás, queda guardado. En modo claro los colores de cada cine se oscurecen para que se lean bien sobre blanco.
 
