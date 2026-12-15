@@ -1,4 +1,4 @@
-# buscamoviecine
+# CartelerasUY
 
 Buscador de películas en Movie (Montevideo): muestra en qué días y funciones de [movie.com.uy](https://www.movie.com.uy/home) hay lugar para tu forma de pago, tipo de sala y cantidad de entradas, y cuáles son los mejores asientos libres de cada sala.
 
@@ -6,7 +6,7 @@ Buscador de películas en Movie (Montevideo): muestra en qué días y funciones 
 
 ## Cómo usarlo
 
-**En línea:** https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/ (funciona también en el celular).
+**En línea:** https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/ (funciona también en el celular).
 
 **Sin internet de por medio:** abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
 

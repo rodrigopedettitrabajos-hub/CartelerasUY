@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.16.0 — 2026-12-15
+- **El programa pasa a llamarse CartelerasUY** (título, app instalable y repo). La dirección nueva es https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/
+- Extensión 1.1.1: reconoce la dirección nueva (y la vieja).
+
 ## 2.15.1 — 2026-12-15
 - La lista de películas muestra 2 filas de afiches (y asoma la tercera para indicar que hay más); el resto se ve deslizando. Los filtros quedan más arriba.
 

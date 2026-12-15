@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.15.1">
+<meta name="version" content="2.16.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
-<title>Movie · Buscador de días disponibles</title>
+<title>CartelerasUY · Movie</title>
 <style>
   /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
   body.esLife .soloMovie { display: none !important; }   /* Life ya trae los lugares libres: no hace falta contar */
@@ -432,7 +432,7 @@
 </svg>
 
 <header>
-  <h1>c<b>i</b>ne · días disponibles <span class="ver" id="ver" title="Versión del buscador"></span></h1>
+  <h1>Carteleras<b>UY</b> <span class="ver" id="ver" title="Versión del buscador"></span></h1>
   <span class="meta" id="meta">Cargando cartelera…</span>
   <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
   <button class="ghost" id="openExt" type="button" data-mk>Extensión</button>
@@ -528,7 +528,7 @@
     <div id="extPasos">
     <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
     <ol class="ivSteps">
-      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/Completar-en-Movie-extension.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
+      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/Completar-en-Movie-extension.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
       <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span></li>
       <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
       <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
@@ -558,7 +558,7 @@
 
 <dialog id="wiz" aria-labelledby="wizTitle">
   <div class="wizTop">
-    <span class="wizBrand">c<b>i</b>ne · días disponibles</span>
+    <span class="wizBrand">Carteleras<b>UY</b></span>
     <button type="button" class="link" id="wizSkip">Saltar e ir al panel</button>
   </div>
   <div class="wizHead">
@@ -1294,7 +1294,7 @@
   function marcarCadena() {
     document.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
     const cad = cadena(), life = cad === 'life', grupo = cad === 'grupo';
-    document.title = `${life ? 'Life Cinemas' : grupo ? 'Grupocine' : 'Movie'} · Buscador de días disponibles`;
+    document.title = `CartelerasUY · ${life ? 'Life Cinemas' : grupo ? 'Grupocine' : 'Movie'}`;
     document.body.classList.toggle('esLife', life);
     document.body.classList.toggle('esGrupo', grupo);
     const ic = document.querySelector('link[rel=icon]');

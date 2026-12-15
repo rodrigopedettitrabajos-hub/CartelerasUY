@@ -1,6 +1,6 @@
 {
-  "name": "Cine · días disponibles",
-  "short_name": "Cine",
+  "name": "CartelerasUY",
+  "short_name": "CartelerasUY",
   "description": "Funciones con lugar en Movie, Life y Grupocine según tu forma de pago y cantidad de entradas.",
   "lang": "es-UY",
   "id": "./movie-buscador.html",
@@ -11,8 +11,23 @@
   "background_color": "#121212",
   "theme_color": "#000000",
   "icons": [
-    { "src": "iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "iconos/icono-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/icono-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "iconos/icono-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
