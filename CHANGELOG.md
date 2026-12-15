@@ -7,6 +7,14 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.20.0 — 2026-12-15
+Arreglos de la auditoría de diseño (impeccable):
+- Modo claro: los verdes de texto ("ideales", zona ideal, "listo") ahora se leen bien (contraste ≥ 5:1).
+- Primera visita más tranquila: el cartel de la extensión es el protagonista; el botón Extensión ya no brilla y el ? brilla solo si no está el cartel.
+- Títulos un escalón más grandes (película, ventanas, "Tu elección").
+- El brillo respira dos veces y queda fijo (antes no paraba nunca).
+- Enlaces del pie más fáciles de tocar.
+
 ## 2.19.1 — 2026-12-15
 - Celular: la barra de arriba ya no queda cortada. Logo, ☀/☾, ?, Asistente y Actualizar entran en una fila, con botones redondos parejos; debajo va el aviso del tutorial o la fecha de actualización.
 

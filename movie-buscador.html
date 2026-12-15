@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.19.1">
+<meta name="version" content="2.20.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -61,7 +61,7 @@
 
   header h1 { white-space: nowrap; }
   header { background: var(--chrome); border-bottom: 2px solid var(--pink); padding: 12px 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-  header h1 { margin: 0; font-size: 18px; }
+  header h1 { margin: 0; font-size: 21px; }
   header h1 b { color: var(--pink-text); }
   .ver { font-size: 11px; font-weight: 400; color: var(--text-2); border: 1px solid var(--border-2); border-radius: 10px; padding: 1px 7px; vertical-align: middle; margin-left: 4px; }
   .meta { color: var(--text-2); font-size: 12px; margin-left: auto; }
@@ -134,7 +134,8 @@
 
   .head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
   .head img { width: 64px; border-radius: 6px; }
-  .head h2 { margin: 0 0 2px; font-size: 20px; }
+  .head h2 { margin: 0 0 2px; font-size: 24px; line-height: 1.15; }
+  footer a { display: inline-block; padding-block: 6px; }   /* enlaces del pie más fáciles de tocar */
   .head .sub { color: var(--text-2); font-size: 12px; }
   .head a { color: var(--pink-text); font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; padding: 4px 0; min-height: 28px; }
   .head a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -168,7 +169,7 @@
   dialog#sala[open]:not(:modal) { position: sticky; inset: 12px auto auto auto; margin: 0; width: auto; height: calc(100vh - 86px);   /* entra entero aunque la página no esté desplazada (cabecera ≈ 74px) */ max-height: none; overflow: auto; display: block; }
   .frow.sel { background: var(--pink-tint); outline: 1px solid var(--pink-text); outline-offset: -1px; }
   .dlgHead { z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
-  .dlgHead h2 { margin: 0; font-size: 16px; }
+  .dlgHead h2 { margin: 0; font-size: 20px; }
   #salaBody { padding: 12px 16px 16px; }
   .salaSub { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -192,14 +193,14 @@
   .s.rec { outline: 2px solid var(--strong); outline-offset: 1px; z-index: 1; }
   .s.gap { background: transparent; }
   @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .rn { width: 14px; } }
-  .zt-A { color: var(--zone-a); }
+  .zt-A { color: var(--zone-a-text, var(--zone-a)); }
   .ztag { white-space: nowrap; font-size: 11px; font-weight: 600; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
   .zt-out { color: var(--text-2); }
   .pick { background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 14px; }
   .pick.bad { color: var(--danger); }
   .pick .hint { color: var(--text-2); font-size: 12px; }
   .legend .sep { color: var(--text-2); }
-  .vacios h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 600; }
+  .vacios h3 { font-size: 15px; margin: 14px 0 6px; font-weight: 600; }
   .vacios ul { margin: 0; padding: 0; list-style: none; columns: 2 180px; column-gap: 20px; font-size: 13px; }
   .vacios li { padding: 2px 0; break-inside: avoid; font-variant-numeric: tabular-nums; }
   .vacios li b { color: var(--text-2); font-weight: 600; }
@@ -211,7 +212,7 @@
   .seg button:hover { color: var(--strong); }
   .group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
   .gh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border); }
-  .gh h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .gh h3 { margin: 0; font-size: 16px; font-weight: 700; }
   .gh h3.gc { color: var(--pink-text); text-transform: uppercase; letter-spacing: .4px; }
   .gh h3.gd span { color: var(--pink-text); }
   .gh > span { color: var(--text-2); font-size: 12px; }
@@ -233,7 +234,7 @@
   .c-l { text-align: right; }
   .c-m { font-size: 12px; color: var(--text-2); }
   .c-go { color: var(--pink-text); font-size: 12px; display: inline-flex; align-items: center; gap: 3px; justify-content: flex-end; white-space: nowrap; }
-  .ide { color: var(--zone-a); } .zero { color: var(--text-2); font-weight: 400; } .err { color: var(--danger); } .mut { color: var(--text-2); }
+  .ide { color: var(--zone-a-text, var(--zone-a)); } .zero { color: var(--text-2); font-weight: 400; } .err { color: var(--danger); } .mut { color: var(--text-2); }
   .c-z { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
   .ibar { width: 54px; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; flex: none; }
   .ibar i { display: block; height: 100%; background: var(--zone-a); }
@@ -264,7 +265,7 @@
   .ivBody { padding: 14px 18px 18px; font-size: 14px; line-height: 1.55; }
   .ivBody p { margin: 0 0 10px; }
   .ivLead { font-size: 15px; }
-  .ivBody h3 { font-size: 14px; margin: 16px 0 4px; color: var(--pink-text); }
+  .ivBody h3 { font-size: 17px; margin: 16px 0 4px; color: var(--pink-text); }
   .ivList { list-style: none; padding: 0; margin: 6px 0 4px; display: grid; gap: 8px; }
   .ivList li { background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; }
   .ivList b { display: block; }
@@ -286,7 +287,7 @@
   }
   /* continuar en Movie: fijo al pie del panel de sala */
   .seguir { position: sticky; bottom: -16px; z-index: 3; margin: 14px -16px -16px; padding: 12px 16px 16px; background: var(--card); border-top: 1px solid var(--border-2); box-shadow: 0 -8px 16px rgba(0,0,0,.35); }
-  .eleccion { margin-top: 14px; } .eleccion h3 { margin: 0 0 4px; font-size: 14px; }
+  .eleccion { margin-top: 14px; } .eleccion h3 { margin: 0 0 6px; font-size: 17px; }
   .seguir .primary.big { margin-top: 0; display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; padding: 14px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 10px; }
   .eleccion .hint { margin: 0 0 8px; } .eleccion .hint .link { padding: 0; font-size: inherit; vertical-align: baseline; }
   .pasos { margin: 0 0 8px; padding-left: 20px; display: grid; gap: 3px; font-size: 13px; }
@@ -441,7 +442,7 @@
   @media (prefers-reduced-motion: no-preference) { .tourHint { animation: asomar .5s ease-out both; } @keyframes asomar { from { opacity: 0; transform: translateX(8px); } } }
   #openTour.brillo, #openExt.brillo { border-color: var(--pink); color: var(--pink-text); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pink) 55%, transparent); }
   @media (prefers-reduced-motion: no-preference) {
-    #openTour.brillo, #openExt.brillo { animation: respirar 2.2s ease-in-out infinite; }
+    #openTour.brillo, #openExt.brillo { animation: respirar 2.2s ease-in-out 2; }   /* respira 2 veces y queda con brillo fijo (WCAG 2.2.2: menos de 5 s) */
     @keyframes respirar { 0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--pink) 35%, transparent); } 50% { box-shadow: 0 0 16px 5px color-mix(in srgb, var(--pink) 75%, transparent); } }
   }
   .yUY { display: inline-block; line-height: 1; color: transparent; -webkit-background-clip: text; background-clip: text;
@@ -457,9 +458,10 @@
     --pink: #d10073; --pink-text: #a8005c; --pink-tint: #fbe4ef; --on-pink: #ffffff;
     --bg: #f3f3f6; --card: #ffffff; --field: #eeeef2; --border: #d3d3da; --border-2: #bdbdc6;
     --text: #1c1c21; --text-2: #55555f; --placeholder: #707079; --danger: #c62828; --chrome: #ffffff;
-    --good: #1d8549; --warn: #8f5a00;
+    --good: #146c3d; --warn: #8f5a00;
     --zone-a: #1f9d63; --seat-free: #74747e; --seat-taken-line: #a4a4ad; --seat-taken: #e6e6eb; --seat-wheel: #2f5fe0; --seat-comp: #c98a12;
-    --strong: #000000; --poster: #e3e3e8; --track: #dedee4; --line: #e6e6eb; --ok-check: #1d8549;
+    --strong: #000000; --poster: #e3e3e8; --track: #dedee4; --line: #e6e6eb; --ok-check: #146c3d;
+    --zone-a-text: #0f6e43;   /* verde para textos (≥5:1 sobre blanco y los tonos de la cadena) */
   }
   html[data-tema=claro] body.esLife { --pink: #e6a72a; --pink-text: #855400; --pink-tint: #fbefd6; --on-pink: #111111; --bg: #f5f4f0; --card: #ffffff; --field: #efeee9; --chrome: #ffffff; --danger: #c62828; --warn: #8f5a00; }
   html[data-tema=claro] body.esGrupo { --pink: #d9043d; --pink-text: #b0002f; --pink-tint: #fde2e8; --on-pink: #ffffff; --bg: #f4f3f4; --card: #ffffff; --field: #efedef; --chrome: #ffffff; --danger: #b3261e; --warn: #8f5a00; }
@@ -1930,7 +1932,7 @@
   // sin la extensión (en computadora) se avisa bien visible: arriba de la página, en el asistente y con el botón brillando
   const faltaExt = () => !extInstalada() && !tactil.matches;
   const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div>`;
-  if (faltaExt()) { $('extBanner').hidden = false; $('openExt').classList.add('brillo'); }
+  if (faltaExt()) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
   if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
@@ -2669,7 +2671,7 @@
   });
   addEventListener('resize', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } });
   addEventListener('scroll', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } }, { passive: true });
-  if (!ls.get('tourVisto', false)) { $('openTour').classList.add('brillo'); $('tourHint').hidden = false; }
+  if (!ls.get('tourVisto', false)) { if (!faltaExt()) $('openTour').classList.add('brillo'); $('tourHint').hidden = false; }   // con el cartel de la extensión a la vista, el ? no compite brillando
   $('tourHint').addEventListener('click', () => $('openTour').click());
   $('openTour').addEventListener('click', () => { ls.set('tourVisto', true); $('openTour').classList.remove('brillo'); $('tourHint').hidden = true; if ($('wiz').open) $('wiz').close(); iniciarTour(); });
 
