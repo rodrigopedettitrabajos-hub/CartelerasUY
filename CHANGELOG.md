@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.13.0 — 2026-12-15
+- **Continuar en Life** abre la película ya en el complejo y el día elegidos (Life los toma de la dirección), también en el celular. Con la extensión, además queda marcado el horario: solo hay que tocarlo.
+- **Continuar en Grupocine**, con la extensión, abre directo el mapa de asientos de esa función en ese complejo (elige el complejo como lo hace su propio selector; si el carrito tiene entradas de otro complejo, no cambia nada y avisa).
+- Extensión 1.1.0: suma Life y Grupocine. Nunca toca comprar ni el pago.
+
 ## 2.12.4 — 2026-12-15
 - Life: cada función aparecía dos veces (su API repite algunas con el mismo id: 303 funciones, 237 distintas para Avengers) y al tocar una se marcaban las dos. Ahora queda una sola; lo mismo vale para Movie y Grupocine si alguna vez pasa.
 

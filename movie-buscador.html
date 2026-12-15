@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.12.4">
+<meta name="version" content="2.13.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
@@ -1753,9 +1753,13 @@
     if (scan.movie.life) {
       const pasosL = [['Complejo', show.cinema], ['Día', show.label], ['Hora', `${show.hour} · ${show.fmt}${show.screen ? ` · Sala ${show.screen}` : ''}`], ['Entradas', String(qty)]];
       seguir.texto = `${scan.movie.title}\n` + pasosL.map(([k, v]) => `${k}: ${v}`).join('\n');
+      // Life abre directo en el complejo y el día (los toma de la dirección); con la extensión, además marca el horario
+      const [dd, mm, yy] = show.date.split('/').map(Number);
+      const q = new URLSearchParams({ complex: show.cinema.replace(/^Life /, ''), date: String(Date.UTC(yy, mm - 1, dd) + 3 * 3600e3) });
+      link = `${link}?${q}#mdd=${b64url(JSON.stringify({ h: show.hour, t: show.fmt }))}`;
       return `<div class="eleccion">
         <h3>Tu elección</h3>
-        <p class="hint">Al tocar <b>Continuar en Life</b> se abre <b>${esc(scan.movie.title)}</b> en lifecinemas.com.uy. Marcá esto:</p>
+        <p class="hint">Al tocar <b>Continuar en Life</b> se abre <b>${esc(scan.movie.title)}</b> en lifecinemas.com.uy con el complejo y el día ya elegidos. ${extInstalada() ? '<b class="ok">✓ Con la extensión</b> también queda marcado el horario: solo tocalo.' : `Tocá el horario de las <b>${esc(show.hour)}</b>.`}</p>
         <ol class="pasos">${pasosL.map(([k, v]) => `<li><span>${k}</span><b>${esc(v)}</b></li>`).join('')}</ol>
         <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
       </div>
@@ -1773,10 +1777,14 @@
     seguir.texto = `${scan.movie.title}\n` + pasos.map(([k, v]) => `${k}: ${v}`).join('\n');
     seguir.datos = { c: show.cinema, d: show.label, f: ddmmAIso(show.date), h: show.hour, t: show.fmt, p: pagoElegido(pagos), q: qty, a: b ? `Fila ${b.fila}, ${qty > 1 ? 'asientos' : 'asiento'} ${b.rango}` : '' };
     if (scan.movie.grupo) {
+      // con la extensión se abre directo el mapa de asientos de esa función, en ese complejo
+      link = `${link}#mdd=${b64url(JSON.stringify({ g: Number(show.session), x: Number(show.cinemaId), h: show.hour, t: show.fmt, q: qty }))}`;
       const selG = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
       return `<div class="eleccion">
         <h3>Tu elección</h3>
-        <p class="hint">Al tocar <b>Continuar en Grupocine</b> se abre <b>${esc(scan.movie.title)}</b> en grupocine.com.uy. Marcá esto en este orden:</p>
+        <p class="hint">${extInstalada()
+          ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Grupocine</b> se abre directo el mapa de asientos de esta función, en este complejo. Después elegís las entradas:`
+          : `Al tocar <b>Continuar en Grupocine</b> se abre <b>${esc(scan.movie.title)}</b> en grupocine.com.uy. Marcá esto en este orden${tactil.matches ? '' : ' (o <button type="button" class="link" data-mk>instalá la extensión</button> para abrir directo el mapa de asientos)'}:`}</p>
         <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selG ? selG : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
         <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
       </div>

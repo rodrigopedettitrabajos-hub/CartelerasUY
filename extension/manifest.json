@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Completar en Movie",
-  "version": "1.0.2",
-  "description": "Completa en movie.com.uy la función elegida en el Buscador Movie (complejo, día, hora, forma de pago y entradas). Nunca compra ni paga.",
+  "version": "1.1.0",
+  "description": "Completa en Movie la función elegida en el buscador (complejo, día, hora, pago y entradas), abre el mapa de asientos en Grupocine y marca el horario en Life. Nunca compra ni paga.",
   "icons": {
     "128": "icon128.png"
   },
@@ -16,6 +16,28 @@
         "completar.js"
       ],
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://grupocine.com.uy/pelicula/*",
+        "https://www.grupocine.com.uy/pelicula/*"
+      ],
+      "js": [
+        "comun.js",
+        "grupo.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.lifecinemas.com.uy/pelicula/*",
+        "https://lifecinemas.com.uy/pelicula/*"
+      ],
+      "js": [
+        "comun.js",
+        "life.js"
+      ],
+      "run_at": "document_start"
     },
     {
       "matches": [
