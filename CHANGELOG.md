@@ -7,6 +7,14 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.12.1 — 2026-12-14
+- **Grupocine: ahora se marcan las sillas de ruedas y los acompañantes.** Su API manda el tipo como número (1 movilidad reducida, 2 acompañante) y antes no se reconocía; la ubicación se confirmó contra su propia web y una sala real.
+- Grupocine: la cartelera queda guardada en el navegador 15 min; recargar la página es instantáneo en vez de ~8 s.
+- Asistente, paso 3: los complejos sin funciones en las fechas elegidas aparecen apagados.
+- Tocar + / − varias veces seguidas redibuja la lista una sola vez (más fluido con muchas funciones).
+- La misma forma de pago escrita con distinta mayúscula aparece una sola vez.
+- Life: en cada fila se resaltan los lugares libres.
+
 ## 2.12.0 — 2026-12-14
 Auditoría completa (ponytail, impeccable, auditoría de seguridad y 5 agentes de prueba).
 - **Seguridad:** el total de asientos de Life y las fechas del asistente ya no pueden inyectar código; política de seguridad de contenido (CSP) que solo deja conectar con Movie, el intermediario de Life y Grupocine; se quitó la opción de cambiar la dirección del intermediario de Life.

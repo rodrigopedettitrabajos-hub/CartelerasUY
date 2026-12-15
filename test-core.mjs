@@ -156,3 +156,10 @@ console.log('OK: filas sin letra');
   assert.equal(rs({ areaLayout: null, webSaleDisabled: 'false' }).ventaWeb, true, 'webSaleDisabled "false" = con venta web');
 }
 console.log('OK: datos raros (v2.12)');
+{
+  const r = JSON.parse(JSON.stringify(ctx.MovieCore.resumenGrupo({ funcion: { sala: { asientos: [{ fila: 1, numero: '3', etiqueta: '1', tipo: 1 }, { fila: 1, numero: '2', tipo: 2 }] } },
+    asientos: { Res: { MapInfo: { rows: [{ Id: '1', seats: [{ Number: '3', State: 1 }, { Number: '2', State: 1 }, { Number: '1', State: 1 }] }] } } } })));
+  assert.equal(r.silla, 1, 'tipo 1 (número) = movilidad reducida'); assert.equal(r.acomp, 1, 'tipo 2 = acompañante');
+  assert.equal(r.filas[0].cells[2], 'w', 'la silla va en la columna 3 (asiento 1), como en la web de Grupocine');
+}
+console.log('OK: asientos especiales de Grupocine con datos reales');

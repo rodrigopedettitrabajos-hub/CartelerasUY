@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.12.0">
+<meta name="version" content="2.12.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d10073'/%3E%3Cpath d='M17 30a6 6 0 0 1 6-6h18a6 6 0 0 1 6 6v6H17z' fill='%23fff'/%3E%3Crect x='12' y='34' width='40' height='9' rx='4' fill='%23fff'/%3E%3Crect x='16' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Crect x='43' y='43' width='5' height='9' rx='2' fill='%23fff'/%3E%3Ccircle cx='32' cy='15' r='4' fill='%235ee3a0'/%3E%3C/svg%3E">
@@ -661,7 +661,7 @@
     const rows = d?.asientos?.Res?.MapInfo?.rows || [], esp = new Map();
     for (const a of d?.funcion?.sala?.asientos || []) {
       const t = String(a.tipo ?? '').toLowerCase();
-      esp.set(`${a.fila}-${a.numero}`, /acomp/.test(t) ? 'Companion' : /movil|reduc|silla|rueda/.test(t) ? 'Special' : '');
+      esp.set(`${a.fila}-${a.numero}`, t === '2' || /acomp/.test(t) ? 'Companion' : t === '1' || /movil|reduc|silla|rueda/.test(t) ? 'Special' : '');   // fila = n.º de fila, numero = columna (como su web)
     }
     const nro = (n) => String(n || '').trim().replace(/^\D+/, '');
     return resumenSala({ areaLayout: [[{
@@ -841,6 +841,11 @@
   }
   // cartelera + funciones de cada película en cada complejo (Grupocine las da por complejo), en paralelo
   async function grupoDatos(forzar = false, onStep) {
+    if (!forzar && !grupoCache) try {   // lo guardado en el navegador, si es reciente
+      const g = JSON.parse(localStorage.getItem('movieDD.grupoCartelera') || 'null');
+      if (g && Date.now() - g.at < 15 * 60e3 && Array.isArray(g.pelis) && Array.isArray(g.complejos) && Array.isArray(g.funcs))
+        grupoCache = { at: g.at, pelis: g.pelis, complejos: new Map(g.complejos), funcs: new Map(g.funcs), fallas: 0 };
+    } catch {}
     if (!forzar && grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < 15 * 60e3) return grupoCache;
     if (grupoEnVuelo) return grupoEnVuelo;   // Actualizar varias veces seguidas no repite los 60 pedidos
     grupoEnVuelo = grupoTraer(onStep).finally(() => { grupoEnVuelo = null; });
@@ -861,6 +866,11 @@
     }, onStep);
     if (pares.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
     grupoCache = { at: Date.now(), pelis, complejos, funcs, fallas: res.filter((x) => x === null).length };
+    if (!grupoCache.fallas) try {
+      const P = ['id', 'nombre', 'imagen_web', 'slug', 'por_estrenarse', 'especial', 'genero', 'calificacion', 'duracion'];
+      const F = (f) => ({ id: f.id, fecha: f.fecha, complejo_id: f.complejo_id, formato: { descripcion: f.formato?.descripcion }, tipos_de_entrada: (f.tipos_de_entrada || []).map((t) => ({ promocion_descripcion: t?.promocion_descripcion, cantidad_maxima: t?.cantidad_maxima, cantidad_minima: t?.cantidad_minima })) });
+      localStorage.setItem('movieDD.grupoCartelera', JSON.stringify({ at: grupoCache.at, pelis: pelis.map((p) => Object.fromEntries(P.map((k) => [k, p[k]]))), complejos: [...complejos], funcs: [...funcs].map(([k, v]) => [k, v.map(F)]) }));
+    } catch {}
     return grupoCache;
   }
   const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -880,7 +890,7 @@
     };
   }
   // la misma forma de pago dos veces: queda una (la de tope más alto)
-  const unicos = (ps) => { const m = new Map(); for (const p of ps) { const o = m.get(p.name); if (!o || (o.max && (!p.max || p.max > o.max))) m.set(p.name, p); } return [...m.values()]; };
+  const unicos = (ps) => { const m = new Map(); for (const p of ps) { const k = p.name.toLowerCase(), o = m.get(k); if (!o) m.set(k, p); else if (o.max && (!p.max || p.max > o.max)) m.set(k, { ...p, name: o.name }); } return [...m.values()]; };
   const enlacePeli = (m) => m.grupo ? (m.slugGrupo ? `${GRUPO_SITE}/pelicula/${encodeURIComponent(m.slugGrupo)}` : GRUPO_SITE) : m.life ? (m.slugLife ? `${LIFE_SITE}/pelicula/${encodeURIComponent(m.slugLife)}` : LIFE_SITE) : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
   const ideales = (r) => (r.simple ? r.libres : r.zonas.A.libres);   // en Life no hay zonas: cuenta todo lo libre
   const CONCURRENCY = 10;   // medido contra la API de Movie: 10 a la vez es ~25 % más rápido que 6; más no mejora
@@ -1899,7 +1909,7 @@
     if (s?.st === 'ok' && !s.r.total) return `<span class="dyn"><span class="c-l"><span class="mut">sin mapa</span></span><span class="c-z"></span><span class="c-m"></span></span>`;
     if (s?.st === 'ok' && s.r.simple) {   // Life: libres y ocupación, sin mapa
       const r = s.r, pct = r.total ? Math.round(100 * (r.total - r.libres) / r.total) : 0;
-      return `<span class="dyn"><span class="c-l">${r.libres} <span class="mut">libres</span></span><span class="c-z"><b class="${r.libres >= qty ? 'ide' : 'zero'}">de ${r.total}</b><span class="ibar" aria-hidden="true"><i style="width:${100 - pct}%"></i></span></span><span class="c-m"><span class="mut">${pct}% ocupada</span></span></span>`;
+      return `<span class="dyn"><span class="c-l"><b class="${r.libres >= qty ? 'ide' : 'zero'}">${r.libres}</b> <span class="mut">libres</span></span><span class="c-z"><span class="mut">de ${r.total}</span><span class="ibar" aria-hidden="true"><i style="width:${100 - pct}%"></i></span></span><span class="c-m"><span class="mut">${pct}% ocupada</span></span></span>`;
     }
     if (s?.st === 'load') lib = '<span class="mut">contando…</span>';
     else if (s?.st === 'err') lib = '<span class="err">sin datos</span>';
@@ -1963,7 +1973,8 @@
   $('hasta').addEventListener('change', cambioRango);
   document.querySelector('.quick').addEventListener('click', (e) => { const b = e.target.closest('[data-rango]'); if (b) atajo(b.dataset.rango); });
   $('qty').value = ls.get('qty', 2);
-  $('qty').addEventListener('input', () => { ls.set('qty', qtyNow()); render(); announce(plural(qtyNow(), 'entrada', 'entradas')); });
+  let qtyT = 0;
+  $('qty').addEventListener('input', () => { ls.set('qty', qtyNow()); clearTimeout(qtyT); qtyT = setTimeout(() => { render(); announce(plural(qtyNow(), 'entrada', 'entradas')); }, 120); });
   $('qty').addEventListener('change', () => { if ($('qty').value !== String(qtyNow())) { $('qty').value = qtyNow(); ls.set('qty', qtyNow()); } });
   const step = (d) => { $('qty').value = Math.max(1, Math.min(10, (+$('qty').value || 1) + d)); $('qty').dispatchEvent(new Event('input')); };
   $('qm').addEventListener('click', () => step(-1));
@@ -2117,12 +2128,22 @@
         </div>`;
     } else if (wiz.paso === 2) {
       const cines = m?.cinemas || [];
+      // con las funciones ya traídas: qué complejos tienen algo en las fechas elegidas
+      let conFunciones = null;
+      if (wiz.pre?.movieId === wiz.movie && wiz.pre.shows) {
+        const [a, b] = wiz.rango === 'otra' ? [wiz.desde, wiz.hasta] : rangoDe(wiz.rango);
+        conFunciones = new Set(wiz.pre.shows.filter((x) => { const d = ddmmAIso(x.date); return (!a || d >= a) && (!b || d <= b); }).map((x) => String(x.cinemaId)));
+        if (wiz.cinema && !conFunciones.has(String(wiz.cinema))) wiz.cinema = '';
+      }
+      const sinF = (c) => conFunciones && !conFunciones.has(String(c.id));
       html = `<div class="wqty"><span class="wlbl">Entradas</span>
           <div class="wstep"><button type="button" data-q="-1" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button><output aria-live="polite">${wiz.qty}</output><button type="button" data-q="1" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
         <span class="wlbl">Complejo</span>
         <div class="wtiles" role="radiogroup" aria-label="Complejo">
           <button type="button" class="wtile" role="radio" data-cine="" aria-checked="${!wiz.cinema}"><b>Cualquiera</b><span>Todos los complejos</span></button>
-          ${cines.map((c) => `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^(Movie|Life|Grupocine) /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
+          ${cines.map((c) => sinF(c)
+            ? `<button type="button" class="wtile off" role="radio" aria-disabled="true" aria-checked="false" tabindex="-1"><b>${esc(c.name.replace(/^(Movie|Life|Grupocine) /, ''))}</b><span>Sin funciones esas fechas</span></button>`
+            : `<button type="button" class="wtile" role="radio" data-cine="${esc(c.id)}" aria-checked="${wiz.cinema === c.id}"><b>${esc(c.name.replace(/^(Movie|Life|Grupocine) /, ''))}</b><span>${esc(c.name)}</span></button>`).join('')}
         </div>`;
     } else if (wiz.paso === P_SALA) {
       html = pasoSalaPago();
