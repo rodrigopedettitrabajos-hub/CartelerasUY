@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.17.2">
+<meta name="version" content="2.18.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -420,9 +420,14 @@
     :focus-visible { outline: 3px solid Highlight; }
   }
   .tilde { color: #3ddc84; font-weight: 700; }
-  #openTour.brillo { border-color: var(--pink); color: var(--pink-text); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pink) 55%, transparent); }
+  .extAviso { display: flex; align-items: center; gap: 12px; margin: 12px 20px 0; padding: 12px 16px; border: 1px solid var(--pink); border-radius: 12px; background: var(--pink-tint); color: var(--text); font-size: 14px; line-height: 1.45; }
+  .wizBody .extAviso { margin: 0 0 14px; }
+  .extAviso .extIco { font-size: 22px; } .extAviso > div { flex: 1; min-width: 0; }
+  .extAviso .primary.chico { width: auto; margin: 0; padding: 9px 16px; white-space: nowrap; }
+  @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso .primary.chico { width: 100%; } }
+  #openTour.brillo, #openExt.brillo { border-color: var(--pink); color: var(--pink-text); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--pink) 55%, transparent); }
   @media (prefers-reduced-motion: no-preference) {
-    #openTour.brillo { animation: respirar 2.2s ease-in-out infinite; }
+    #openTour.brillo, #openExt.brillo { animation: respirar 2.2s ease-in-out infinite; }
     @keyframes respirar { 0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--pink) 35%, transparent); } 50% { box-shadow: 0 0 16px 5px color-mix(in srgb, var(--pink) 75%, transparent); } }
   }
   .yUY { display: inline-block; line-height: 1; color: transparent; -webkit-background-clip: text; background-clip: text;
@@ -450,6 +455,7 @@
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
+<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>Completar en Movie</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div></div>
 
 <main>
   <aside>
@@ -1882,6 +1888,10 @@
   // la extensión "Completar en Movie" avisa que está instalada poniendo data-movie-ext en <html>
   const tactil = matchMedia('(pointer: coarse)');   // celular o tablet: ahí no hay extensiones
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
+  // sin la extensión (en computadora) se avisa bien visible: arriba de la página, en el asistente y con el botón brillando
+  const faltaExt = () => !extInstalada() && !tactil.matches;
+  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>Completar en Movie</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div>`;
+  if (faltaExt()) { $('extBanner').hidden = false; $('openExt').classList.add('brillo'); }
   if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión Completar en Movie está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
@@ -2244,7 +2254,7 @@
         const n = x.cinemas.map((c) => corto(c.name));
         return n.length > 3 ? `${n.slice(0, 3).join(' · ')} +${n.length - 3}` : n.join(' · ');
       };
-      html = `<div class="seg cadena" role="group" aria-label="Cadena de cines">
+      html = `${faltaExt() ? EXT_AVISO : ''}<div class="seg cadena" role="group" aria-label="Cadena de cines">
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
         <input type="search" id="wizFiltro" class="wizSearch" placeholder="Escribí el nombre de la película…" aria-label="Buscar película">

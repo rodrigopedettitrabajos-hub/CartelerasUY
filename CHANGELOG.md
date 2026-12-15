@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.18.0 — 2026-12-15
+- Sin la extensión (en computadora) se avisa bien visible: un cartel arriba de la página y en el paso 1 del asistente, con el botón **Cómo instalarla**, y el botón Extensión brilla. Con la extensión instalada, o en el celular, no aparece.
+
 ## 2.17.2 — 2026-12-15
 - Asistente: la rueda del mouse mueve siempre la lista del asistente (también sobre el título y el pie) y nunca la página de atrás. Con cualquier ventana abierta, la página de atrás queda quieta.
 
