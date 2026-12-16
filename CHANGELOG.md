@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.23.1 — 2026-12-16
+- "¿Qué hay para ver?" más prolijo: horarios agrupados por complejo (mismo orden en todas las películas), todos del mismo ancho en una grilla, con formato y libres en renglones propios; afiche de tamaño fijo. En el celular los horarios usan todo el ancho, debajo del título. Libres en verde, pocos en ámbar y sin lugar atenuado.
+
 ## 2.23.0 — 2026-12-16
 - Nuevo "¿Qué hay para ver?": todas las películas de la cadena en un día (Hoy … 7 días), con filtro de horario y complejo; cada película con sus horarios. Tocar un horario abre la búsqueda de esa película, ese día y ese complejo, con la sala abierta. También desde el asistente ("¿No sabés cuál?").
 - Life y Grupocine no hacen consultas nuevas (ya tienen todo); Movie hace una por película en el complejo elegido (con "Todos", una por película y complejo, de a 4). Se guarda 10 minutos.

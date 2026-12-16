@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.23.0">
+<meta name="version" content="2.23.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -217,17 +217,39 @@
   .qvBar .seg button { white-space: nowrap; }
   .qvBar label { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
   .qvBar select { min-height: 34px; }
-  .qv { display: flex; gap: 12px; padding: 12px 14px; }
+  .qv { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 16px; }
   .qv + .qv { border-top: 1px solid var(--border); }
-  .qv img { width: 56px; aspect-ratio: 2/3; object-fit: cover; border-radius: 5px; background: var(--poster); flex: none; }
-  .qv h3 { margin: 0 0 2px; font-size: 16px; }
-  .qv .sub { color: var(--text-2); font-size: 12px; margin-bottom: 8px; }
-  .horas { display: flex; flex-wrap: wrap; gap: 6px; }
-  .hora { border: 1px solid var(--border-2); background: var(--field); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-align: left; min-height: 36px; font-variant-numeric: tabular-nums; }
-  .hora b { font-size: 14px; }
-  .hora small { display: block; color: var(--text-2); font-size: 11px; }
+  .qv img { width: 64px; aspect-ratio: 2/3; object-fit: cover; border-radius: 6px; background: var(--poster); display: block; }
+  .qv h3 { margin: 0 0 2px; font-size: 17px; line-height: 1.25; }
+  .qv .sub { color: var(--text-2); font-size: 12px; }
+  .qvCines { display: grid; gap: 12px; margin-top: 12px; }
+  .qvCine { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .qvCines.solo .qvCine { grid-template-columns: minmax(0, 1fr); }
+  .qvNom { font-size: 12px; font-weight: 600; color: var(--text-2); line-height: 1.3; padding-top: 10px; }
+  .qvCines.solo .qvNom { display: none; }
+  .horas { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+  .hora { display: grid; gap: 2px; align-content: start; border: 1px solid var(--border-2); background: var(--field); color: var(--text); border-radius: 8px; padding: 7px 10px; cursor: pointer; text-align: left; font-variant-numeric: tabular-nums; min-width: 0; }
+  .hora b { font-size: 15px; line-height: 1.2; }
+  .hora small { color: var(--text-2); font-size: 11px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hora .lib { color: var(--zone-a-text); }
+  .hora .lib.pocos { color: var(--warn); }
   .hora:hover { border-color: var(--pink-text); }
-  .hora.lleno { opacity: .55; }
+  .hora:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
+  .hora.lleno { opacity: .5; }
+  .hora.lleno .lib { color: var(--text-2); }
+  @media (max-width: 600px) {
+    .qv { grid-template-columns: 48px minmax(0, 1fr); gap: 2px 12px; padding: 14px 12px; }
+    .qv img { width: 48px; }
+    .qv > div { display: contents; }   /* afiche + título arriba; horarios a todo el ancho debajo */
+    .qv h3, .qv .sub { grid-column: 2; }
+    .qv h3 { align-self: end; }
+    .qv .sub { align-self: start; }
+    .qv img { grid-row: 1 / span 2; }
+    .qvCines { grid-column: 1 / -1; margin-top: 12px; }
+    .qvCine { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .qvNom { padding-top: 0; }
+    .horas { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  }
   .group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
   .gh { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--border); }
   .gh h3 { margin: 0; font-size: 16px; font-weight: 700; }
@@ -1584,15 +1606,22 @@
     const visibles = items.filter(({ x }) => msShow(x) >= Math.max(desdeMs, Date.now() - 10 * 60e3));
     const porPeli = new Map();
     for (const it of visibles.sort((a, b) => msShow(a.x) - msShow(b.x))) { if (!porPeli.has(it.m.id)) porPeli.set(it.m.id, { m: it.m, l: [] }); porPeli.get(it.m.id).l.push(it.x); }
-    const conCine = !explora.cine;
-    const lista = [...porPeli.values()].map(({ m, l }) => `<article class="qv">
+    const corto = (n) => String(n).replace(/^(Movie|Life|Grupocine) /, '');
+    const chip = (m, x) => {
+      const lleno = x.life && x.life.libres < qty, pocos = x.life && !lleno && x.life.libres <= Math.max(15, qty * 3);
+      const lib = x.life ? `<small class="lib${pocos ? ' pocos' : ''}">${x.life.libres} libres</small>` : '';
+      return `<button type="button" class="hora${lleno ? ' lleno' : ''}" data-qv-m="${esc(m.id)}" data-qv-c="${esc(x.cinemaId)}" data-qv-k="${esc(x.cinemaId + '-' + x.session)}" title="${esc(x.fmt)}" aria-label="${esc([m.title, x.hour, x.fmt, corto(x.cinema), x.life ? `${x.life.libres} libres` : '', lleno ? `sin lugar para ${qty}` : ''].filter(Boolean).join(', '))}"><b>${esc(x.hour)}</b><small>${esc(x.fmt || '—')}</small>${lib}</button>`;
+    };
+    // por película: un renglón por complejo (en el mismo orden en todas), con horarios del mismo ancho
+    const lista = [...porPeli.values()].map(({ m, l }) => {
+      const porCine = new Map();
+      for (const x of l) { const k = corto(x.cinema); if (!porCine.has(k)) porCine.set(k, []); porCine.get(k).push(x); }
+      const cinesHtml = [...porCine].sort((a, b) => a[0].localeCompare(b[0], 'es')).map(([n, xs]) => `<div class="qvCine"><span class="qvNom">${esc(n)}</span><div class="horas">${xs.map((x) => chip(m, x)).join('')}</div></div>`).join('');
+      return `<article class="qv">
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src')">
         <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, m.duration ? m.duration + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div>
-        <div class="horas">${l.map((x) => {
-          const lleno = x.life && x.life.libres < qty;
-          const extra = [x.fmt, conCine ? x.cinema.replace(/^(Movie|Life|Grupocine) /, '') : '', x.life ? `${x.life.libres} libres` : ''].filter(Boolean).join(' · ');
-          return `<button type="button" class="hora${lleno ? ' lleno' : ''}" data-qv-m="${esc(m.id)}" data-qv-c="${esc(x.cinemaId)}" data-qv-k="${esc(x.cinemaId + '-' + x.session)}" aria-label="${esc(`${m.title}, ${x.hour}, ${extra}${lleno ? `, sin lugar para ${qty}` : ''}`)}"><b>${esc(x.hour)}</b><small>${esc(extra)}</small></button>`;
-        }).join('')}</div></div></article>`).join('');
+        <div class="qvCines${explora.cine ? ' solo' : ''}">${cinesHtml}</div></div></article>`;
+    }).join('');
     $('out').innerHTML = head + (lista
       ? `<section class="group"><div class="gh"><h3>${plural(porPeli.size, 'película', 'películas')}</h3><span>${plural(visibles.length, 'función', 'funciones')}</span></div>${lista}</section>`
       : `<div class="empty">No hay funciones ${explora.desde ? 'en ese horario' : 'ese día'}${explora.cine ? ' en ese complejo' : ''}. Probá con otro día u horario.</div>`);
