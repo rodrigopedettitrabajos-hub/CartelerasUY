@@ -7,6 +7,16 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.22.1 — 2026-12-15
+Arreglos de la auditoría:
+- Life: el ranking y "Mejor opción" ya no ponen arriba salas cuyo mapa todavía no se leyó (contaban todos sus libres como ideales).
+- Movie: las formas de pago guardadas valen 3 horas dentro del día (una promo puede cerrarse en el día).
+- Movie: la lectura de salas (cola única, compra de prueba y cancelación) pasó a la lógica pura y tiene prueba propia con una API falsa: nunca dos compras abiertas, cada compra se cancela, no se abre otra si una no se pudo cancelar.
+- Movie: el reintento con formas de pago nuevas solo corre si falló al abrir la compra (antes, ante cualquier error).
+- Life: los mapas se leen de a 3 por el intermediario, para que Life no lo frene.
+- El aviso "Listo: N funciones contadas" ya no cuenta salas que quedaron sin leer.
+- README al día; se quitó la guía PDF vieja del repo; las pruebas corren solas en GitHub con cada cambio.
+
 ## 2.22.0 — 2026-12-15
 - Life: mapa de la sala, zona ideal y mejores asientos (como Grupocine), leídos de la misma consulta pública que usa su web (`/api/seat/schedule/{id}`), varias salas a la vez y sin abrir compras. Necesita la versión nueva del intermediario (`intermediario-life/worker.js`); mientras no esté, Life sigue mostrando libres y totales.
 - Prueba con un mapa real de Life en `fixtures/life-seats.json`.

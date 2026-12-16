@@ -1,8 +1,8 @@
 # CartelerasUY
 
-Buscador de películas en Movie (Montevideo): muestra en qué días y funciones de [movie.com.uy](https://www.movie.com.uy/home) hay lugar para tu forma de pago, tipo de sala y cantidad de entradas, y cuáles son los mejores asientos libres de cada sala.
+Buscador de funciones de cine en Uruguay (Movie, Life Cinemas y Grupocine): muestra en qué días y funciones hay lugar para tu forma de pago, tipo de sala y cantidad de entradas, y cuáles son los mejores asientos libres de cada sala.
 
-> Herramienta personal, no oficial de Movie. No compra nada: para comprar, cada función tiene un enlace a la web oficial.
+> Herramienta personal, no oficial de ningún cine. No compra nada: para comprar, cada función tiene un enlace a la web oficial.
 
 ## Cómo usarlo
 
@@ -20,8 +20,6 @@ La primera vez, un **tutorial guiado** muestra cada parte de la página (avanza 
 
 Después todo se ajusta desde el panel.
 
-La guía completa, con capturas, está en **`Buscador Movie - Como funciona.pdf`**.
-
 ## Qué hace
 
 - **Funciones:** filtra por **fecha**, **complejo**, **tipo de sala** (2D, 3D, 4D, Infinity Vision, VIP), **idioma** y **forma de pago**, teniendo en cuenta el tope de entradas de cada promo.
@@ -29,11 +27,11 @@ La guía completa, con capturas, está en **`Buscador Movie - Como funciona.pdf`
 - **Conteo de asientos:** cuenta los asientos de cada función y cuántos están en la **zona ideal** de la sala (centro, a unos dos tercios de la pantalla).
 - **Mejor lugar:** indica el mejor lugar para tu grupo, con fila y asientos.
 - **Mapa de la sala:** abre el mapa de cada función, con libres, ocupados, zona ideal, silla de ruedas y acompañante.
-- **Tiempo de gracia:** guarda lo ya pedido en el navegador durante un tiempo (30 min las funciones, 10 min los asientos).
+- **Tiempo de gracia:** guarda lo ya pedido en el navegador durante un tiempo (30 min las funciones, 10 min los asientos). En Movie, las formas de pago de cada función se guardan 3 horas dentro del día (el día arranca a las 10:00), así las búsquedas siguientes solo piden lo nuevo.
 
 ### Cómo se cuentan los asientos
 
-El conteo hace lo mismo que la web cuando tocás "Siguiente": abre una compra de 1 entrada, lee la sala y **la cancela enseguida**. Va de a una función por vez, así que nunca hay más de una entrada retenida, y solo por un segundo o dos. No se paga nada.
+El conteo hace lo mismo que la web cuando tocás "Siguiente": abre una compra de 1 entrada, lee la sala y **la cancela enseguida**. Va de a una función por vez, así que nunca hay más de una entrada retenida, y solo por un segundo o dos. No se paga nada. Esta regla tiene su propia prueba en `test-core.mjs`.
 
 ## Archivos
 
@@ -41,9 +39,10 @@ El conteo hace lo mismo que la web cuando tocás "Siguiente": abre una compra de
 |---|---|
 | `movie-buscador.html` | El buscador completo, en un solo archivo, sin dependencias. |
 | `index.html` | Redirige al buscador (para la dirección corta de GitHub Pages). |
-| `test-core.mjs` | Tests de la lógica (filtros, zonas de la sala, mejor bloque, tipos de sala). |
+| `test-core.mjs` | Tests de la lógica (filtros, zonas de la sala, mejor bloque, tipos de sala, mapa de Life y la regla de una sola compra abierta en Movie). Corren solos en GitHub con cada cambio. |
+| `fixtures/` | Datos reales de prueba (un mapa de sala de Life). |
+| `intermediario-life/worker.js` | Código del intermediario de Life en Cloudflare. |
 | `CHANGELOG.md` | Historial de versiones. |
-| `Buscador Movie - Como funciona.pdf` | Guía de uso con capturas. |
 
 ## Tests
 
@@ -67,7 +66,7 @@ Formato: `MAYOR.MENOR.ARREGLO`.
 `CartelerasUY-Completar.zip` (el código está en `extension/`). Se instala una vez: descomprimir, abrir `chrome://extensions`, prender el Modo de desarrollador y tocar "Cargar descomprimida". Con la extensión instalada, **Continuar en Movie** abre la película con complejo, día, hora, forma de pago y entradas ya marcados. Nunca compra ni paga. En el celular no aplica: los navegadores del celular no aceptan extensiones de este tipo.
 
 ## Life Cinemas
-Arriba de la lista de películas se elige la cadena: Movie, Life Cinemas o Grupocine. Life no deja que otra página lea su cartelera, así que se lee a través de un intermediario propio en Cloudflare Workers (`life-buscador.aukan3d.workers.dev`; código en `intermediario-life/worker.js`). Solo reenvía la cartelera y los complejos; no compra ni guarda nada. Cada función de Life ya trae cuántos lugares quedan.
+Arriba de la lista de películas se elige la cadena: Movie, Life Cinemas o Grupocine. Life no deja que otra página lea su cartelera, así que se lee a través de un intermediario propio en Cloudflare Workers (`life-buscador.aukan3d.workers.dev`; código en `intermediario-life/worker.js`). Solo reenvía la cartelera, los complejos y el mapa de cada sala (lecturas públicas, las mismas que usa la web de Life); no compra ni guarda nada. Los mapas se leen de a 3 para no cargar a Life. Si el intermediario no deja leer mapas, Life muestra solo libres y totales.
 
 ## Grupocine
 Tercera cadena. Su API (`grupocine.com.uy/api`) deja leer desde otras páginas, así que se consulta directo. Los mapas de sala se leen sin abrir compras.

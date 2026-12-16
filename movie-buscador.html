@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.22.0">
+<meta name="version" content="2.22.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -849,13 +849,52 @@
     return { tipo: [dim.toUpperCase(), ...extras].filter(Boolean).join(' ') || 'Otro', idioma: idioma ? idioma[0].toUpperCase() + idioma.slice(1).toLowerCase() : '' };
   }
 
-  root.MovieCore = { tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  // Lectura de salas de Movie. Regla: nunca más de una compra de prueba abierta.
+  // Todo pasa por una sola cola; cada lectura abre 1 entrada, lee el mapa y cancela siempre (aunque falle algo).
+  // Si una cancelación no sale, queda anotada y no se abre ninguna otra hasta poder cancelarla.
+  // post/api/uuid/sleep vienen de afuera: así se puede probar con una API falsa (test-core.mjs).
+  function crearLectorMovie({ post, api, uuid, sleep, client }) {
+    let abierta = null, candado = Promise.resolve();
+    const enCola = (fn) => { const p = candado.then(fn, fn); candado = p.catch(() => {}); return p; };
+    async function cancelar(id) {
+      for (let i = 0; i < 3; i++) {
+        try { await post('checkout/order/cancel/promo', { userSessionId: id, ...client, specialUserSessionId: uuid() }); if (abierta === id) abierta = null; return true; }
+        catch { await sleep(600 * (i + 1)); }
+      }
+      return false;
+    }
+    async function sinPendiente() { return !abierta || cancelar(abierta); }
+    async function leer(show, alLeer) {
+      if (!show.normal) throw new Error('esta función no tiene entrada normal');
+      if (!(await sinPendiente())) throw new Error('frené por una compra sin cancelar');
+      const t = show.normal, id = uuid();
+      abierta = id;
+      try {
+        try {
+          await post('checkout/tickets/add', {
+            ...client, userSessionId: id, cinemaId: show.cinemaId, sessionId: show.session,
+            ticketTypeCode: t.id, ticketTypeId: t.internalId, ticketTypeQuantity: 1, ticketTypePriceInCents: t.unitPrice,
+            normalTicketTypeCode: t.normalTicketTypeCode, normalTicketTypePriceInCents: t.normalTicketTypePriceInCents,
+            isFromSeatSelection: false, barcode: null
+          });
+        } catch (e) { e.enAlta = true; throw e; }   // falló al abrir la compra (p. ej. precio guardado viejo)
+        const r = resumenSala(await api('checkout/seats/get', { userSessionId: id, cinemaId: show.cinemaId, sessionId: show.session, ...client, ticketTypeCode: t.id }, 1));
+        alLeer?.(r);   // se muestra ya; la cancelación sigue y la próxima lectura espera a que termine
+        return r;
+      } finally {
+        if (!(await cancelar(id))) throw new Error('no pude cancelar la compra de prueba');
+      }
+    }
+    return { enCola, leer, cancelar, sinPendiente, pendiente: () => abierta };
+  }
+
+  root.MovieCore = { crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -867,6 +906,7 @@
   const cadena = () => ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie';
   const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
   const lifeUrl = () => LIFE_PROXY;
+  const LIFE_A_LA_VEZ = 3;   // los mapas de Life pasan todos por el mismo intermediario: de a pocos para que Life no lo frene
   let lifeMapa = true;   // pasa a false si el intermediario todavía no permite leer mapas: Life sigue con libres y totales
   const NOMBRE = { movie: 'Movie', life: 'Life', grupo: 'Grupocine' };
   const nombreCad = () => NOMBRE[cadena()];
@@ -1210,10 +1250,10 @@
     return r.json();
   }
 
-  async function pool(items, fn, onStep) {
+  async function pool(items, fn, onStep, aLaVez = CONCURRENCY) {
     const out = new Array(items.length); let next = 0, done = 0;
     const run = async () => { while (next < items.length) { const i = next++; try { out[i] = await fn(items[i]); } catch { out[i] = null; } onStep?.(++done, items.length); } };
-    await Promise.all(Array.from({ length: Math.min(CONCURRENCY, items.length) }, run));
+    await Promise.all(Array.from({ length: Math.min(aLaVez, items.length) }, run));
     return out;
   }
 
@@ -1528,6 +1568,7 @@
   // y las siguientes piden solo las funciones nuevas. La cartelera (qué funciones hay) se sigue pidiendo siempre.
   const PAGOS_DIA = 'movieDD.pagosDia';
   const diaPagos = () => iso(new Date(Date.now() - 10 * 3600e3));
+  const PAGOS_VIGENCIA = 3 * 3600e3;   // una promo puede cerrarse en el día: cada función se vuelve a pedir a las 3 horas
   let pagosDia = null, pagosDiaT = 0;
   function pagosGuardados() {
     if (pagosDia && pagosDia.dia === diaPagos()) return pagosDia;
@@ -1547,7 +1588,7 @@
   // formas de pago de una función (y su entrada normal, la que usa la web para abrir una compra común)
   async function pagosDe(s, forzar = false) {
     const k = s.cinemaId + '-' + s.session, g = pagosGuardados(), v = g.f[k];
-    if (!forzar && ok(v) && Array.isArray(v.p)) { s.normal = ok(v.n) ? v.n : null; s.pays = v.p; s.failed = false; s.delDia = true; return; }
+    if (!forzar && ok(v) && Array.isArray(v.p) && Date.now() - (Number(v.at) || 0) < PAGOS_VIGENCIA) { s.normal = ok(v.n) ? v.n : null; s.pays = v.p; s.failed = false; s.delDia = true; return; }
     try {
       const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
       const lista = (Array.isArray(opts) ? opts : []).filter((o) => o && typeof o.name === 'string' && o.name.trim());
@@ -1555,7 +1596,7 @@
       s.normal = n ? { id: n.id, internalId: n.internalId, unitPrice: n.unitPrice, normalTicketTypeCode: n.normalTicketTypeCode, normalTicketTypePriceInCents: n.normalTicketTypePriceInCents } : null;
       s.pays = unicos(lista.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: Math.max(0, Number(o.maxTickets) || 0) })));
       s.failed = false; s.delDia = false;
-      if (s.normal || s.pays.length) { g.f[k] = { n: s.normal, p: s.pays }; guardarPagosDia(); }   // una respuesta vacía no se guarda: se vuelve a pedir
+      if (s.normal || s.pays.length) { g.f[k] = { n: s.normal, p: s.pays, at: Date.now() }; guardarPagosDia(); }   // una respuesta vacía no se guarda: se vuelve a pedir
     } catch { s.pays = []; s.failed = true; }
   }
   // "Reintentar": vuelve a pedir solo las funciones que fallaron; lo demás (y los asientos contados) queda
@@ -1640,8 +1681,9 @@
     return (c === 'x' ? r : (r & 3) | 8).toString(16);
   });
 
-  // Igual que la web: abre una compra de 1 entrada normal, lee la sala y la cancela enseguida.
-  // La cancelación corre siempre, aunque falle un paso anterior.
+  const lector = crearLectorMovie({ post: (...a) => post(...a), api: (...a) => api(...a), uuid, sleep, client: CLIENT });
+
+  // Movie: igual que la web, abre una compra de 1 entrada normal, lee la sala y la cancela enseguida (ver crearLectorMovie).
   async function leerSala(show, alLeer) {
     if (show.grupo) {
       const d = await grupoGet(`/api/funciones/${show.session}?complejo=${show.cinemaId}`);
@@ -1656,46 +1698,19 @@
       if (!res.total) throw new Error('Life no devolvió la sala');
       return res;
     }
-    if (show.delDia) { try { return await leerMovie(show, alLeer); } catch (e) { if (compraAbierta || !(await sinCompraPendiente())) throw e; await pagosDe(show, true); if (show.delDia) throw e; } }   // nunca con una compra sin cancelar   // entrada guardada vieja: se pide de nuevo y se reintenta una vez
-    return leerMovie(show, alLeer);
-  }
-  async function leerMovie(show, alLeer) {
-    if (!show.normal) throw new Error('esta función no tiene entrada normal');
-    const t = show.normal, userSessionId = uuid();
-    compraAbierta = userSessionId;
-    try {
-      await post('checkout/tickets/add', {
-        ...CLIENT, userSessionId, cinemaId: show.cinemaId, sessionId: show.session,
-        ticketTypeCode: t.id, ticketTypeId: t.internalId, ticketTypeQuantity: 1, ticketTypePriceInCents: t.unitPrice,
-        normalTicketTypeCode: t.normalTicketTypeCode, normalTicketTypePriceInCents: t.normalTicketTypePriceInCents,
-        isFromSeatSelection: false, barcode: null
-      });
-      const seats = await api('checkout/seats/get', { userSessionId, cinemaId: show.cinemaId, sessionId: show.session, ...CLIENT, ticketTypeCode: t.id }, 1);
-      const r = resumenSala(seats);
-      alLeer?.(r);   // se muestra ya; la cancelación sigue y la próxima sala espera a que termine
-      return r;
-    } finally {
-      if (!(await cancelar(userSessionId))) throw new Error('no pude cancelar la compra de prueba');
-    }
-  }
-  // cancela la compra de prueba (3 intentos). Si no se puede, queda anotada y no se abre ninguna otra.
-  async function cancelar(userSessionId) {
-    for (let i = 0; i < 3; i++) {
-      try { await post('checkout/order/cancel/promo', { userSessionId, ...CLIENT, specialUserSessionId: uuid() }); if (compraAbierta === userSessionId) compraAbierta = null; return true; }
-      catch { await sleep(600 * (i + 1)); }
-    }
-    return false;
+    // entrada guardada vieja: si falló justo al abrir la compra, se piden de nuevo las formas de pago y se reintenta una vez
+    if (show.delDia) { try { return await lector.leer(show, alLeer); } catch (e) { if (!e.enAlta || lector.pendiente()) throw e; await pagosDe(show, true); if (show.delDia) throw e; } }
+    return lector.leer(show, alLeer);
   }
   // antes de abrir otra: si quedó una sin cancelar, se intenta de nuevo; si sigue, no se abre nada
   async function sinCompraPendiente() {
-    if (!compraAbierta) return true;
-    if (await cancelar(compraAbierta)) return true;
+    if (await lector.sinPendiente()) return true;
     status('No pude cancelar una compra de prueba en Movie, así que frené las lecturas. Movie la libera sola porque no se paga. Probá de nuevo en un rato.', true);
     return false;
   }
   // si la página se recarga o se cierra en medio de una lectura, la compra se cancela igual
-  let compraAbierta = null;
   addEventListener('pagehide', () => {
+    const compraAbierta = lector.pendiente();
     if (guardarPendiente) { clearTimeout(guardarPendiente.id); guardarPendiente.run(); }   // lo pendiente de guardar no se pierde al recargar
     if (!compraAbierta) return;
     try {
@@ -1704,9 +1719,7 @@
     } catch {}
   });
 
-  // una sola cola para todas las lecturas: nunca hay dos compras abiertas a la vez
-  let candado = Promise.resolve();
-  const enCola = (fn) => { const p = candado.then(fn, fn); candado = p.catch(() => {}); return p; };
+  const enCola = lector.enCola;   // una sola cola para todas las lecturas de Movie
 
   async function contarUna(key) {
     const show = showsByKey.get(key); if (!show) return;
@@ -1759,12 +1772,12 @@
         counting.done++;
         const p = $('countProg'); if (p) p.textContent = `Contando asientos… ${counting.done} de ${counting.total}`;
         setBarra('countBar', counting.done, counting.total);
-      });
+      }, null, scan.movie.life ? LIFE_A_LA_VEZ : CONCURRENCY);
       if (id !== countId) return;
     } else for (const k of keys) {
       if (id !== countId) return;
       if (salas.get(k)?.st !== 'ok') await contarUna(k);   // la pudo haber leído "Ver sala" mientras tanto
-      if (compraAbierta) {                                   // no se pudo cancelar una: no seguir abriendo
+      if (lector.pendiente()) {                              // no se pudo cancelar una: no seguir abriendo
         countId++; counting = null;
         countMsg = 'Frené el conteo: no pude cancelar una compra de prueba en Movie (no se paga y Movie la libera sola). Tocá Contar en un rato.';
         render(); announce(countMsg); return;
@@ -1775,7 +1788,7 @@
       setBarra('countBar', counting.done, counting.total);
       if (counting.done % Math.max(1, Math.ceil(keys.length / 4)) === 0 && counting.done < keys.length) announce(`Contando asientos… ${counting.done} de ${counting.total}`);
     }
-    const errs = keys.filter((k) => salas.get(k)?.st === 'err').length;
+    const errs = keys.filter((k) => salas.get(k)?.st === 'err' || sinContar(k)).length;
     counting = null;
     countMsg = `Listo: ${keys.length - errs} funciones contadas${errs ? `, ${errs} sin datos` : ''}.`;
     pausaClic = Date.now() + 400;   // la lista se reordena: evitar que un toque caiga en otra fila
@@ -1788,7 +1801,7 @@
   // la función con el mejor bloque para tu grupo (o, si no hay bloque, la de más libres)
   // la primera del ranking (mismo criterio que la lista), con su mejor bloque
   function mejorFuncion(qty) {
-    const filas = visibleKeys.filter((k) => salas.get(k)?.st === 'ok' && salas.get(k).r.ventaWeb).map((k) => ({ key: k, ...showsByKey.get(k) }));
+    const filas = visibleKeys.filter((k) => !sinContar(k) && salas.get(k).r.ventaWeb).map((k) => ({ key: k, ...showsByKey.get(k) }));
     if (!filas.length) return null;
     const k = filas.sort(cmp(qty))[0].key;
     return { key: k, b: mejorBloque(salas.get(k).r, qty) };
@@ -2144,7 +2157,7 @@
   function claveOrden(f, qty) {
     const s = salas.get(f.key);
     const fecha = f.date.split('/').reverse().join('') + f.hour;
-    if (s?.st === 'ok') {
+    if (s?.st === 'ok' && !sinContar(f.key)) {   // Life con solo libres (mapa aún sin leer) va con las no contadas
       const ide = s.r.ventaWeb ? ideales(s.r) : -1;
       return [ide >= qty ? 0 : 1, -ide, -s.r.libres, fecha];
     }

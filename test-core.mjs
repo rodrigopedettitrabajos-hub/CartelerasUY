@@ -180,3 +180,46 @@ console.log('OK: etiquetas (v2.13.1)');
   assert.equal(plain(ctx.MovieCore.resumenLife({})).total, 0, 'respuesta vacía: sala sin mapa');
 }
 console.log('OK: mapa de Life (v2.22)');
+{
+  // Regla de Movie: nunca más de una compra de prueba abierta, y toda compra abierta se cancela.
+  const falsa = (fallas = {}) => {
+    const st = { abiertas: new Set(), max: 0, adds: 0, cancels: 0, orden: [] };
+    const espera = () => new Promise((r) => setTimeout(r, Math.random() * 5));
+    return { st, post: async (path, b) => {
+      await espera();
+      if (path === 'checkout/tickets/add') {
+        if (fallas.add?.(st)) throw new Error('add 500');
+        st.adds++; st.abiertas.add(b.userSessionId); st.max = Math.max(st.max, st.abiertas.size); st.orden.push('add');
+      } else if (path === 'checkout/order/cancel/promo') {
+        if (fallas.cancel?.(st)) throw new Error('cancel 500');
+        if (st.abiertas.delete(b.userSessionId)) st.cancels++; st.orden.push('cancel');
+      }
+    }, api: async () => { await espera(); if (fallas.seats?.(st)) throw new Error('seats 500'); st.orden.push('seats');
+      return { areaLayout: [[{ rows: [{ physicalName: 'A', seats: [{ id: '1', status: 0 }, { id: '2', status: 1 }] }] }]] }; } };
+  };
+  let n = 0; const uuid = () => 'u' + (++n), sleep = async () => {};
+  const show = { cinemaId: '001', session: '9', normal: { id: 'N', internalId: 'x', unitPrice: 100, normalTicketTypeCode: 'N', normalTicketTypePriceInCents: 100 } };
+  const nuevo = (f) => { const F = falsa(f); return { F, L: ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {} }) }; };
+
+  { // 12 lecturas pedidas a la vez, con fallas al azar en cada paso
+    const { F, L } = nuevo({ add: () => Math.random() < 0.2, seats: () => Math.random() < 0.2 });
+    await Promise.all(Array.from({ length: 12 }, () => L.enCola(() => L.leer(show)).catch(() => {})));
+    assert.equal(F.st.max <= 1, true, 'nunca dos compras abiertas'); assert.equal(F.st.abiertas.size, 0, 'no queda ninguna abierta');
+    assert.equal(F.st.adds, F.st.cancels, 'cada compra abierta se cancela');
+  }
+  { // falla al abrir: se marca para el reintento; falla al leer: no
+    const a = nuevo({ add: () => true }); const e1 = await a.L.leer(show).catch((e) => e); assert.equal(e1.enAlta, true);
+    const b = nuevo({ seats: () => true }); const e2 = await b.L.leer(show).catch((e) => e); assert.equal(!!e2.enAlta, false); assert.equal(b.F.st.cancels, 1, 'cancela aunque falle la lectura');
+  }
+  { // se muestra el resultado antes de cancelar
+    const { F, L } = nuevo(); let visto = null; await L.leer(show, () => { visto = F.st.orden.join(','); });
+    assert.equal(visto, 'add,seats', 'alLeer corre antes del cancel'); assert.equal(F.st.orden.at(-1), 'cancel');
+  }
+  { // si no se puede cancelar, no se abre ninguna otra hasta poder
+    let romper = true; const { F, L } = nuevo({ cancel: () => romper });
+    await assert.rejects(L.leer(show), /no pude cancelar/); assert.ok(L.pendiente(), 'queda anotada');
+    await assert.rejects(L.leer(show), /compra sin cancelar/); assert.equal(F.st.adds, 1, 'no abrió otra');
+    romper = false; await L.leer(show); assert.equal(F.st.max, 1); assert.equal(F.st.abiertas.size, 0);
+  }
+}
+console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
