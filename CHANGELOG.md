@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.30.0 — 2026-12-16
+- Resultados: el orden de las vistas es **Ranking mejores lugares**, Por complejo, Por día, y el Ranking viene elegido por defecto.
+- Ranking: "las mejores" (las que igualan a la primera en ideales y libres) se marcan con el número en verde y una barra verde a la izquierda, y el título dice "Las 2 mejores en verde". Si todas las contadas son iguales no se marca ninguna, porque no hay nada que destacar (antes las 3 primeras siempre iban en verde).
+- Tutorial actualizado: cadena, "¿Qué hay para ver?", los pasos Cuándo / Sala / Pago, fechas de 7 días, Movie cuenta de a 15, Ranking por defecto, avisos, modo claro/oscuro.
+
 ## 2.29.0 — 2026-12-16
 - Movie: "Contar asientos" y "Mostrar mejores asientos" cuentan solo las 15 funciones de la página que estás viendo (cada sala de Movie lleva ~1 s porque abre y cancela una compra de prueba; cientos tardaban minutos). Al pasar de página, si "Mostrar mejores asientos" está marcado, se cuentan las 15 nuevas. El Ranking ordena lo que ya se contó.
 - Life y Grupocine siguen contando todo lo filtrado (leen varias salas a la vez, sin abrir compras).

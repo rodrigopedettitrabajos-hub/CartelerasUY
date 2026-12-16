@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.29.0">
+<meta name="version" content="2.30.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -338,6 +338,8 @@
   .ibar i { display: block; height: 100%; background: var(--zone-a); }
   .rank { width: 26px; height: 26px; border-radius: 50%; background: var(--pink-tint); color: var(--strong); font-weight: 700; display: grid; place-items: center; font-size: 12px; }
   .rank.top { background: var(--zone-a); color: #0d2a1b; }
+  .frow.mejor { box-shadow: inset 4px 0 0 var(--zone-a); }
+  .mejoresTxt { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }   /* las mejores del ranking (solo si se destacan) */
   .toolbar .common { margin: 0; font-size: 12px; color: var(--text-2); }
   .toolbar .common b { color: var(--text); font-weight: 600; }
   #resultsArea { container-type: inline-size; }
@@ -1482,7 +1484,7 @@
     render();
     return true;
   }
-  let vista = ls.get('vista', 'complejo');   // complejo | dia | ranking
+  let vista = ls.get('vistaV2', 'ranking');   // ranking | complejo | dia (clave nueva: el ranking pasó a ser lo primero)
 
   // La CORS de la API depende del caché: cada pedido lleva un parámetro único y se reintenta.
   // Movie: lo de "Más Cultura" (ópera y ballet grabados) no es cine: no se muestra en ningún lado
@@ -2604,7 +2606,7 @@
     const toolbar = `<div class="toolbar">
         <div class="tb1">
           <div class="seg" role="group" aria-label="Ordenar">
-            ${[['complejo', 'Por complejo'], ['dia', 'Por día'], ['ranking', 'Ranking']].map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${vista === v}">${l}</button>`).join('')}
+            ${[['ranking', 'Ranking mejores lugares'], ['complejo', 'Por complejo'], ['dia', 'Por día']].map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${vista === v}">${l}</button>`).join('')}
           </div>
           <div class="tbAct">${accion}</div>
           <label class="onlyIdeal${salas.size ? '' : ' dis'}"${m.life ? ' hidden' : ''}><input type="checkbox" data-ideal ${soloIdeales ? 'checked' : ''} ${salas.size ? '' : 'disabled'}> Solo con ${qty} ideal${qty > 1 ? 'es' : ''}${ocultos ? ` <span class="mut">(${ocultos} oculta${ocultos > 1 ? 's' : ''})</span>` : ''}</label>
@@ -2667,8 +2669,14 @@
       const l = [...filas].sort(cmp(qty));
       const [desde, hasta, paginas] = rangoPagina(l);
       paginaKeys = l.slice(desde, hasta).map((f) => f.key);
-      return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${l.filter(contado).length} de ${l.length} contadas</span></div>
-        <ol class="rows" start="${desde + 1}">${l.slice(desde, hasta).map((f, j) => fila(f, qty, { rank: contado(f) ? desde + j + 1 : null, conCine: true, conDia: true })).join('')}</ol></section>` + paginador(desde, hasta, l.length, paginas);
+      // "las mejores": las que igualan a la primera (con ideales, mismos ideales y libres). Si todas las contadas son
+      // iguales no se marca ninguna: no habría nada que destacar
+      const calidad = (f) => claveOrden(f, qty).slice(0, 3).join('|'), contadas = l.filter(contado);
+      const top = contadas.length && claveOrden(contadas[0], qty)[0] === 0 ? calidad(contadas[0]) : null;
+      const mejores = new Set(top ? contadas.filter((f) => calidad(f) === top).map((f) => f.key) : []);
+      if (mejores.size === contadas.length) mejores.clear();
+      return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${mejores.size ? `<b class="mejoresTxt">${mejores.size === 1 ? 'La mejor' : `Las ${mejores.size} mejores`} en verde</b> · ` : ''}${l.filter(contado).length} de ${l.length} contadas</span></div>
+        <ol class="rows" start="${desde + 1}">${l.slice(desde, hasta).map((f, j) => fila(f, qty, { rank: contado(f) ? desde + j + 1 : null, mejor: mejores.has(f.key), conCine: true, conDia: true })).join('')}</ol></section>` + paginador(desde, hasta, l.length, paginas);
     }
     const porCine = vista === 'complejo';
     const mapa = new Map();
@@ -2699,13 +2707,13 @@
     }).join('') + paginador(desde, hasta, enOrden.length, paginas);
   }
 
-  function fila(f, qty, { rank = null, conCine = false, conDia = false }) {
+  function fila(f, qty, { rank = null, mejor = false, conCine = false, conDia = false }) {
     const s = salas.get(f.key);
     const apagada = s && (s.st === 'err' || (s.st === 'ok' && (!s.r.ventaWeb || ideales(s.r) < qty)));
     const [wd, num] = f.day.split(' ');
     const lugar = [conDia ? `${wd.slice(0, 3)} ${num}` : '', conCine ? f.cinema.replace(/^(Movie|Life|Grupocine) /, '') : ''].filter(Boolean).join(' · ');
-    return `<li><button type="button" class="frow${apagada ? ' off' : ''}" data-key="${esc(f.key)}">
-      ${rank ? `<span class="rank${rank <= 3 ? ' top' : ''}">${rank}</span>` : ''}
+    return `<li><button type="button" class="frow${apagada ? ' off' : ''}${mejor ? ' mejor' : ''}" data-key="${esc(f.key)}">
+      ${rank ? `<span class="rank${mejor ? ' top' : ''}" ${mejor ? 'title="De las mejores"' : ''}>${rank}</span>` : ''}
       <span class="c-h"><b>${esc(f.hour)}</b>${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
       <span class="c-i">${esc(f.fmt)}${f.screen ? ' · Sala ' + esc(f.screen) : ''}${f.otras.length ? `<span class="x" title="${esc(f.otras.join(' · '))}">+ ${f.otras.map(esc).join(' · ')}</span>` : ''}</span>
       ${dyn(f.key, qty)}
@@ -2763,7 +2771,7 @@
     if (e.target.closest('[data-stop]')) return stopCount();
     if (e.target.closest('[data-ideal]')) { soloIdeales = e.target.closest('[data-ideal]').checked; return render(); }
     const v = e.target.closest('[data-view]');
-    if (v) { vista = v.dataset.view; ls.set('vista', vista); return render(); }
+    if (v) { vista = v.dataset.view; ls.set('vistaV2', vista); return render(); }
     const pg = e.target.closest('[data-pag]');
     if (pg) {
       pagina += Number(pg.dataset.pag); render();
@@ -3227,15 +3235,19 @@
 
   // ---------- Tutorial guiado (primera visita; avanza solo, se puede saltar) ----------
   const TOUR = [
-    { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Arriba elegís la cadena: Movie, Life o Grupocine. Te muestro cómo se usa en unos segundos.` },
-    { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
-    { sel: '#filtros', t: 'Complejo, entradas y fechas', d: () => `Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas), y tocá Siguiente: se buscan las funciones y pasás a la pestaña Sala (tipo de sala e idioma)${cadena() === 'life' ? '' : ' y después a Pago (formas de pago)'}.` },
-    { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al buscar también se muestran los mejores asientos y cuántos libres quedan en cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
-    { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. En las pestañas Sala y Pago del panel podés filtrar por tipo de sala, idioma y forma de pago.` },
+    { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Te muestro cómo se usa en un minuto.` },
+    { sel: 'main > aside .seg.cadena', t: 'Elegí la cadena', d: 'Movie, Life o Grupocine. Cada una tiene su color, y la página recuerda lo que elegiste en cada una.' },
+    { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala.' },
+    { sel: '#movies', t: 'O elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
+    { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente y se buscan las funciones.' },
+    { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
+    { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
+    { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba de todo las mejores, marcadas en verde), Por complejo o Por día, de a 15 por página, con los libres, la zona ideal y el mejor lugar para tu grupo. Los avisos importantes van arriba, en un recuadro.' },
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
         : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.` },
+    { sel: '#tema', t: 'Claro u oscuro', d: 'Con este botón cambiás entre modo claro y oscuro. Y con Actualizar traés la cartelera de nuevo.' },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
   const TOUR_MS = 6500;
@@ -3265,7 +3277,7 @@
     // en pantallas angostas va arriba, para que el cuadro entre debajo sin taparlo
     target.scrollIntoView({ block: innerWidth < 700 ? 'start' : 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
     $('tourStep').textContent = `${i + 1} de ${tour.pasos.length}`;
-    $('tourTitle').textContent = p.t;
+    $('tourTitle').textContent = typeof p.t === 'function' ? p.t() : p.t;
     $('tourText').textContent = typeof p.d === 'function' ? p.d() : p.d;
     $('tourPrev').disabled = i === 0;
     $('tourNext').textContent = i === tour.pasos.length - 1 ? 'Empezar' : 'Siguiente';
