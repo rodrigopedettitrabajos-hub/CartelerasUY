@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.6">
+<meta name="version" content="2.26.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -121,6 +121,25 @@
   .chip { border: 1px solid var(--border-2); background: var(--field); color: var(--text); border-radius: 15px; padding: 5px 11px; font-size: 12px; cursor: pointer; }
   .chip small { color: var(--text-2); }
   .chip[aria-pressed=true], .chip[aria-checked=true] { border-color: var(--pink-text); background: var(--pink-tint); color: var(--strong); }
+
+  /* filtros en 3 pasos: pestañas arriba (con lo elegido debajo) y Anterior / Siguiente abajo */
+  .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--border-2); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+  .tabs button { background: none; border: 0; color: var(--text-2); padding: 7px 4px; font-size: 13px; line-height: 1.25; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; }
+  .tabs button + button { border-left: 1px solid var(--border); }
+  .tabs button small { font-size: 11px; color: var(--text-2); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tabs button:hover:not(:disabled) { color: var(--strong); }
+  .tabs button[aria-selected=true] { background: var(--pink-tint); color: var(--strong); box-shadow: inset 0 -3px 0 var(--pink); font-weight: 600; }
+  .tabs button[aria-selected=true] small { color: var(--pink-text); font-weight: 400; }
+  .tabs button:disabled { opacity: .45; cursor: not-allowed; }
+  .tabs button:focus-visible { outline: 2px solid var(--strong); outline-offset: -4px; }
+  .tabs .tabT { display: inline-flex; align-items: center; gap: 4px; }
+  .tabs button.hecho:not([aria-selected=true]) { color: var(--text); }
+  .tabs .tick { width: 13px; height: 13px; color: var(--good); stroke-width: 3; }
+  .cuenta { font-size: 12px; color: var(--text-2); margin-top: 12px; min-height: 1.45em; }
+  .cuenta b { color: var(--good); font-weight: 600; }
+  .pasoNav { display: flex; gap: 8px; margin-top: 12px; }
+  .pasoNav .ghost { flex: none; padding: 0 14px; font-size: 13px; }
+  .pasoNav .primary { margin: 0; flex: 1; }
 
   .status { color: var(--text-2); min-height: 20px; margin-bottom: 10px; }
   .status.err { color: var(--danger); }
@@ -372,7 +391,7 @@
   .wtile.off { opacity: .4; cursor: not-allowed; } .quick button:disabled { opacity: .35; cursor: not-allowed; text-decoration: none; }
   @media (pointer: coarse) {
     #openExt { display: none; }   /* en el celular no hay extensiones */
-    .chip, .quick button, .seg button, .link, #openTour, .stepper button, .wstep button, .ghost, .head a { min-height: 44px; }
+    .chip, .quick button, .seg button, .tabs button, .link, #openTour, .stepper button, .wstep button, .ghost, .head a { min-height: 44px; }
     .stepper button, #openTour { min-width: 44px; }
     #pagoSel { min-height: 44px; }
   }
@@ -564,7 +583,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
-  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
@@ -594,45 +613,59 @@
       <div class="movies" id="movies" role="group" aria-labelledby="mvTitle"></div>
     </section>
 
-    <section class="panel">
-      <div class="row">
-        <div>
-          <label class="lbl" for="cinema">Complejo</label>
-          <select id="cinema"><option value="">Todos</option></select>
-        </div>
-        <div style="flex:0 0 132px">
-          <label class="lbl" for="qty">Entradas</label>
-          <div class="stepper">
-            <button id="qm" type="button" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button>
-            <input type="number" id="qty" min="1" max="10" value="2" inputmode="numeric">
-            <button id="qp" type="button" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button>
+    <!-- filtros en 3 pasos (pestañas con Anterior / Siguiente): Sala y Pago se habilitan después de buscar,
+         porque sus opciones salen de las funciones encontradas -->
+    <section class="panel" id="filtros">
+      <div class="tabs" role="tablist" aria-label="Pasos de la búsqueda">
+        <button type="button" role="tab" id="tabCuando" data-paso="cuando" aria-controls="pasoCuando" aria-selected="true"><span class="tabT">1 · Cuándo</span><small id="resCuando"></small></button>
+        <button type="button" role="tab" id="tabSala" data-paso="sala" aria-controls="salaBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">2 · Sala</span><small id="resSala">—</small></button>
+        <button type="button" role="tab" id="tabPago" data-paso="pago" aria-controls="payBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">3 · Pago</span><small id="resPago">—</small></button>
+      </div>
+
+      <div role="tabpanel" id="pasoCuando" aria-labelledby="tabCuando">
+        <div class="row">
+          <div>
+            <label class="lbl" for="cinema">Complejo</label>
+            <select id="cinema"><option value="">Todos</option></select>
+          </div>
+          <div style="flex:0 0 132px">
+            <label class="lbl" for="qty">Entradas</label>
+            <div class="stepper">
+              <button id="qm" type="button" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button>
+              <input type="number" id="qty" min="1" max="10" value="2" inputmode="numeric">
+              <button id="qp" type="button" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button>
+            </div>
           </div>
         </div>
+        <div class="row dates">
+          <div><label class="lbl" for="desde">Desde</label><input type="date" id="desde" aria-describedby="desdeTxt"><span class="dtxt" id="desdeTxt"></span></div>
+          <div><label class="lbl" for="hasta">Hasta</label><input type="date" id="hasta" aria-describedby="hastaTxt"><span class="dtxt" id="hastaTxt"></span></div>
+        </div>
+        <div class="quick" role="group" aria-label="Atajos de fecha">
+          <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas">Todas</button>
+        </div>
+        <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
+        <button class="primary" id="go" type="button" disabled>Siguiente: buscar funciones</button>
       </div>
-      <div class="row dates">
-        <div><label class="lbl" for="desde">Desde</label><input type="date" id="desde" aria-describedby="desdeTxt"><span class="dtxt" id="desdeTxt"></span></div>
-        <div><label class="lbl" for="hasta">Hasta</label><input type="date" id="hasta" aria-describedby="hastaTxt"><span class="dtxt" id="hastaTxt"></span></div>
-      </div>
-      <div class="quick" role="group" aria-label="Atajos de fecha">
-        <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas">Todas</button>
-      </div>
-      <button class="primary" id="go" type="button" disabled>Buscar funciones</button>
-      <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
-    </section>
 
-    <section class="panel hidden" id="salaBox" aria-labelledby="tipoTitle">
-      <div class="payHead"><span class="lbl" id="tipoTitle">Tipo de sala</span><button type="button" class="link ivBtn" data-iv hidden>¿No sabés lo que es IV?</button></div>
-      <div class="chips" id="tipos" role="group" aria-labelledby="tipoTitle"></div>
-      <div class="payHead" style="margin-top:12px"><span class="lbl" id="idiomaTitle">Idioma</span></div>
-      <div class="chips" id="idiomas" role="group" aria-labelledby="idiomaTitle"></div>
-    </section>
-
-    <section class="panel hidden" id="payBox" aria-labelledby="payTitle">
-      <div class="payHead">
-        <span class="lbl" id="payTitle">Formas de pago</span>
-        <span><button class="link" id="all" type="button" aria-label="Todas las formas de pago">todas</button><button class="link" id="none" type="button" aria-label="Ninguna forma de pago">ninguna</button></span>
+      <div role="tabpanel" class="hidden" id="salaBox" aria-labelledby="tabSala" hidden>
+        <div class="payHead"><span class="lbl" id="tipoTitle">Tipo de sala</span><button type="button" class="link ivBtn" data-iv hidden>¿No sabés lo que es IV?</button></div>
+        <div class="chips" id="tipos" role="group" aria-labelledby="tipoTitle"></div>
+        <div class="payHead" style="margin-top:12px"><span class="lbl" id="idiomaTitle">Idioma</span></div>
+        <div class="chips" id="idiomas" role="group" aria-labelledby="idiomaTitle"></div>
+        <div class="cuenta" data-cuenta></div>
+        <div class="pasoNav"><button type="button" class="ghost" data-ir="atras">Anterior</button><button type="button" class="primary" data-ir="adelante">Siguiente</button></div>
       </div>
-      <div class="chips" id="pays" role="group" aria-labelledby="payTitle"></div>
+
+      <div role="tabpanel" class="hidden" id="payBox" aria-labelledby="tabPago" hidden>
+        <div class="payHead">
+          <span class="lbl" id="payTitle">Formas de pago</span>
+          <span><button class="link" id="all" type="button" aria-label="Todas las formas de pago">todas</button><button class="link" id="none" type="button" aria-label="Ninguna forma de pago">ninguna</button></span>
+        </div>
+        <div class="chips" id="pays" role="group" aria-labelledby="payTitle"></div>
+        <div class="cuenta" data-cuenta></div>
+        <div class="pasoNav"><button type="button" class="ghost" data-ir="atras">Anterior</button><button type="button" class="primary" data-ir="adelante">Ver funciones</button></div>
+      </div>
     </section>
   </aside>
 
@@ -1220,6 +1253,80 @@
   const sinContar = (k) => { const x = salas.get(k); return x?.st !== 'ok' || (!!x.r.simple && lifeMapa); };
   let showsByKey = new Map();
   let visibleKeys = [];
+  let pasoActual = 'cuando';   // pestaña del panel de filtros: cuando, sala o pago
+  // ---------- Filtros en 3 pasos: pestañas Cuándo / Sala / Pago con Anterior y Siguiente ----------
+  // Sala y Pago se habilitan cuando hay funciones, porque sus opciones salen de lo que se encontró.
+  // salaBox y payBox llevan la clase "hidden" cuando no hay nada para elegir (un solo tipo e idioma, o Life, que no publica formas de pago).
+  const PASOS_F = ['cuando', 'sala', 'pago'];
+  const CAJA_PASO = { cuando: 'pasoCuando', sala: 'salaBox', pago: 'payBox' };
+  const TAB_PASO = { cuando: 'tabCuando', sala: 'tabSala', pago: 'tabPago' };
+  const NOMBRE_PASO = { cuando: 'Cuándo', sala: 'Sala', pago: 'Pago' };
+  const pasoDisponible = (p) => p === 'cuando' || (!!scan && !$(CAJA_PASO[p]).classList.contains('hidden'));
+  const siguientePaso = (p) => PASOS_F.slice(PASOS_F.indexOf(p) + 1).find(pasoDisponible);
+  const anteriorPaso = (p) => PASOS_F.slice(0, PASOS_F.indexOf(p)).reverse().find(pasoDisponible);
+  function irPaso(p, foco = false) {
+    if (!pasoDisponible(p)) p = 'cuando';
+    pasoActual = p;
+    for (const q of PASOS_F) {
+      const on = q === p;
+      $(TAB_PASO[q]).setAttribute('aria-selected', on); $(TAB_PASO[q]).tabIndex = on ? 0 : -1;
+      $(CAJA_PASO[q]).hidden = !on;
+    }
+    pintarPasos();
+    if (foco) $(TAB_PASO[p]).focus();
+  }
+  // "2 de 4", "todas" o "ninguna" según los chips marcados
+  const deChips = (chips) => { const on = chips.filter((b) => b.getAttribute('aria-pressed') === 'true').length; return on === chips.length ? 'todas' : on ? `${on} de ${chips.length}` : 'ninguna'; };
+  function resumenPaso(p) {
+    if (p === 'cuando') {
+      const at = document.querySelector('[data-rango][aria-pressed=true]');
+      const corta = (v) => v ? v.slice(8) + '/' + v.slice(5, 7) : '…';
+      const d = $('desde').value, h = $('hasta').value;
+      const fechas = at ? at.textContent : d && d === h ? corta(d) : `${corta(d)}–${corta(h)}`;
+      return `${fechas} · ${qtyNow()} ent.`;   // corto, para que entre en la pestaña
+    }
+    if (!scan) return '—';
+    if (p === 'pago') return scan.movie.life ? 'no aplica' : deChips([...$('pays').children]);
+    const tipos = [...$('tipos').children], idiomas = [...$('idiomas').children];
+    const nombre = (b) => b.firstChild.textContent.trim();
+    const conSala = pasoDisponible('sala');
+    const partes = [tipos.length > 1 || (conSala && tipos[0]?.getAttribute('aria-pressed') === 'false') ? deChips(tipos) : tipos.map(nombre).join('')];
+    if (idiomas.length > 1) { const on = idiomas.filter((b) => b.getAttribute('aria-pressed') === 'true'); if (on.length < idiomas.length) partes.push(on.length ? on.map((b) => b.dataset.idioma).join('/') : 'sin idioma'); }
+    else if (idiomas.length) partes.push(idiomas[0].dataset.idioma);
+    return partes.filter(Boolean).join(' · ') || '—';
+  }
+  function pintarPasos() {
+    if (!pasoDisponible(pasoActual)) return irPaso('cuando');
+    const iActual = PASOS_F.indexOf(pasoActual);
+    PASOS_F.forEach((q, i) => {
+      const t = $(TAB_PASO[q]), hecho = !!scan && i < iActual, res = resumenPaso(q);
+      t.disabled = !pasoDisponible(q);
+      t.classList.toggle('hecho', hecho);
+      const titulo = hecho ? `<svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg>${NOMBRE_PASO[q]}` : `${i + 1} · ${NOMBRE_PASO[q]}`;
+      const tt = t.querySelector('.tabT'); if (tt.innerHTML !== titulo) tt.innerHTML = titulo;
+      const sm = t.querySelector('small'); if (sm.textContent !== res) { sm.textContent = res; t.title = res; }
+    });
+    $('salaBox').querySelector('[data-ir=adelante]').textContent = siguientePaso('sala') ? 'Siguiente' : 'Ver funciones';
+    const n = scan ? visibleKeys.length : 0;
+    const cuenta = n ? `<b>${plural(n, 'función', 'funciones')}</b> con estos filtros` : 'Ninguna función con estos filtros.';
+    document.querySelectorAll('[data-cuenta]').forEach((c) => { if (c.innerHTML !== cuenta) c.innerHTML = cuenta; });
+  }
+  $('filtros').querySelector('.tabs').addEventListener('click', (e) => { const t = e.target.closest('[data-paso]'); if (t && !t.disabled) irPaso(t.dataset.paso); });
+  // flechas entre pestañas (las deshabilitadas se saltean)
+  $('filtros').querySelector('.tabs').addEventListener('keydown', (e) => {
+    const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!dir) return;
+    const disp = PASOS_F.filter(pasoDisponible), i = disp.indexOf(pasoActual);
+    e.preventDefault(); irPaso(disp[(i + dir + disp.length) % disp.length], true);
+  });
+  $('filtros').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ir]'); if (!b) return;
+    const p = b.dataset.ir === 'atras' ? anteriorPaso(pasoActual) : siguientePaso(pasoActual);
+    if (p) return irPaso(p, true);
+    // último paso: a los resultados (en el celular están abajo del panel)
+    if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    $('out').querySelector('.head h2')?.focus({ preventScroll: !mobile.matches });
+  });
+
   let counting = null;       // {id, done, total} mientras cuenta
   let countId = 0;
   let countMsg = '';
@@ -1266,6 +1373,7 @@
       const [a, b] = rangoDe(x.dataset.rango);
       x.setAttribute('aria-pressed', a === $('desde').value && b === $('hasta').value);
     });
+    pintarPasos();
   }
   function cambioRango() {
     if ($('desde').value && $('hasta').value && $('desde').value > $('hasta').value) { $('hasta').value = $('desde').value; announce('"Hasta" no puede ser antes que "Desde": la igualé.'); status('"Hasta" no puede ser antes que "Desde": la igualé.'); }
@@ -1603,7 +1711,7 @@
     current = movies.find((m) => m.id === id);
     ls.set(K('movie'), id);
     scan = null; salas.clear(); progress(0, 0); status('');
-    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
+    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); irPaso('cuando');
     $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
     $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
@@ -1875,7 +1983,8 @@
   }
 
   // muestra en el panel funciones ya traídas
-  function aplicarFunciones(movie, cinemaId, shows) {
+  // avanzar: la búsqueda vino de «Siguiente: buscar funciones», así que se pasa sola a la pestaña Sala (o Pago)
+  function aplicarFunciones(movie, cinemaId, shows, avanzar = false) {
     if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
     scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId) };
     limitarFechas(shows);
@@ -1888,11 +1997,13 @@
     progress(0, 0);
     render();
     guardarCache();   // solo se guarda lo que se pudo mostrar
-    if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    const sig = avanzar && movie === current && siguientePaso('cuando');
+    if (sig) irPaso(sig);
+    else if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
     if ((!movie.life || lifeMapa) && $('autoCount').checked && visibleKeys.length) contarTodas();
   }
 
-  async function search(conservar = false) {
+  async function search(conservar = false, avanzar = false) {
     if (!current) return;
     const movie = current, id = ++searchId, cinemaId = $('cinema').value;
     countId++; counting = null; countMsg = ''; if (!conservar) { salas.clear(); if ($('sala').open) $('sala').close(); }
@@ -1903,7 +2014,7 @@
     try {
       const shows = await traerFunciones(movie, cinemaId, { stale, onProgress: (n, t) => { if (!stale()) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); } } });
       if (!shows || stale()) return;
-      aplicarFunciones(movie, cinemaId, shows);
+      aplicarFunciones(movie, cinemaId, shows, avanzar);
     } catch (e) {
       if (!stale()) { status('Error: ' + msgErr(e) + '. Tocá Buscar para reintentar.', true); progress(0, 0); $('out').innerHTML = `<div class="empty">No pude traer las funciones. Tocá <b>Buscar funciones</b> para reintentar.</div>`; }
     } finally {
@@ -1934,6 +2045,7 @@
     $('pays').innerHTML = names.map((n) =>
       `<button type="button" class="chip" data-n="${esc(n)}" aria-pressed="${selected.has(n)}">${esc(n)}${tope.get(n) ? ` <small>${tope.get(n)}</small>` : ''}</button>`).join('');
     $('payBox').classList.toggle('hidden', !!scan?.movie?.life || names.length < 1);   // Life no publica formas de pago
+    pintarPasos();
   }
 
   // ---------- Asientos ----------
@@ -2342,7 +2454,9 @@
     if (!scan) return;
     const foco = focoActual();
     const qty = qtyNow();
-    const tOff = new Set(ls.get(K('tiposOff'), [])), iOff = new Set(ls.get(K('idiomasOff'), []));
+    // sin nada para elegir (un solo tipo y un idioma) no se filtra: un tipo apagado en otra película no puede esconderlo todo
+    const conSala = !$('salaBox').classList.contains('hidden');
+    const tOff = new Set(conSala ? ls.get(K('tiposOff'), []) : []), iOff = new Set(conSala ? ls.get(K('idiomasOff'), []) : []);
     const enFechas = scan.shows.filter((x) => enRango(x) && pasaSala(x, tOff, iOff));
     const fueraRango = scan.shows.length - enFechas.length;
     const { days, missing, unknown } = diasDisponibles(enFechas, selected, qty);
@@ -2368,6 +2482,7 @@
       if (foco) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
       okPorKey = new Map(); if ($('sala').open && salas.get($('sala').dataset.key)?.st === 'ok') pintarSala($('sala').dataset.key);   // "Tu elección" sin formas de pago marcadas
       announce('No hay funciones con estos filtros.');
+      pintarPasos();
       return;
     }
 
@@ -2420,6 +2535,7 @@
     const dlg = $('sala');
     if (dlg.open && dlg.dataset.key) marcarFila(dlg.dataset.key);
     if (dlg.open && dlg.dataset.key && salas.get(dlg.dataset.key)?.st === 'ok') pintarSala(dlg.dataset.key);
+    pintarPasos();
   }
 
   // orden: con ideales para tu grupo (más primero) → contadas sin ideales → sin contar (por fecha y hora) → sin datos
@@ -2505,7 +2621,7 @@
   // ---------- Eventos ----------
   $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (b) pickMovie(b.dataset.id); });
   $('filter').addEventListener('input', renderMovies);
-  $('go').addEventListener('click', () => { if (!ocupado) search(); });
+  $('go').addEventListener('click', () => { if (!ocupado) search(false, true); });
   $('queVer').addEventListener('click', () => abrirExplora());
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-wiz-buscar]')) { wiz.inicio = false; return pintarAsistente(); }
@@ -2550,7 +2666,7 @@
     if (row) row.focus({ preventScroll: true });
     $('sala').dataset.key = '';
   });
-  $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
+  $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
     exploraCache.clear(); moviePares.clear();
     if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película
@@ -2570,7 +2686,7 @@
   document.querySelector('.quick').addEventListener('click', (e) => { const b = e.target.closest('[data-rango]'); if (b) atajo(b.dataset.rango); });
   $('qty').value = ls.get('qty', 2);
   let qtyT = 0;
-  $('qty').addEventListener('input', () => { ls.set('qty', qtyNow()); clearTimeout(qtyT); qtyT = setTimeout(() => { render(); announce(plural(qtyNow(), 'entrada', 'entradas')); }, 120); });
+  $('qty').addEventListener('input', () => { ls.set('qty', qtyNow()); pintarPasos(); clearTimeout(qtyT); qtyT = setTimeout(() => { render(); announce(plural(qtyNow(), 'entrada', 'entradas')); }, 120); });
   $('qty').addEventListener('change', () => { if ($('qty').value !== String(qtyNow())) { $('qty').value = qtyNow(); ls.set('qty', qtyNow()); } });
   const step = (d) => { $('qty').value = Math.max(1, Math.min(10, (+$('qty').value || 1) + d)); $('qty').dispatchEvent(new Event('input')); };
   $('qm').addEventListener('click', () => step(-1));
@@ -2981,9 +3097,9 @@
   const TOUR = [
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Arriba elegís la cadena: Movie, Life o Grupocine. Te muestro cómo se usa en unos segundos.` },
     { sel: '#movies', t: 'Elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
-    { sel: 'main > aside section:nth-of-type(2)', t: 'Complejo, entradas y fechas', d: 'Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas). Después tocá Buscar funciones.' },
+    { sel: '#filtros', t: 'Complejo, entradas y fechas', d: () => `Elegí el cine, cuántos van y el rango de fechas (Hoy, Mañana, Finde o Todas), y tocá Siguiente: se buscan las funciones y pasás a la pestaña Sala (tipo de sala e idioma)${cadena() === 'life' ? '' : ' y después a Pago (formas de pago)'}.` },
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al buscar también se muestran los mejores asientos y cuántos libres quedan en cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
-    { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. ${mobile.matches ? 'Más arriba' : 'A la izquierda'} vas a poder filtrar por tipo de sala, idioma y forma de pago.` },
+    { sel: '#resultsArea', t: 'Los resultados', d: () => `Acá aparecen las funciones, Por complejo, Por día o en Ranking, con los libres, los de zona ideal y el mejor lugar para tu grupo. En las pestañas Sala y Pago del panel podés filtrar por tipo de sala, idioma y forma de pago.` },
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
@@ -2995,6 +3111,7 @@
 
   function iniciarTour(alTerminar) {
     tour.fin = alTerminar || null;
+    irPaso('cuando');   // los pasos del tutorial están en la primera pestaña
     tour.origen = document.activeElement;   // para devolverle el foco al terminar
     tour.pasos = TOUR.filter((p) => { const el = document.querySelector(p.sel); return el && el.getClientRects().length; });
     if (!tour.pasos.length) return terminarTour();

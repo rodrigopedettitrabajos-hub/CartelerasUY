@@ -7,6 +7,16 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.26.0 — 2026-12-16
+Filtros del panel en 3 pasos, para no tener que bajar hasta el final.
+- El panel de búsqueda ahora tiene 3 pestañas: **1 · Cuándo** (complejo, entradas, fechas y "Mostrar mejores asientos"), **2 · Sala** (tipo de sala e idioma) y **3 · Pago** (formas de pago). Abajo de cada una van **Anterior** y **Siguiente**; también se puede tocar la pestaña (o usar las flechas del teclado).
+- "Siguiente: buscar funciones" busca y pasa solo a Sala. Sala y Pago se habilitan después de buscar, porque sus opciones salen de las funciones encontradas. Si hay un solo tipo de sala y un idioma, Sala se saltea; en Life, Pago dice "no aplica".
+- Debajo del nombre de cada pestaña se ve lo elegido ("Hoy · 2 ent.", "3 de 4", "todas") y los pasos ya hechos llevan ✓. En Sala y Pago se ve cuántas funciones quedan con esos filtros.
+- "Ver funciones" (último paso) lleva a los resultados; en el celular baja hasta ellos.
+- Arreglo: al cambiar de complejo quedaban a la vista los chips de tipo de sala de la búsqueda anterior.
+- Arreglo: un tipo de sala o idioma apagado en otra película ya no esconde todas las funciones de una película que tiene uno solo (antes no había forma de volver a prenderlo, porque el filtro no se mostraba).
+- El tutorial arranca en la pestaña Cuándo y explica los pasos.
+
 ## 2.25.6 — 2026-12-16
 Arreglos de la auditoría de código.
 - Movie: el candado de "una sola compra de prueba abierta" ahora vale también entre pestañas (y entre la app instalada y el navegador), con Web Locks. Antes, con la página abierta dos veces, cada una podía abrir su compra al mismo tiempo. Prueba nueva en `test-core.mjs`.
