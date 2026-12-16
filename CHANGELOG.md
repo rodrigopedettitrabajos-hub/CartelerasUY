@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.30.4 — 2026-12-16
+- Resultados, parte de arriba ordenada: las vistas a la izquierda y el estado ("16 salas contadas", "Contar asientos") junto con "Solo con 2 ideales" a la derecha; la mejor opción va en un recuadro con el título en negrita (igual que "Mejor para…" en la sala) y "Sirven en todas" queda pegado debajo, sin el hueco de antes.
+- Avisos con borde parejo en todo el recuadro (sin la barra gruesa a la izquierda).
+
 ## 2.30.3 — 2026-12-16
 - Resultados: los avisos (funciones ocultas, más fechas después, sin datos…) van a la derecha del título de la película, en el lugar que quedaba vacío. Si el espacio es angosto (celular o con la sala abierta al costado) bajan debajo del título como antes.
 - Ventana de la sala: el botón "Cerrar" ya no se corta en dos renglones.

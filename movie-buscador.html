@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.3">
+<meta name="version" content="2.30.4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -154,9 +154,9 @@
   .pasoNav .primary { margin: 0; flex: 1; }
 
   .status { color: var(--text-2); min-height: 20px; margin-bottom: 10px; }
-  .status.err { color: var(--text); background: color-mix(in srgb, var(--danger) 12%, var(--card)); border: 1px solid var(--danger); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+  .status.err { color: var(--text); background: color-mix(in srgb, var(--danger) 12%, var(--card)); border: 1.5px solid var(--danger); border-radius: 8px; padding: 10px 12px; font-weight: 600; }
   /* avisos: siempre en recuadro, con ícono y lo importante en negrita, para que no pasen desapercibidos */
-  .aviso { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--warn); border-left-width: 4px; border-radius: 8px;
+  .aviso { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border: 1.5px solid var(--warn); border-radius: 8px;
            background: color-mix(in srgb, var(--warn) 13%, var(--card)); color: var(--text); font-size: 13px; line-height: 1.45; }
   .aviso > svg { width: 18px; height: 18px; color: var(--warn); margin-top: 1px; }
   .aviso b { color: var(--strong); }
@@ -179,12 +179,12 @@
   .wload .prog { width: min(420px, 100%); }
   .wload .prog .pbar { width: auto; height: 10px; }
 
-  .head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .head { display: flex; gap: 14px 20px; align-items: center; margin-bottom: 18px; }
   .head > div:not(.headAvisos) { flex: 1 1 260px; min-width: 0; }
   .headAvisos { flex: 0 1 46%; display: grid; gap: 8px; align-self: center; }
   #out .headAvisos .aviso { margin: 0; }
   #out { container-type: inline-size; }
-  @container (max-width: 680px) { .head { flex-wrap: wrap; } .headAvisos { flex-basis: 100%; } }
+  @container (max-width: 680px) { .head { flex-wrap: wrap; } .headAvisos { flex-basis: 100%; } .tbDer { margin-left: 0; justify-content: flex-start; } }
   .head img { width: 64px; border-radius: 6px; }
   .head h2 { margin: 0 0 2px; font-size: 24px; line-height: 1.15; }
   footer a { display: inline-block; padding-block: 6px; }   /* enlaces del pie más fáciles de tocar */
@@ -202,9 +202,10 @@
   footer { text-align: center; color: var(--text-2); font-size: 11px; padding: 0 20px 20px; max-width: 900px; margin: 0 auto; }
   footer a { color: var(--text); }
   /* asientos */
-  .toolbar { display: grid; gap: 8px; margin: 0 0 14px; }
-  .tb1 { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; min-height: 38px; }
-  .tbAct { display: flex; align-items: center; gap: 8px; min-width: 250px; height: 36px; }
+  .toolbar { display: grid; gap: 10px; margin: 0 0 14px; }
+  .tb1 { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; min-height: 38px; }
+  .tbDer { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-left: auto; justify-content: flex-end; }
+  .tbAct { display: flex; align-items: center; gap: 8px; min-height: 36px; }
   .done { font-size: 13px; color: var(--good); font-weight: 600; }
   .onlyIdeal.dis { opacity: .5; cursor: default; }
   .sk div, .pick.sk { color: transparent; }
@@ -366,7 +367,7 @@
   .tagMejor { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 9px; background: var(--zone-a); color: #0d2a1b; font-size: 10px; font-weight: 700; line-height: 1.5; font-style: normal; text-transform: uppercase; letter-spacing: .4px; vertical-align: 2px; }
   html[data-tema=claro] .tagMejor { color: #ffffff; }
   .mejoresTxt { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }   /* las mejores del ranking (solo si se destacan) */
-  .toolbar .common { margin: 0; font-size: 12px; color: var(--text-2); }
+  .toolbar .common { margin: 0; font-size: 12px; color: var(--text-2); padding: 0 2px; }
   .toolbar .common b { color: var(--text); font-weight: 600; }
   #resultsArea { container-type: inline-size; }
   @container (max-width: 760px) {
@@ -552,7 +553,9 @@
   .opt { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--text); cursor: pointer; padding: 4px 0; }
   .opt input, .onlyIdeal input { width: 16px; height: 16px; margin: 0; }
   .onlyIdeal { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; padding: 6px 2px; }
-  .best { margin: 0; font-size: 13px; color: var(--text); min-height: 2.9em; }
+  .best { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.45; }
+  .best.pick { margin: 0; color: var(--text); font-size: 14px; }   /* mejor opción: mismo recuadro que "Mejor para…" de la sala */
+  .best.pick b { color: var(--strong); }
   .best.mut { color: var(--text-2); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .salaFoot { font-size: 12px; color: var(--text-2); margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
@@ -2671,10 +2674,10 @@
           <div class="seg" role="group" aria-label="Ordenar">
             ${[['ranking', 'Ranking mejores lugares'], ['complejo', 'Por complejo'], ['dia', 'Por día']].map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${vista === v}">${l}</button>`).join('')}
           </div>
-          <div class="tbAct">${accion}</div>
-          <label class="onlyIdeal${salas.size ? '' : ' dis'}"${m.life ? ' hidden' : ''}><input type="checkbox" data-ideal ${soloIdeales ? 'checked' : ''} ${salas.size ? '' : 'disabled'}> Solo con ${qty} ideal${qty > 1 ? 'es' : ''}${ocultos ? ` <span class="mut">(${ocultos} oculta${ocultos > 1 ? 's' : ''})</span>` : ''}</label>
+          <div class="tbDer"><div class="tbAct">${accion}</div>
+          <label class="onlyIdeal${salas.size ? '' : ' dis'}"${m.life ? ' hidden' : ''}><input type="checkbox" data-ideal ${soloIdeales ? 'checked' : ''} ${salas.size ? '' : 'disabled'}> Solo con ${qty} ideal${qty > 1 ? 'es' : ''}${ocultos ? ` <span class="mut">(${ocultos} oculta${ocultos > 1 ? 's' : ''})</span>` : ''}</label></div>
         </div>
-        <p class="best${salas.size && !counting ? '' : ' mut'}">${esc(linea)}</p>
+        ${salas.size && !counting && resumenMejor() ? `<p class="best pick">${esc(linea).replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</p>` : `<p class="best">${esc(linea)}</p>`}
         ${comunes.length ? `<p class="common"><b>Sirven en todas:</b> ${comunes.map(esc).join(' · ')}</p>` : ''}
       </div>`;
 
