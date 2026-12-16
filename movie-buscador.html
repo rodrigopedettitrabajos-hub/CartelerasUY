@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.24.2">
+<meta name="version" content="2.25.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -75,6 +75,8 @@
                  position: sticky; top: 12px; height: calc(100vh - 86px); border: 1px dashed var(--border-2); border-radius: 12px; color: var(--text-2); padding: 24px; }
     #salaVacia b { color: var(--text); font-size: 15px; }
     main:has(> dialog#sala[open]:not(:modal)) #salaVacia { display: none; }
+    main.explorando:not(:has(> dialog#sala[open]:not(:modal))) { grid-template-columns: 300px minmax(0, 1fr); }
+    main.explorando #salaVacia { display: none; }
   }
   main > * { min-width: 0; }
   .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); margin: 0 0 8px; font-weight: 600; }
@@ -214,6 +216,14 @@
   .queVer { width: 100%; margin-top: 8px; }
   .qvBar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 0 0 14px; }
   .qvBar .seg { max-width: 100%; overflow-x: auto; }
+  @media (max-width: 600px) {
+    .qvBar { display: grid; grid-template-columns: 1fr 1fr; }
+    .qvBar .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); overflow: visible; }
+    .qvBar .seg button { border: 0; background: var(--card); padding: 9px 4px; }
+    .qvBar .seg button + button { border-left: 0; }
+    .qvBar .seg button:last-child { grid-column: span 2; }   /* 7 días en 4 columnas: sin hueco al final */
+    .qvBar select { width: 100%; }
+  }
   .qvBar .seg button { white-space: nowrap; }
   .qvBar label { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
   .qvBar select { min-height: 34px; }
@@ -955,13 +965,31 @@
     return { enCola, leer, cancelar, sinPendiente, pendiente: () => abierta };
   }
 
-  root.MovieCore = { crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  // "¿Qué hay para ver?": cuándo empieza una función (ms) y si entra en el día, complejo y horario pedidos.
+  // Movie trae fecha dd/mm/aaaa y hora hh:mm en hora de Uruguay (UTC−3, sin horario de verano); Life y Grupocine traen ms.
+  function msFuncion(x) {
+    if (Number.isFinite(x?.ms)) return x.ms;
+    const [d, m, y] = String(x?.date || '').split('/'), [h, mi] = String(x?.hour || '').split(':');
+    const ms = Date.UTC(+y, +m - 1, +d, +h, +mi) + 3 * 3600e3;
+    return Number.isFinite(ms) ? ms : NaN;
+  }
+  // desde: '' (cualquier hora), 'ahora' o la hora "HH". Lo que empezó hace más de 10 min nunca entra.
+  function enHorario(x, { dia, cine = '', desde = '', ahora = Date.now() }) {
+    const iso = String(x?.date || '').split('/').reverse().join('-');
+    if (iso !== dia || (cine && String(x.cinemaId) !== String(cine))) return false;
+    const ms = msFuncion(x);
+    if (!Number.isFinite(ms) || ms < ahora - 10 * 60e3) return false;
+    if (/^\d{1,2}$/.test(desde)) { const [y, m, d] = dia.split('-'); return ms >= Date.UTC(+y, +m - 1, +d, +desde, 0) + 3 * 3600e3; }
+    return true;
+  }
+
+  root.MovieCore = { msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, rangos, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1181,6 +1209,7 @@
   let pausaClic = 0;
   let okPorKey = new Map();   // formas de pago elegidas que sirven en cada función
   let wizMostrado = false;
+  let rangoTemporal = null, irId = 0;   // ¿Qué hay para ver?: día aplicado solo a una búsqueda; turno del último horario tocado
 
   // ---------- Rango de fechas (filtra lo ya traído: cambiarlo no pide nada nuevo) ----------
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1220,6 +1249,7 @@
   }
   function cambioRango() {
     if ($('desde').value && $('hasta').value && $('desde').value > $('hasta').value) { $('hasta').value = $('desde').value; announce('"Hasta" no puede ser antes que "Desde": la igualé.'); status('"Hasta" no puede ser antes que "Desde": la igualé.'); }
+    rangoTemporal = null;   // el usuario eligió fechas: esas quedan
     ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value });
     marcarAtajo();
     render();
@@ -1500,7 +1530,7 @@
     if (c && c.dataset.cadena !== cadena()) {
       const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
       ls.set('cadena', c.dataset.cadena);
-      searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; explora = null; exploraId++;
+      searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
       $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
@@ -1528,7 +1558,8 @@
   }
 
   function pickMovie(id) {
-    explora = null; exploraId++;
+    salirExplora();
+    if (rangoTemporal) { $('desde').value = rangoTemporal.desde; $('hasta').value = rangoTemporal.hasta; rangoTemporal = null; marcarAtajo(); }
     if (id !== current?.id && $('sala').open) $('sala').close();
     searchId++; countId++;            // cancela búsqueda y conteo en curso
     counting = null; countMsg = ''; soloIdeales = false;
@@ -1550,11 +1581,12 @@
   // con un complejo son ~1 consulta por película; con "Todos", una por película y complejo (más lento).
   let explora = null, exploraId = 0;
   const exploraCache = new Map();   // cadena|día|complejo -> { at, items } (10 min)
-  const msShow = (x) => Number.isFinite(x.ms) ? x.ms : (() => { const [d, m, y] = x.date.split('/'), [h, mi] = x.hour.split(':'); return Date.UTC(+y, +m - 1, +d, +h, +mi) + 3 * 3600e3; })();
+  const moviePares = new Map();     // Movie: película|complejo -> { at, days } (trae toda la semana: cambiar de día o sumar complejos no repite consultas)
   async function funcionesDelDia(dia, cine, alAvanzar) {
     const ch = cadena(), clave = ch + '|' + dia + '|' + cine, c = exploraCache.get(clave);
     if (c && Date.now() - c.at < 10 * 60e3) return c.items;
-    const items = [], delDia = (x) => x && ddmmAIso(x.date) === dia && (!cine || String(x.cinemaId) === cine);
+    const items = [], delDia = (x) => x && enHorario(x, { dia, cine, ahora: 0 });   // el horario se filtra al dibujar
+    let deshab = false;
     if (ch === 'life') {
       const L = await lifeDatos();
       for (const m of movies) for (const sc of L.movies.find((x) => String(x.id) === m.id)?.schedules || []) { const x = showLife(sc, L); if (delDia(x)) items.push({ m, x }); }
@@ -1564,19 +1596,23 @@
     } else {
       const dmy = dia.split('-').reverse().join('/');
       const pares = movies.flatMap((m) => m.cinemas.filter((k) => !cine || k.id === cine).map((k) => [m, k]));
+      const faltan = pares.filter(([m, k]) => !(Date.now() - (moviePares.get(m.id + '|' + k.id)?.at || 0) < 10 * 60e3));
       let n = 0, caidas = 0;
-      await pool(pares, async ([m, k]) => {
-        try {
-          const days = await api('shows/scheduled/date/list', { contentId: m.id, cinemaId: k.id });
-          for (const d of Array.isArray(days) ? days : []) if (d?.date?.id === dmy) for (const s of Array.isArray(d.shows) ? d.shows : [])
-            if (/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) items.push({ m, x: showMovie(k, d, s) });
-        } catch { caidas++; }
-        alAvanzar?.(++n, pares.length);
-      }, null, 4);
-      if (pares.length && caidas === pares.length) throw new Error('Movie no respondió');
+      await pool(faltan, async ([m, k]) => {
+        try { const days = await api('shows/scheduled/date/list', { contentId: m.id, cinemaId: k.id }); moviePares.set(m.id + '|' + k.id, { at: Date.now(), days: Array.isArray(days) ? days : [] }); }
+        catch { caidas++; }
+        alAvanzar?.(++n, faltan.length);
+      }, null, 6);
+      if (faltan.length && caidas === faltan.length) throw new Error('Movie no respondió');
+      for (const [m, k] of pares) for (const d of moviePares.get(m.id + '|' + k.id)?.days || []) {
+        if (/deshabilitad/i.test(String(d?.date?.name || ''))) deshab = true;   // Movie cerró la venta online (suele pasar de noche)
+        if (d?.date?.id === dmy) for (const s of Array.isArray(d.shows) ? d.shows : [])
+          if (/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) items.push({ m, x: showMovie(k, d, s) });
+      }
     }
     const vistas = new Set(), unicos = items.filter(({ m, x }) => { const k = m.id + '|' + x.cinemaId + '-' + x.session; if (vistas.has(k)) return false; vistas.add(k); return true; });
-    exploraCache.set(clave, { at: Date.now(), items: unicos });
+    if (deshab && !unicos.length) unicos.deshab = true;
+    if (!deshab) exploraCache.set(clave, { at: Date.now(), items: unicos });   // "venta cerrada" no se guarda: se vuelve a mirar
     return unicos;
   }
   const complejosCadena = () => { const t = new Map(); movies.forEach((m) => m.cinemas.forEach((c) => t.set(String(c.id), c.name))); return [...t].sort((a, b) => a[1].localeCompare(b[1], 'es')); };
@@ -1591,6 +1627,7 @@
     // en Movie conviene un complejo (con "Todos" son muchas más consultas)
     const cine = cines.some(([id]) => id === guardado) ? guardado : cadena() === 'movie' && cines.length ? cines[0][0] : '';
     explora = { dia: iso(new Date()), desde: 'ahora', cine };
+    document.querySelector('main').classList.add('explorando');
     pintarExplora();
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
   }
@@ -1624,10 +1661,9 @@
     }
     if (viejo()) return;
     progress(0, 0); status('');
-    const desdeMs = explora.desde === 'ahora' ? Date.now() - 10 * 60e3 : explora.desde ? new Date(`${explora.dia}T${explora.desde}:00-03:00`).getTime() : 0;
-    const visibles = items.filter(({ x }) => msShow(x) >= Math.max(desdeMs, Date.now() - 10 * 60e3));
+    const visibles = items.filter(({ x }) => enHorario(x, { dia: explora.dia, cine: explora.cine, desde: explora.desde }));
     const porPeli = new Map();
-    for (const it of visibles.sort((a, b) => msShow(a.x) - msShow(b.x))) { if (!porPeli.has(it.m.id)) porPeli.set(it.m.id, { m: it.m, l: [] }); porPeli.get(it.m.id).l.push(it.x); }
+    for (const it of visibles.sort((a, b) => msFuncion(a.x) - msFuncion(b.x))) { if (!porPeli.has(it.m.id)) porPeli.set(it.m.id, { m: it.m, l: [] }); porPeli.get(it.m.id).l.push(it.x); }
     const corto = (n) => String(n).replace(/^(Movie|Life|Grupocine) /, '');
     const chip = (m, x) => {
       const lleno = x.life && x.life.libres < qty, pocos = x.life && !lleno && x.life.libres <= Math.max(15, qty * 3);
@@ -1646,22 +1682,25 @@
     }).join('');
     $('out').innerHTML = head + (lista
       ? `<section class="group"><div class="gh"><h3>${plural(porPeli.size, 'película', 'películas')}</h3><span>${plural(visibles.length, 'función', 'funciones')}</span></div>${lista}</section>`
+      : items.deshab ? `<div class="empty">Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.</div>`
       : `<div class="empty">No hay funciones ${explora.desde ? 'en ese horario' : 'ese día'}${explora.cine ? ' en ese complejo' : ''}. Probá con otro día u horario.</div>`);
     volverFoco();
     if (explora.enfocar) { explora.enfocar = false; setTimeout(() => $('out').querySelector('.head h2')?.focus({ preventScroll: true }), 0); }
     announce(lista ? `${plural(porPeli.size, 'película', 'películas')} con funciones.` : 'No hay funciones con esos filtros.');
   }
   // de un horario a la búsqueda normal de esa película, ese día y ese complejo, con la sala abierta
+  // el día de la función se aplica solo a esta búsqueda: tu rango guardado vuelve al elegir otra película
   async function irAFuncion(mid, cine, key) {
-    const dia = explora?.dia;
-    explora = null; exploraId++;
+    const dia = explora?.dia, turno = ++irId;
+    salirExplora();
     if (!movies.some((m) => m.id === mid)) return;
     pickMovie(mid);
     if ([...$('cinema').options].some((o) => o.value === cine)) $('cinema').value = cine;
-    if (dia) { $('desde').value = dia; $('hasta').value = dia; cambioRango(); }
+    if (dia) { rangoTemporal = { desde: $('desde').value, hasta: $('hasta').value }; $('desde').value = dia; $('hasta').value = dia; marcarAtajo(); }
     await search();
-    if (current?.id === mid && showsByKey.has(key)) abrirSala(key);
+    if (turno === irId && current?.id === mid && showsByKey.has(key)) abrirSala(key);   // si tocaste otro horario mientras buscaba, gana el último
   }
+  function salirExplora() { explora = null; exploraId++; document.querySelector('main').classList.remove('explorando'); }
 
   // ---------- Búsqueda ----------
   // trae funciones y formas de pago de una película (no toca la pantalla). null si se canceló.
@@ -2465,7 +2504,10 @@
     $('sala').dataset.key = '';
   });
   $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
-  $('reload').addEventListener('click', async () => { const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
+  $('reload').addEventListener('click', async () => {
+    exploraCache.clear(); moviePares.clear();
+    if (explora) { await loadMovies(true); if (explora) pintarExplora(); return; }
+    const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
 
   $('autoCount').checked = ls.get('autoCount', false);
   $('autoCount').addEventListener('change', () => ls.set('autoCount', $('autoCount').checked));
@@ -2620,7 +2662,6 @@
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
         <input type="search" id="wizFiltro" class="wizSearch" placeholder="Escribí el nombre de la película…" aria-label="Buscar película">
-        <p class="wnote"><button type="button" class="link" data-wiz-quever>¿No sabés cuál? Mirá qué hay para ver hoy</button></p>
         <p class="wnote" id="wizSinPelis" hidden>Ninguna película coincide con eso.</p>
         <div class="wizMovies">${movies.map((x) => `<button type="button" class="wmv" data-movie="${esc(x.id)}" data-cines="${esc(x.cinemas.map((c) => c.id).join(' '))}" aria-pressed="${x.id === wiz.movie}">
           ${x.tag ? `<span class="tag">${esc(x.tag)}</span>` : ''}<img loading="lazy" ${x.poster ? `src="${esc(x.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')"><span class="t">${esc(x.title)}</span><span class="cs">${esc(dondeTxt(x))}</span></button>`).join('')}</div>`;

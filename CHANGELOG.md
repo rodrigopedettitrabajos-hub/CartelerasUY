@@ -7,6 +7,18 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.0 — 2026-12-16
+Arreglos de las auditorías (código y diseño) de "¿Qué hay para ver?":
+- De noche, si Movie cerró la venta online, lo dice (antes: "No hay funciones ese día").
+- Tocar un horario aplica ese día solo a esa búsqueda: tu rango de fechas guardado vuelve al elegir otra película.
+- "Actualizar" vuelve a traer y dibujar la vista.
+- Tocar dos horarios seguidos ya no abre un instante la sala equivocada: gana el último.
+- Movie: lo que trae cada película en cada complejo sirve para toda la semana durante 10 min: cambiar de día no repite consultas y "Todos" solo pide los complejos que faltan (de a 6).
+- En la computadora la lista usa también el ancho del panel de sala mientras no haya una abierta.
+- En el celular los días van en dos renglones, todos visibles.
+- Se quitó el enlace repetido "¿No sabés cuál?" del paso 1 del asistente.
+- Prueba nueva: hora de cada función en Uruguay y filtro de día, complejo y horario.
+
 ## 2.24.2 — 2026-12-16
 - El asistente se abre siempre al entrar, salvo que el usuario marque "No mostrar al entrar" (antes no se abría si se recuperaba una búsqueda guardada).
 

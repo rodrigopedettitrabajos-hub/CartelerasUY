@@ -223,3 +223,22 @@ console.log('OK: mapa de Life (v2.22)');
   }
 }
 console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
+{
+  // "¿Qué hay para ver?": hora de cada función (Uruguay, UTC−3) y filtro de día, complejo y horario
+  const { msFuncion, enHorario } = ctx.MovieCore;
+  const movie = { date: '16/12/2026', hour: '20:30', cinemaId: '001' };
+  assert.equal(new Date(msFuncion(movie)).toISOString(), '2026-12-16T23:30:00.000Z', 'Movie: 20:30 en Uruguay = 23:30 UTC');
+  assert.equal(msFuncion({ ms: 123 }), 123, 'Life/Grupocine ya traen ms');
+  assert.ok(Number.isNaN(msFuncion({ date: 'x', hour: '' })), 'dato raro: NaN, no una fecha inventada');
+  const antes = Date.UTC(2026, 11, 16, 12);   // 9:00 en Uruguay
+  assert.equal(enHorario(movie, { dia: '2026-12-16', ahora: antes }), true);
+  assert.equal(enHorario(movie, { dia: '2026-12-17', ahora: antes }), false, 'otro día');
+  assert.equal(enHorario(movie, { dia: '2026-12-16', cine: '002', ahora: antes }), false, 'otro complejo');
+  assert.equal(enHorario(movie, { dia: '2026-12-16', desde: '20', ahora: antes }), true, '20:30 entra en "desde las 20"');
+  assert.equal(enHorario(movie, { dia: '2026-12-16', desde: '22', ahora: antes }), false, '20:30 no entra en "desde las 22"');
+  assert.equal(enHorario({ ...movie, hour: '00:15', date: '17/12/2026' }, { dia: '2026-12-17', desde: '22', ahora: antes }), false, 'la de las 00:15 es del día siguiente y antes de las 22');
+  const empezada = Date.UTC(2026, 11, 16, 23, 45);   // 20:45: empezó hace 15 min
+  assert.equal(enHorario(movie, { dia: '2026-12-16', ahora: empezada }), false, 'empezada hace más de 10 min: no entra');
+  assert.equal(enHorario(movie, { dia: '2026-12-16', ahora: Date.UTC(2026, 11, 16, 23, 35) }), true, 'empezada hace 5 min: entra');
+}
+console.log('OK: ¿Qué hay para ver? (v2.25)');
