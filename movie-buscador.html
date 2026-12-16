@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.1">
+<meta name="version" content="2.30.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -217,6 +217,7 @@
   .frow.sel { background: var(--pink-tint); outline: 1px solid var(--pink-text); outline-offset: -1px; }
   .dlgHead { z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
   .dlgHead h2 { margin: 0; font-size: 22px; }
+  .dlgHead > button { flex: none; white-space: nowrap; }
   #salaBody { padding: 12px 16px 16px; }
   .salaSub { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 12px; }
@@ -237,9 +238,11 @@
   .s.o.zA { box-shadow: inset 0 0 0 2px var(--zone-a); }
   .s.w { background: var(--seat-wheel) radial-gradient(circle, #fff 0 2px, transparent 2.5px); }
   .s.c { background: var(--seat-comp); box-shadow: inset 0 -3px 0 rgba(0,0,0,.45); }
+  .s.f.zA.mej { background: var(--zone-a); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--zone-a) 55%, transparent); }   /* las mejores: verde lleno con estrella */
+  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 9px; line-height: 1; color: #0d2a1b; }
   .s.rec { outline: 2px solid var(--strong); outline-offset: 1px; z-index: 1; }
   .s.gap { background: transparent; }
-  @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .rn { width: 14px; } }
+  @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .s.mej::after { font-size: 7px; } .rn { width: 14px; } }
   .zt-A { color: var(--zone-a-text, var(--zone-a)); }
   .ztag { white-space: nowrap; font-size: 11px; font-weight: 600; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
   .zt-out { color: var(--text-2); }
@@ -247,6 +250,10 @@
   .pick.bad { color: var(--danger); }
   .pick .hint { color: var(--text-2); font-size: 12px; }
   .legend .sep { color: var(--text-2); }
+  .legend .legMej { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }
+  .mejoresBox { margin-top: 14px; padding: 4px 12px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--zone-a) 45%, transparent); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
+  .mejoresBox h3 { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mejoresBox .tagMejor { margin-left: 0; vertical-align: 0; }
   .vacios h3 { font-size: 15px; margin: 14px 0 6px; font-weight: 600; }
   .vacios ul { margin: 0; padding: 0; list-style: none; columns: 2 180px; column-gap: 20px; font-size: 13px; }
   .vacios li { padding: 2px 0; break-inside: avoid; font-variant-numeric: tabular-nums; }
@@ -982,6 +989,26 @@
       .filter((x) => x.ids.length).map((x) => ({ fila: x.fila, rango: tramos(x.ids), n: x.ids.length }));
   }
 
+  // "las mejores": libres de la zona ideal que están casi tan bien ubicados como el mejor libre (hasta 0,06 de puntaje
+  // menos). Solo si se distinguen: si todas las libres ideales quedan dentro, devuelve null (no hay diferencia que marcar).
+  const MARGEN_MEJOR = 0.06;
+  // Con qty, también entra el mejor bloque para el grupo si está en la zona ideal (así lo recomendado siempre lleva ★).
+  function mejores(r, qty) {
+    if (!r.filas) return null;
+    const b = qty ? mejorBloque(r, qty) : null, delBloque = new Set(b && b.zona === 'A' ? b.ids.map((_, i) => b.ri + ':' + (b.k + i)) : []);
+    let top = -1;
+    for (const f of r.filas) f.cells.forEach((c, k) => { if (c === 'f' && f.z[k] === 'A') top = Math.max(top, f.sc[k]); });
+    if (top < 0) return null;
+    const claves = [], lista = [];
+    r.filas.forEach((f, ri) => {
+      const ids = f.ids.map((id, k) => ({ k, id })).filter(({ k }) => f.cells[k] === 'f' && f.z[k] === 'A' && (f.sc[k] >= top - MARGEN_MEJOR - 1e-9 || delBloque.has(ri + ':' + k)));
+      ids.forEach(({ k }) => claves.push(ri + ':' + k));
+      if (ids.length) lista.push({ fila: f.nombre, rango: tramos(ids), n: ids.length });
+    });
+    if (claves.length >= r.zonas.A.libres) return null;
+    return { claves, lista, n: claves.length };
+  }
+
   // asientos de una fila como tramos físicos (lugares pegados en la fila), no por número:
   // Life numera desde el centro alternando lados (… 4 2 1 3 5 …), así que "2–3" podía juntar dos que no están juntos.
   // asientos: [{ k: posición en la fila, id }]. Tramo con números seguidos → "7–9"; si no, en el orden de la fila.
@@ -1079,13 +1106,13 @@
     const desde = cerca || !fs.length ? hoy : fs[0], hasta = mas(desde, 6);
     return { desde, hasta, especial: !cerca && fs.length > 0, despues: fs.filter((d) => d > hasta) };
   }
-  root.MovieCore = { semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -2384,12 +2411,13 @@
       return;
     }
     const rec = new Set(b ? Array.from({ length: qty }, (_, i) => b.ri + ':' + (b.k + i)) : []);
-    const lista = vacios(r, 'A');
+    const lista = vacios(r, 'A'), top = mejores(r, qty), mej = new Set(top ? top.claves : []);
 
     const celda = (f, ri, c, k) => {
       if (c === ' ') return '<i class="s gap"></i>';
       const cls = ['s', c];
       if (f.z[k] === 'A' && (c === 'f' || c === 'o')) cls.push('zA');
+      if (mej.has(ri + ':' + k)) cls.push('mej');
       if (rec.has(ri + ':' + k)) cls.push('rec');
       return `<i class="${cls.join(' ')}"></i>`;
     };
@@ -2402,18 +2430,19 @@
         <div><b>${j.mejor}</b><span>juntos como máximo · ${j.filas} fila${j.filas === 1 ? '' : 's'} con ${qty}</span></div>
         ${r.silla || r.acomp ? `<div><b>${r.silla}+${r.acomp}</b><span>silla de ruedas + acompañante</span></div>` : ''}
       </div>
-      ${b ? `<div class="pick"><b>Mejor para ${qty}:</b> fila ${esc(b.fila)}, asiento${qty > 1 ? 's' : ''} ${esc(b.rango)} ${b.zona === 'A' ? '<span class="ztag zt-A">zona ideal</span>' : '<span class="ztag zt-out">fuera de la zona ideal</span>'} <span class="hint">(marcado con borde blanco)</span></div>`
+      ${b ? `<div class="pick"><b>Mejor para ${qty}:</b> fila ${esc(b.fila)}, asiento${qty > 1 ? 's' : ''} ${esc(b.rango)} ${b.zona === 'A' ? '<span class="ztag zt-A">zona ideal</span>' : '<span class="ztag zt-out">fuera de la zona ideal</span>'} <span class="hint">(marcado con borde)</span></div>`
           : `<div class="pick bad">No hay ${qty} asientos libres juntos en esta función.</div>`}
       <div class="legend" aria-hidden="true">
         <span><i class="s f"></i>Libre</span><span><i class="s o"></i>Ocupado</span>
-        <span><i class="s f zA"></i>Ideal libre</span><span><i class="s o zA"></i>Ideal ocupado</span>
+        ${top ? '<span class="legMej"><i class="s f zA mej"></i>Las mejores</span>' : ''}<span><i class="s f zA"></i>Ideal libre</span><span><i class="s o zA"></i>Ideal ocupado</span>
         <span><i class="s w"></i>Silla de ruedas</span><span><i class="s c"></i>Acompañante</span>
       </div>
-      <div class="mapWrap" role="img" aria-label="Mapa de la sala: ${r.libres} libres de ${r.total}, ${r.zonas.A.libres} en zona ideal.${b ? ` Mejor para ${qty}: fila ${esc(b.fila)}, asientos ${esc(b.rango)}.` : ''}">
+      <div class="mapWrap" role="img" aria-label="Mapa de la sala: ${r.libres} libres de ${r.total}, ${r.zonas.A.libres} en zona ideal${top ? `, ${top.n} entre las mejores` : ''}.${b ? ` Mejor para ${qty}: fila ${esc(b.fila)}, asientos ${esc(b.rango)}.` : ''}">
         <div class="screen">Pantalla</div>
         <div class="map">${r.filas.map((f, ri) => `<div class="mrow"><span class="rn">${esc(f.nombre)}</span>${f.cells.map((c, k) => celda(f, ri, c, k)).join('')}<span class="rn">${esc(f.nombre)}</span></div>`).join('')}</div>
       </div>
       <div class="vacios">
+        ${top ? `<div class="mejoresBox"><h3><span class="tagMejor">★ Las mejores</span> ${top.n} libre${top.n === 1 ? '' : 's'} en el centro de la zona ideal</h3><ul>${top.lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul></div>` : ''}
         <h3>Libres en zona ideal${lista.length ? ` (${lista.reduce((n, x) => n + x.n, 0)})` : ''}</h3>
         ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : (r.libres ? '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>' : '<p class="hint">La sala está llena.</p>')}
       </div>

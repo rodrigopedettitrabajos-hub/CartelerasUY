@@ -98,6 +98,15 @@ assert.ok(libresA.length > 0 && libresA.every((x) => x.n > 0));
 assert.ok(!libresA.some((x) => x.fila === '1'), 'la fila 1 nunca es ideal');
 assert.equal(r2.zonas.A.libres + r2.zonas.B.libres + r2.zonas.C.libres + r2.zonas.D.libres, r2.libres, 'cada libre tiene zona');
 
+// las mejores (v2.30.2): libres ideales casi tan buenas como la mejor libre; null si no se distinguen
+const mej = plain(ctx.MovieCore.mejores(r2));
+assert.ok(mej && mej.n > 0 && mej.n < r2.zonas.A.libres, 'marca solo una parte de las ideales libres');
+assert.ok(mej.claves.every((c) => { const [ri, k] = c.split(':').map(Number); return r2.filas[ri].cells[k] === 'f' && r2.filas[ri].z[k] === 'A'; }), 'las mejores son libres de la zona ideal');
+const mej2 = plain(ctx.MovieCore.mejores(r2, 2)), bq = mejorBloque(r2, 2);
+assert.ok(bq.ids.every((_, i) => mej2.claves.includes(bq.ri + ':' + (bq.k + i))), 'el mejor bloque para el grupo va entre las mejores');
+const llena = resumenSala(sala(Array.from({ length: 10 }, (_, i) => [String(i + 1), 'ooooooooooo'])));
+assert.equal(ctx.MovieCore.mejores(llena), null, 'sin ideales libres no hay mejores');
+
 // guardar y recuperar una sala da el mismo resultado
 const { compactar, rehidratar } = ctx.MovieCore;
 const vuelta = plain(rehidratar(JSON.parse(JSON.stringify(compactar(rs(sala(filasSala)))))));
