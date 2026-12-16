@@ -1,5 +1,7 @@
 name: tests
 on: [push, pull_request]
+permissions:
+  contents: read   # las pruebas solo leen el repo
 jobs:
   core:
     runs-on: ubuntu-latest
@@ -8,3 +10,6 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node test-core.mjs
+      # el .zip que se descarga desde la página tiene que ser igual a la carpeta extension/
+      - name: zip de la extensión al día
+        run: mkdir -p /tmp/zip && unzip -oq CartelerasUY-Completar.zip -d /tmp/zip && diff -r /tmp/zip extension

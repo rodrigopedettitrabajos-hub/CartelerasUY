@@ -7,6 +7,16 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.6 — 2026-12-16
+Arreglos de la auditoría de código.
+- Movie: el candado de "una sola compra de prueba abierta" ahora vale también entre pestañas (y entre la app instalada y el navegador), con Web Locks. Antes, con la página abierta dos veces, cada una podía abrir su compra al mismo tiempo. Prueba nueva en `test-core.mjs`.
+- Asientos: los rangos ("Fila 6: 7–9") se arman por lugares pegados en la fila, no por número. Life numera desde el centro alternando lados (… 4 2 1 3 5 …) y "2–3" podía juntar dos asientos con otro en el medio; ahora se ve "2 · 3" (tramos separados) o "4, 2, 1, 3" (pegados, en el orden de la fila). Los tramos separados por un pasillo u ocupados se separan con "·".
+- El asistente se abre al entrar aunque no cargue la cartelera (sin conexión o con el cine caído). Antes no aparecía y saltaba más tarde, al tocar Actualizar.
+- Life: nunca más de 3 mapas a la vez, sumando "Contar" y "Ver sala" (antes "Ver sala" durante el conteo hacía una cuarta).
+- GitHub controla en cada envío que `CartelerasUY-Completar.zip` sea igual a la carpeta `extension/`.
+- Seguridad: la página no se deja mostrar dentro de otro sitio (iframe); si alguien la mete, se abre sola como página propia.
+- Seguridad: el workflow de pruebas de GitHub corre con permiso de solo lectura.
+
 ## 2.25.5 — 2026-12-16
 - Sin recuadro de foco en los títulos que reciben el foco para el lector de pantalla ("¿Ya sabés qué querés ver?", "¿Qué hay para ver?", el título de cada película). Los botones y campos siguen mostrando su borde al usar el teclado.
 

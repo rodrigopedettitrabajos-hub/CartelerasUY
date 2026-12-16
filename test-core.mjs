@@ -12,7 +12,7 @@ const diasDisponibles = (...a) => plain(ctx.MovieCore.diasDisponibles(...a));
 const topes = (...a) => ctx.MovieCore.topes(...a);
 const { resumenSala: rs, juntos: js, nivel } = ctx.MovieCore;
 const juntos = (...a) => plain(js(...a));
-const { mejorBloque: mb, vacios: vc, rangos, puntaje, zonaDe } = ctx.MovieCore;
+const { mejorBloque: mb, vacios: vc, tramos, puntaje, zonaDe } = ctx.MovieCore;
 const mejorBloque = (...a) => plain(mb(...a));
 const vacios = (...a) => plain(vc(...a));
 const resumenSala = (j) => plain(rs(j));
@@ -77,8 +77,13 @@ assert.equal(zonaDe(puntaje(0.02, 0)), 'D', 'primera fila en la punta: evitar');
 assert.ok(puntaje(0.5, 1) > puntaje(0.5, 0.1), 'atrás es mejor que adelante');
 assert.ok(puntaje(0.5, 0.65) > puntaje(0.3, 0.65), 'centro es mejor que costado');
 
-assert.equal(rangos(['7', '8', '9', '12', '3']), '3, 7–9, 12');
-assert.equal(rangos(['A1', 'A2']), 'A1, A2');
+// tramos: por posición en la fila, no por número (v2.25.6)
+const T = (...p) => tramos(p.map(([k, id]) => ({ k, id: String(id) })));
+assert.equal(T([0, 3], [4, 7], [5, 8], [6, 9], [9, 12]), '3 · 7–9 · 12');
+assert.equal(T([0, 'A1'], [1, 'A2']), 'A1, A2');
+assert.equal(T([3, 2], [5, 3]), '2 · 3', 'Life: 2 y 3 con el 1 ocupado en el medio no van juntos');
+assert.equal(T([2, 4], [3, 2], [4, 1], [5, 3]), '4, 2, 1, 3', 'Life: pegados, en el orden de la fila');
+assert.equal(T([0, 9], [1, 8], [2, 7]), '7–9', 'números seguidos al revés también son un tramo');
 
 // sala de 10 filas, todo libre salvo el centro de la fila 7 (índice 6)
 const filasSala = Array.from({ length: 10 }, (_, i) => [String(i + 1), i === 6 ? 'ffffoooofff' : 'fffffffffff']);
@@ -206,6 +211,18 @@ console.log('OK: mapa de Life (v2.22)');
     await Promise.all(Array.from({ length: 12 }, () => L.enCola(() => L.leer(show)).catch(() => {})));
     assert.equal(F.st.max <= 1, true, 'nunca dos compras abiertas'); assert.equal(F.st.abiertas.size, 0, 'no queda ninguna abierta');
     assert.equal(F.st.adds, F.st.cancels, 'cada compra abierta se cancela');
+  }
+  { // dos pestañas (dos lectores) con la misma API y un candado compartido, como Web Locks: tampoco hay dos abiertas
+    const F = falsa({ seats: () => Math.random() < 0.2 });
+    let cola = Promise.resolve();
+    const entrePestanas = (fn) => { const p = cola.then(fn); cola = p.catch(() => {}); return p; };
+    const [A, B] = [1, 2].map(() => ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas }));
+    await Promise.all(Array.from({ length: 12 }, (_, i) => (i % 2 ? A : B)).map((L) => L.enCola(() => L.leer(show)).catch(() => {})));
+    assert.equal(F.st.max, 1, 'nunca dos compras abiertas entre pestañas'); assert.equal(F.st.abiertas.size, 0);
+    // sin candado compartido sí se pisarían: la prueba de arriba tiene sentido
+    const G = falsa(); const [C, D] = [1, 2].map(() => ctx.MovieCore.crearLectorMovie({ post: G.post, api: G.api, uuid, sleep, client: {} }));
+    await Promise.all(Array.from({ length: 12 }, (_, i) => (i % 2 ? C : D)).map((L) => L.enCola(() => L.leer(show)).catch(() => {})));
+    assert.equal(G.st.max, 2, 'sin candado, dos pestañas abren dos a la vez');
   }
   { // falla al abrir: se marca para el reintento; falla al leer: no
     const a = nuevo({ add: () => true }); const e1 = await a.L.leer(show).catch((e) => e); assert.equal(e1.enAlta, true);
