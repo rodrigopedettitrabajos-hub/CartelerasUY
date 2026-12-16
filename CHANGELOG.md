@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.2 — 2026-12-16
+- Arreglo: al cambiar de cadena (o tocar Actualizar) desde "¿Qué hay para ver?", la app reabría la última película usada en esa cadena y salía de la vista. Ahora se queda en la vista con el mismo día y horario (y, con Actualizar, el mismo complejo). Fuera de la vista, cambiar de cadena sigue reabriendo tu última película.
+
 ## 2.25.1 — 2026-12-16
 - "¿Qué hay para ver?" queda elegido al cambiar de cadena: pasás a la cartelera de Life o Grupocine (o volvés a Movie) sin salir de la vista, con el mismo día y horario.
 

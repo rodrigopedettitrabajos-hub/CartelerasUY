@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.1">
+<meta name="version" content="2.25.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1209,7 +1209,7 @@
   let pausaClic = 0;
   let okPorKey = new Map();   // formas de pago elegidas que sirven en cada función
   let wizMostrado = false;
-  let rangoTemporal = null, irId = 0;   // ¿Qué hay para ver?: día aplicado solo a una búsqueda; turno del último horario tocado
+  let rangoTemporal = null, irId = 0, exploraPendiente = null;   // ¿Qué hay para ver?: día aplicado solo a una búsqueda; turno del último horario tocado
 
   // ---------- Rango de fechas (filtra lo ya traído: cambiarlo no pide nada nuevo) ----------
   const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -1446,7 +1446,8 @@
     $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
     renderMovies();
     const last = current?.id || (ls.get(K('movie')) != null ? String(ls.get(K('movie'))) : null);
-    if (last && movies.some((m) => m.id === last)) pickMovie(last);
+    if (exploraPendiente) { const p = exploraPendiente; exploraPendiente = null; abrirExplora(p); }   // venía de "¿Qué hay para ver?": sigue ahí, sin reabrir la última película
+    else if (last && movies.some((m) => m.id === last)) pickMovie(last);
     if (!wizMostrado) {
       wizMostrado = true;
       // el asistente se abre siempre al entrar, salvo que el usuario haya marcado "No mostrar al entrar"
@@ -1530,6 +1531,7 @@
     if (c && c.dataset.cadena !== cadena()) {
       const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
       const seguir = explora && { dia: explora.dia, desde: explora.desde };   // estaba en "¿Qué hay para ver?": sigue ahí con la otra cadena
+      exploraPendiente = seguir || null;
       ls.set('cadena', c.dataset.cadena);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
@@ -1542,7 +1544,6 @@
       const cad = c.dataset.cadena;
       if (enWiz) cargarWizSel();
       loadMovies().then(() => {
-        if (seguir && cad === cadena() && !current && !explora) abrirExplora(seguir);
         if (cad !== cadena() || !$('wiz').open || wiz.paso !== 0) return;
         pintarAsistente(false);
         if (enWiz) $('wizBody').querySelector(`[data-cadena="${cad}"]`)?.focus();   // el foco vuelve al botón tocado
@@ -1627,7 +1628,9 @@
     $('movies').querySelectorAll('.mv').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     const cines = complejosCadena(), guardado = String(ls.get(K('cinema'), '') || '');
     // en Movie conviene un complejo (con "Todos" son muchas más consultas)
-    const cine = cines.some(([id]) => id === guardado) ? guardado : cadena() === 'movie' && cines.length ? cines[0][0] : '';
+    const pedido = previo?.cine;   // Actualizar: el mismo complejo que estaba elegido
+    const cine = pedido != null && (pedido === '' || cines.some(([id]) => id === pedido)) ? pedido
+      : cines.some(([id]) => id === guardado) ? guardado : cadena() === 'movie' && cines.length ? cines[0][0] : '';
     explora = { dia: previo?.dia || iso(new Date()), desde: previo ? previo.desde : 'ahora', cine };
     document.querySelector('main').classList.add('explorando');
     pintarExplora();
@@ -2508,7 +2511,7 @@
   $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
     exploraCache.clear(); moviePares.clear();
-    if (explora) { await loadMovies(true); if (explora) pintarExplora(); return; }
+    if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película
     const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
 
   $('autoCount').checked = ls.get('autoCount', false);
