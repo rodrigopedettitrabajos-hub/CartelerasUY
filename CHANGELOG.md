@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.23.0 — 2026-12-16
+- Nuevo "¿Qué hay para ver?": todas las películas de la cadena en un día (Hoy … 7 días), con filtro de horario y complejo; cada película con sus horarios. Tocar un horario abre la búsqueda de esa película, ese día y ese complejo, con la sala abierta. También desde el asistente ("¿No sabés cuál?").
+- Life y Grupocine no hacen consultas nuevas (ya tienen todo); Movie hace una por película en el complejo elegido (con "Todos", una por película y complejo, de a 4). Se guarda 10 minutos.
+
 ## 2.22.1 — 2026-12-15
 Arreglos de la auditoría:
 - Life: el ranking y "Mejor opción" ya no ponen arriba salas cuyo mapa todavía no se leyó (contaban todos sus libres como ideales).
