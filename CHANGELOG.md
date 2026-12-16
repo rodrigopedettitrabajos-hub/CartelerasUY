@@ -16,6 +16,7 @@ Arreglos de la auditoría de código.
 - GitHub controla en cada envío que `CartelerasUY-Completar.zip` sea igual a la carpeta `extension/`.
 - Seguridad: la página no se deja mostrar dentro de otro sitio (iframe); si alguien la mete, se abre sola como página propia.
 - Seguridad: el workflow de pruebas de GitHub corre con permiso de solo lectura.
+- Intermediario de Life (`intermediario-life/worker.js`, se publica aparte en Cloudflare): ya no acepta el origen "null" (lo puede mandar cualquier página dentro de un iframe aislado; efecto: abriendo el archivo local, Life no carga), solo pide mapas de funciones que están en la cartelera de Life, límite de 300 consultas por minuto por IP, y los errores de Life no quedan guardados en el navegador. Nuevo `wrangler.toml` para publicarlo.
 
 ## 2.25.5 — 2026-12-16
 - Sin recuadro de foco en los títulos que reciben el foco para el lector de pantalla ("¿Ya sabés qué querés ver?", "¿Qué hay para ver?", el título de cada película). Los botones y campos siguen mostrando su borde al usar el teclado.
