@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.30.3 — 2026-12-16
+- Resultados: los avisos (funciones ocultas, más fechas después, sin datos…) van a la derecha del título de la película, en el lugar que quedaba vacío. Si el espacio es angosto (celular o con la sala abierta al costado) bajan debajo del título como antes.
+- Ventana de la sala: el botón "Cerrar" ya no se corta en dos renglones.
+
 ## 2.30.2 — 2026-12-16
 - Mapa de la sala: "las mejores" (las libres del centro de la zona ideal, casi tan bien ubicadas como la mejor libre) se pintan en verde lleno con una ★, tienen su lugar en la leyenda y se listan en un recuadro "★ Las mejores" arriba de "Libres en zona ideal". Solo aparecen cuando se distinguen del resto de las ideales.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.2">
+<meta name="version" content="2.30.3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -180,6 +180,11 @@
   .wload .prog .pbar { width: auto; height: 10px; }
 
   .head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+  .head > div:not(.headAvisos) { flex: 1 1 260px; min-width: 0; }
+  .headAvisos { flex: 0 1 46%; display: grid; gap: 8px; align-self: center; }
+  #out .headAvisos .aviso { margin: 0; }
+  #out { container-type: inline-size; }
+  @container (max-width: 680px) { .head { flex-wrap: wrap; } .headAvisos { flex-basis: 100%; } }
   .head img { width: 64px; border-radius: 6px; }
   .head h2 { margin: 0 0 2px; font-size: 24px; line-height: 1.15; }
   footer a { display: inline-block; padding-block: 6px; }   /* enlaces del pie más fáciles de tocar */
@@ -2608,20 +2613,22 @@
     }
     const link = enlacePeli(m);
 
-    const head = `<div class="head">
-        ${m.poster ? `<img src="${esc(m.poster)}" alt="">` : ''}
-        <div><h2 tabindex="-1">${esc(m.title)}</h2>
-        <div class="sub">${[m.genre, m.rating, m.duration ? m.duration + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div>
-        <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div></div>`;
-
     const notes =
       (unknown.length ? aviso([`<b>Sin datos: ${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió</b> (${unknown.map(esc).join(', ')}). <button class="link" type="button" data-retry>Reintentar</button>`], 'peligro') : '') +
       (missing.length ? aviso([`<b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}`]) : '') +
       (fueraRango ? aviso([`<b>${plural(fueraRango, 'función oculta', 'funciones ocultas')}</b> por fecha, tipo de sala o idioma.`], 'info') : '') +
       avisoSemana(scan.semana);
 
+    const head = `<div class="head">
+        ${m.poster ? `<img src="${esc(m.poster)}" alt="">` : ''}
+        <div><h2 tabindex="-1">${esc(m.title)}</h2>
+        <div class="sub">${[m.genre, m.rating, m.duration ? m.duration + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div>
+        <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div>
+        ${notes ? `<div class="headAvisos">${notes}</div>` : ''}</div>`;   // avisos a la derecha del título (abajo en pantallas angostas)
+
+
     if (!days.length) {
-      $('out').innerHTML = head + notes + (fueraRango && !enFechas.length
+      $('out').innerHTML = head + (fueraRango && !enFechas.length
         ? `<div class="empty">No hay funciones con esas fechas, tipo de sala o idioma. Hay ${fueraRango} ocultas por esos filtros.</div>`
         : `<div class="empty">${selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`);
       if (foco) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
@@ -2672,7 +2679,7 @@
       </div>`;
 
     // los avisos van arriba de la lista, para que no pasen desapercibidos
-    parchar($('out'), head + notes + toolbar + cuerpo);
+    parchar($('out'), head + toolbar + cuerpo);
 
     if (foco) {
       // si el control que tenía el foco cambió (Contar ↔ Detener, Reintentar…), va al equivalente o al título
