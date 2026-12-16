@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.24.0">
+<meta name="version" content="2.24.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -416,6 +416,15 @@
   img.sinImg { background: var(--poster); }
   .wcf { margin-bottom: 14px; }
   #wizBody .seg.cadena { max-width: 360px; margin-bottom: 14px; }
+  /* pregunta de entrada: sin pasos ni resumen, y la cadena bien grande */
+  #wiz.entrada .wizStep, #wiz.entrada .wizDots, #wiz.entrada .wizResumen { display: none; }
+  .wizLbl { margin: 18px 0 8px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); }
+  .wizLbl:first-child { margin-top: 4px; }
+  #wizBody .seg.cadena.grande { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0; border-radius: 12px; border-width: 2px; }
+  .seg.cadena.grande button { padding: 18px 10px; font-size: 18px; font-weight: 600; }
+  .seg.cadena.grande button[aria-pressed=true] { font-weight: 800; box-shadow: inset 0 -4px 0 var(--pink); }
+  .seg.cadena.grande button[aria-pressed=true]::before { content: '✓ '; }
+  .wizModo { margin-top: 0; }
   .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: var(--on-pink); font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
   .wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .wtiles.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -2570,13 +2579,16 @@
     if ($('wizSinPelis')) $('wizSinPelis').hidden = n > 0;
   }
   function pintarAsistente(enfocar = true) {
+    $('wiz').classList.toggle('entrada', !!wiz.inicio);
     if (wiz.inicio) {   // pregunta de entrada: ¿sabés qué querés ver?
       $('wizStep').textContent = '';
       $('wizTitle').textContent = '¿Ya sabés qué querés ver?';
       $('wizDots').innerHTML = ''; $('wizResumen').innerHTML = '';
-      $('wizBody').innerHTML = `${faltaExt() ? EXT_AVISO : ''}<div class="seg cadena" role="group" aria-label="Cadena de cines">
+      $('wizBody').innerHTML = `${faltaExt() ? EXT_AVISO : ''}<p class="wizLbl" id="wizLblCine">¿En qué cine?</p>
+        <div class="seg cadena grande" role="group" aria-labelledby="wizLblCine">
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
+        <p class="wizLbl">¿Qué querés hacer?</p>
         <div class="wizModo">
           <button type="button" data-wiz-quever><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span>Mirá todas las películas de ${esc(nombreCad())} con sus horarios de hoy y elegí desde ahí.</span></button>
           <button type="button" data-wiz-buscar><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span>Elegí la película y te ayudo a encontrar día, horario, forma de pago y los mejores asientos.</span></button>

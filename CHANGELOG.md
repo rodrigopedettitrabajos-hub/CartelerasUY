@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.24.1 — 2026-12-16
+- Asistente, pregunta de entrada: el selector de cadena es grande y ocupa todo el ancho, con el título "¿En qué cine?" y una ✓ en la elegida; debajo, "¿Qué querés hacer?". Se quitó el espacio vacío bajo el título.
+
 ## 2.24.0 — 2026-12-16
 - Asistente: arranca con "¿Ya sabés qué querés ver?" y dos opciones: "No sé qué ver" (abre ¿Qué hay para ver?) o "Busco una película" (los pasos de siempre). "Volver" en el primer paso regresa a esta pregunta.
 - ¿Qué hay para ver?: cada complejo más visible (ícono de ubicación con el color de la cadena, nombre en negrita, cuántas funciones tiene y una línea entre complejos). Si la columna es angosta (celular o panel de sala abierto), el complejo va arriba de sus horarios.
