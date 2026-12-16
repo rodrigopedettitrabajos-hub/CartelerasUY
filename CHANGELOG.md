@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.27.0 — 2026-12-16
+Lista de funciones paginada.
+- La lista muestra 15 funciones por página, con **‹ Anterior** y **Siguiente ›** abajo y "16–30 de 80 · página 2 de 6". Vale para Por complejo, Por día y Ranking; en Ranking la numeración sigue entre páginas (la página 2 arranca en 16).
+- Si un complejo o un día queda partido entre dos páginas, en la siguiente su título dice "(sigue)" y su resumen sigue contando todas sus funciones.
+- La página vuelve a la 1 cuando cambia la lista (filtros, fechas, entradas, vista); mientras se cuentan asientos no se mueve. Al cambiar de página se sube al principio de los resultados.
+
 ## 2.26.1 — 2026-12-16
 La búsqueda completa espera a que termines de elegir los filtros.
 - «Siguiente: buscar funciones» solo trae las funciones y sus formas de pago (lo necesario para armar las pestañas Sala y Pago). La lista y el conteo de asientos ("Mostrar mejores asientos") arrancan recién al tocar **Ver funciones** en el último paso, y solo para las funciones que pasan los filtros de sala y pago. Antes, con la casilla marcada, se empezaban a contar todas las salas apenas se buscaba (en Movie, abriendo y cancelando una compra por sala), aunque después se filtraran.

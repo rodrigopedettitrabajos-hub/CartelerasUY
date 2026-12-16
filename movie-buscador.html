@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.26.1">
+<meta name="version" content="2.27.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -298,6 +298,12 @@
   .gh h3.gd span { color: var(--pink-text); }
   .gh > span { color: var(--text-2); font-size: 12px; }
   .rows { list-style: none; margin: 0; padding: 0; }
+  /* paginación de la lista de funciones (de a 15) */
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 16px; }
+  .pager span { color: var(--text-2); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+  .pager .ghost { padding: 8px 14px; font-size: 13px; }
+  .pager .ghost:disabled { opacity: .4; cursor: not-allowed; }
+  .gh h3 small { font-weight: 400; color: var(--text-2); font-size: 12px; }
   .rows li + li .frow { border-top: 1px solid var(--line); }
   .rows > li { content-visibility: auto; contain-intrinsic-size: auto 58px; }   /* con cientos de funciones, solo se dibuja lo visible */
   .frow { all: unset; box-sizing: border-box; width: 100%; cursor: pointer; display: grid; align-items: center; gap: 4px 14px; padding: 9px 14px;
@@ -2566,12 +2572,29 @@
   const cmp = (qty) => (a, b) => { const x = claveOrden(a, qty), y = claveOrden(b, qty); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
   const porFecha = (a, b) => (a.date.split('/').reverse().join('') + a.hour).localeCompare(b.date.split('/').reverse().join('') + b.hour);
 
+  // ---------- Paginación: la lista se muestra de a 15 funciones ----------
+  // La página vuelve a la 1 cuando cambian las funciones de la lista (filtros, fechas, vista); el conteo de asientos no la mueve.
+  const POR_PAGINA = 15;
+  let pagina = 0, paginaFirma = '';
+  function rangoPagina(filas) {
+    const firma = vista + '|' + filas.map((f) => f.key).sort().join(',');
+    if (firma !== paginaFirma) { paginaFirma = firma; pagina = 0; }
+    const paginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
+    pagina = Math.min(pagina, paginas - 1);
+    return [pagina * POR_PAGINA, Math.min(filas.length, (pagina + 1) * POR_PAGINA), paginas];
+  }
+  const paginador = (desde, hasta, total, paginas) => paginas < 2 ? '' : `<nav class="pager" aria-label="Páginas de funciones">
+      <button type="button" class="ghost" data-pag="-1"${pagina === 0 ? ' disabled' : ''}>‹ Anterior</button>
+      <span>${desde + 1}–${hasta} de ${total} · página ${pagina + 1} de ${paginas}</span>
+      <button type="button" class="ghost" data-pag="1"${pagina >= paginas - 1 ? ' disabled' : ''}>Siguiente ›</button></nav>`;
+
   function grupos(filas, qty) {
     const contado = (f) => salas.get(f.key)?.st === 'ok';
     if (vista === 'ranking') {
       const l = [...filas].sort(cmp(qty));
+      const [desde, hasta, paginas] = rangoPagina(l);
       return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${l.filter(contado).length} de ${l.length} contadas</span></div>
-        <ol class="rows">${l.map((f, i) => fila(f, qty, { rank: contado(f) ? i + 1 : null, conCine: true, conDia: true })).join('')}</ol></section>`;
+        <ol class="rows" start="${desde + 1}">${l.slice(desde, hasta).map((f, j) => fila(f, qty, { rank: contado(f) ? desde + j + 1 : null, conCine: true, conDia: true })).join('')}</ol></section>` + paginador(desde, hasta, l.length, paginas);
     }
     const porCine = vista === 'complejo';
     const mapa = new Map();
@@ -2584,15 +2607,21 @@
     if (porCine) lista.sort((a, b) => (a.top && b.top) ? cmp(qty)(a.l[0], b.l[0]) : (a.top ? -1 : b.top ? 1 : 0));
     else lista.sort((a, b) => porFecha(a.l[0], b.l[0]));
 
-    return lista.map(({ k, l }) => {
+    // la página corta la lista en orden; un grupo partido entre dos páginas repite su título con "(sigue)"
+    const enOrden = lista.flatMap((g) => g.l.map((f, i) => ({ g, f, i })));
+    const [desde, hasta, paginas] = rangoPagina(enOrden.map((x) => x.f));
+    const trozos = [];
+    for (const x of enOrden.slice(desde, hasta)) { const t = trozos[trozos.length - 1]; if (t && t.g === x.g) t.filas.push(x.f); else trozos.push({ g: x.g, filas: [x.f], sigue: x.i > 0 }); }
+
+    return trozos.map(({ g: { k, l }, filas: deEsta, sigue }) => {
       const cont = l.filter(contado), con = cont.filter((f) => ideales(salas.get(f.key).r) >= qty && salas.get(f.key).r.ventaWeb), life = scan.movie.life;
       const titulo = porCine ? esc(k) : (() => { const [wd, ...r] = l[0].day.split(' '); return `<span>${esc(wd)}</span> ${esc(r.join(' '))}`; })();
       const meta = cont.length
         ? `${con.length} de ${l.length} con ${life ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
         : `${l.length} ${l.length === 1 ? 'función' : 'funciones'}`;
-      return `<section class="group"><div class="gh"><h3 class="${porCine ? 'gc' : 'gd'}">${titulo}</h3><span>${meta}</span></div>
-        <ul class="rows">${l.map((f) => fila(f, qty, { conCine: !porCine, conDia: porCine })).join('')}</ul></section>`;
-    }).join('');
+      return `<section class="group"><div class="gh"><h3 class="${porCine ? 'gc' : 'gd'}">${titulo}${sigue ? ' <small>(sigue)</small>' : ''}</h3><span>${meta}</span></div>
+        <ul class="rows">${deEsta.map((f) => fila(f, qty, { conCine: !porCine, conDia: porCine })).join('')}</ul></section>`;
+    }).join('') + paginador(desde, hasta, enOrden.length, paginas);
   }
 
   function fila(f, qty, { rank = null, conCine = false, conDia = false }) {
@@ -2660,6 +2689,14 @@
     if (e.target.closest('[data-ideal]')) { soloIdeales = e.target.closest('[data-ideal]').checked; return render(); }
     const v = e.target.closest('[data-view]');
     if (v) { vista = v.dataset.view; ls.set('vista', vista); return render(); }
+    const pg = e.target.closest('[data-pag]');
+    if (pg) {
+      pagina += Number(pg.dataset.pag); render();
+      $('resultsArea').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
+      $('out').querySelector('.head h2')?.focus({ preventScroll: true });
+      announce(`Página ${pagina + 1}`);
+      return;
+    }
     const t = e.target.closest('button.frow');
     if (t && Date.now() >= pausaClic) abrirSala(t.dataset.key);
   });
