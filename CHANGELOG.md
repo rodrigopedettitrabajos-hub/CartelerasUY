@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.26.1 — 2026-12-16
+La búsqueda completa espera a que termines de elegir los filtros.
+- «Siguiente: buscar funciones» solo trae las funciones y sus formas de pago (lo necesario para armar las pestañas Sala y Pago). La lista y el conteo de asientos ("Mostrar mejores asientos") arrancan recién al tocar **Ver funciones** en el último paso, y solo para las funciones que pasan los filtros de sala y pago. Antes, con la casilla marcada, se empezaban a contar todas las salas apenas se buscaba (en Movie, abriendo y cancelando una compra por sala), aunque después se filtraran.
+- Mientras elegís, los resultados muestran cuántas funciones se encontraron y que falta tocar Ver funciones.
+
 ## 2.26.0 — 2026-12-16
 Filtros del panel en 3 pasos, para no tener que bajar hasta el final.
 - El panel de búsqueda ahora tiene 3 pestañas: **1 · Cuándo** (complejo, entradas, fechas y "Mostrar mejores asientos"), **2 · Sala** (tipo de sala e idioma) y **3 · Pago** (formas de pago). Abajo de cada una van **Anterior** y **Siguiente**; también se puede tocar la pestaña (o usar las flechas del teclado).

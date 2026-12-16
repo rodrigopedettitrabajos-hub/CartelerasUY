@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.26.0">
+<meta name="version" content="2.26.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1254,6 +1254,7 @@
   let showsByKey = new Map();
   let visibleKeys = [];
   let pasoActual = 'cuando';   // pestaña del panel de filtros: cuando, sala o pago
+  let enPasos = false;          // ya se buscó pero todavía se están eligiendo sala y pago: la lista espera a «Ver funciones»
   // ---------- Filtros en 3 pasos: pestañas Cuándo / Sala / Pago con Anterior y Siguiente ----------
   // Sala y Pago se habilitan cuando hay funciones, porque sus opciones salen de lo que se encontró.
   // salaBox y payBox llevan la clase "hidden" cuando no hay nada para elegir (un solo tipo e idioma, o Life, que no publica formas de pago).
@@ -1322,7 +1323,8 @@
     const b = e.target.closest('[data-ir]'); if (!b) return;
     const p = b.dataset.ir === 'atras' ? anteriorPaso(pasoActual) : siguientePaso(pasoActual);
     if (p) return irPaso(p, true);
-    // último paso: a los resultados (en el celular están abajo del panel)
+    // último paso: se muestra la lista, se cuentan los asientos (si está marcado) y se va a los resultados
+    if (enPasos) { enPasos = false; render(); contarSiCorresponde(); }
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
     $('out').querySelector('.head h2')?.focus({ preventScroll: !mobile.matches });
   });
@@ -1433,6 +1435,7 @@
     catch { try { localStorage.removeItem(clave); } catch {} scan = null; salas.clear(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; return false; }
   }
   function restaurarDatos(data, clave) {
+    enPasos = false;
     scan = { movie: current, shows: data.shows, at: data.at, clave }; limitarFechas(data.shows);
     showsByKey = new Map(scan.shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     salas.clear();
@@ -1711,7 +1714,7 @@
     current = movies.find((m) => m.id === id);
     ls.set(K('movie'), id);
     scan = null; salas.clear(); progress(0, 0); status('');
-    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); irPaso('cuando');
+    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando');
     $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
     $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
@@ -1995,12 +1998,19 @@
     const failed = shows.filter((s) => s.failed).length;
     status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
     progress(0, 0);
+    // desde «Siguiente: buscar funciones»: la lista y el conteo de asientos esperan a «Ver funciones» (último paso),
+    // así solo se cuentan las salas que pasan los filtros de sala y pago
+    const sig = avanzar && movie === current && siguientePaso('cuando');
+    enPasos = !!sig;
     render();
     guardarCache();   // solo se guarda lo que se pudo mostrar
-    const sig = avanzar && movie === current && siguientePaso('cuando');
-    if (sig) irPaso(sig);
-    else if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
-    if ((!movie.life || lifeMapa) && $('autoCount').checked && visibleKeys.length) contarTodas();
+    if (sig) return irPaso(sig);
+    if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+    contarSiCorresponde();
+  }
+  function contarSiCorresponde() {
+    const m = scan?.movie;
+    if (m && (!m.life || lifeMapa) && $('autoCount').checked && visibleKeys.length) contarTodas();
   }
 
   async function search(conservar = false, avanzar = false) {
@@ -2462,6 +2472,11 @@
     const { days, missing, unknown } = diasDisponibles(enFechas, selected, qty);
     visibleKeys = days.flatMap((d) => d.cines.flatMap((c) => c.times.map((t) => t.key)));
     const m = scan.movie;
+    if (enPasos) {
+      $('out').innerHTML = `<div class="empty">Encontré ${plural(scan.shows.length, 'función', 'funciones')} de <b>${esc(m.title)}</b>. Elegí tipo de sala y forma de pago en el panel y tocá <b>Ver funciones</b>.</div>`;
+      pintarPasos();
+      return;
+    }
     const link = enlacePeli(m);
 
     const head = `<div class="head">
