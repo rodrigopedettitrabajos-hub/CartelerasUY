@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.27.0">
+<meta name="version" content="2.28.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -352,6 +352,7 @@
   input[type=date].vacio:not(:focus) { color: var(--placeholder); }   /* sin fecha: "dd/mm/aaaa" apagado, como los textos de ayuda */
   .quick { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
   .quick .link[aria-pressed=true] { color: var(--strong); background: var(--pink-tint); }
+  .fnota { margin: 8px 0 0; font-size: 12px; color: var(--warn); line-height: 1.4; }
   /* explicación IV */
   dialog#ivInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
   dialog#ivInfo::backdrop { background: rgba(0,0,0,.7); }
@@ -648,8 +649,9 @@
           <div><label class="lbl" for="hasta">Hasta</label><input type="date" id="hasta" aria-describedby="hastaTxt"><span class="dtxt" id="hastaTxt"></span></div>
         </div>
         <div class="quick" role="group" aria-label="Atajos de fecha">
-          <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas">Todas</button>
+          <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas" title="Los próximos 7 días">Todas</button>
         </div>
+        <p class="fnota" id="fechasNota" role="note" hidden></p>
         <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
         <button class="primary" id="go" type="button" disabled>Siguiente: buscar funciones</button>
       </div>
@@ -1040,13 +1042,23 @@
     return true;
   }
 
-  root.MovieCore = { tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  // Semana que se muestra: los 7 días desde hoy (las carteleras cambian cada semana). Una película "especial"
+  // sin funciones en esos días muestra los 7 días desde su primera función. Lo que queda después se avisa.
+  // fechas y hoy en 'aaaa-mm-dd'.
+  function semanaDe(fechas, hoy) {
+    const mas = (d, n) => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd + n)).toISOString().slice(0, 10); };
+    const fs = [...new Set(fechas)].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= hoy).sort();
+    const cerca = fs.some((d) => d <= mas(hoy, 6));
+    const desde = cerca || !fs.length ? hoy : fs[0], hasta = mas(desde, 6);
+    return { desde, hasta, especial: !cerca && fs.length > 0, despues: fs.filter((d) => d > hasta) };
+  }
+  root.MovieCore = { semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1362,7 +1374,7 @@
   // límites de fecha del panel según los días que tiene la película buscada
   function limitarFechas(shows) {
     const fs = [...new Set((shows || []).map((x) => ddmmAIso(x.date)))].sort();
-    for (const id of ['desde', 'hasta']) { $(id).min = fs[0] || iso(new Date()); $(id).max = fs[fs.length - 1] || ''; }
+    for (const id of ['desde', 'hasta']) { $(id).min = fs[0] || hoyIso(); $(id).max = fs[fs.length - 1] || semanaDe([], hoyIso()).hasta; }
     if (fs.length && (($('hasta').value && $('hasta').value < fs[0]) || ($('desde').value && $('desde').value > fs[fs.length - 1]))) {
       $('desde').value = ''; $('hasta').value = ''; ls.set('rango', { desde: '', hasta: '' }); marcarAtajo();   // ninguna función en esas fechas: mostrar todas
     } else if (fs.length && $('desde').value && $('desde').value < fs[0]) { $('desde').value = fs[0]; ls.set('rango', { desde: fs[0], hasta: $('hasta').value }); marcarAtajo(); }
@@ -1375,8 +1387,10 @@
   const marcarVacios = () => { for (const id of ['desde', 'hasta']) $(id).classList.toggle('vacio', !$(id).value); };
   function marcarAtajo() {
     marcarVacios();
-    $('desdeTxt').textContent = $('desde').value ? fechaTxt($('desde').value) : 'sin límite';
-    $('hastaTxt').textContent = $('hasta').value ? fechaTxt($('hasta').value) : 'sin límite';
+    // sin fecha elegida = toda la semana que se muestra
+    const sem = scan?.semana || semanaDe([], hoyIso());
+    $('desdeTxt').textContent = fechaTxt($('desde').value || sem.desde);
+    $('hastaTxt').textContent = fechaTxt($('hasta').value || sem.hasta);
     document.querySelectorAll('[data-rango]').forEach((x) => {
       const [a, b] = rangoDe(x.dataset.rango);
       x.setAttribute('aria-pressed', a === $('desde').value && b === $('hasta').value);
@@ -1442,7 +1456,8 @@
   }
   function restaurarDatos(data, clave) {
     enPasos = false;
-    scan = { movie: current, shows: data.shows, at: data.at, clave }; limitarFechas(data.shows);
+    const shows = recortarSemana(data.shows);   // lo guardado ayer puede tener días que ya pasaron o que ya no entran
+    scan = { movie: current, shows, at: data.at, clave, semana: shows.semana }; limitarFechas(shows); pintarAvisoSemana(shows.semana);
     showsByKey = new Map(scan.shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     salas.clear();
     let viejas = 0;
@@ -1680,7 +1695,7 @@
       $('out').innerHTML = seguir ? '<div class="empty" role="status">Cargando cartelera…</div>' : '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
-      $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
+      $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarAvisoSemana(null);
       announce('Cadena: ' + ({ life: 'Life Cinemas', grupo: 'Grupocine' }[c.dataset.cadena] || 'Movie'));
       if ($('wiz').open) {   // mientras carga, lo que está arriba y los botones de cine no se mueven (sin saltos)
         wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; marcarCadena();
@@ -1720,7 +1735,7 @@
     current = movies.find((m) => m.id === id);
     ls.set(K('movie'), id);
     scan = null; salas.clear(); progress(0, 0); status('');
-    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando');
+    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando'); pintarAvisoSemana(null);
     $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
     $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
@@ -1775,7 +1790,7 @@
     searchId++; countId++; counting = null; scan = null; salas.clear(); current = null;
     if ($('sala').open) $('sala').close();
     $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
-    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
+    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarAvisoSemana(null);
     $('movies').querySelectorAll('.mv').forEach((b) => b.setAttribute('aria-pressed', 'false'));
     const cines = complejosCadena(), guardado = String(ls.get(K('cinema'), '') || '');
     // en Movie conviene un complejo (con "Todos" son muchas más consultas)
@@ -1866,13 +1881,33 @@
     fmt: String(s.formatLang ?? '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
     session: s.externalId
   });
-  async function traerFunciones(...args) {
-    const shows = await traerFuncionesTodas(...args);
+  async function traerFunciones(movie, cinemaId, opc = {}) {
+    // onFechas recibe solo las fechas de la semana que se muestra (y la semana, con lo que queda después)
+    const onFechas = opc.onFechas && ((fs) => { const v = semanaDe(fs, hoyIso()); opc.onFechas(fs.filter((d) => d >= v.desde && d <= v.hasta), v); });
+    const shows = await traerFuncionesTodas(movie, cinemaId, { ...opc, onFechas });
     if (!shows) return shows;
     const vistas = new Set(), unicas = shows.filter((x) => { const k = x.cinemaId + '-' + x.session; if (vistas.has(k)) return false; vistas.add(k); return true; });
     if (shows.deshab) unicas.deshab = true;
-    return unicas;
+    return recortarSemana(unicas);
   }
+  // deja solo las funciones de la semana que se muestra (7 días desde hoy, o la primera semana de una película especial)
+  const hoyIso = () => iso(new Date());
+  function recortarSemana(shows) {
+    const v = semanaDe(shows.map((x) => ddmmAIso(x.date)), hoyIso());
+    const r = shows.filter((x) => { const d = ddmmAIso(x.date); return d >= v.desde && d <= v.hasta; });
+    r.semana = v; if (shows.deshab) r.deshab = true;
+    return r;
+  }
+  // aviso de fechas: película especial (sin funciones esta semana) o funciones más adelante que todavía no se muestran
+  const fechaCorta = (d) => d.slice(8) + '/' + d.slice(5, 7);
+  function avisoSemana(v) {
+    if (!v) return '';
+    const lista = (fs) => fs.slice(0, 4).map(fechaCorta).join(', ') + (fs.length > 4 ? '…' : '');
+    const ini = v.especial ? `Esta película no tiene funciones en los próximos 7 días. Te muestro su primera semana: del ${fechaTxt(v.desde)} al ${fechaTxt(v.hasta)}.` : '';
+    const mas = v.despues.length ? `${v.especial ? ' ' : ''}También tiene funciones más adelante (${lista(v.despues)}); se ven cuando entran en la semana.` : '';
+    return (ini + mas).replace(/\.\./g, '.');   // las fechas cortas ya terminan en punto ("1 ene.")
+  }
+  function pintarAvisoSemana(v) { const t = avisoSemana(v), n = $('fechasNota'); n.textContent = t; n.hidden = !t; marcarAtajo(); }
   async function traerFuncionesTodas(movie, cinemaId, { stale = () => false, onProgress, onFechas } = {}) {
     if (movie.grupo) {
       let G, funcs;
@@ -1912,7 +1947,18 @@
     let abiertos = cins.length;
     const sacar = () => cola.length ? Promise.resolve(cola.shift()) : abiertos ? new Promise((r) => esperando.push(r)) : Promise.resolve(null);
     const meter = (s) => { const w = esperando.shift(); w ? w(s) : cola.push(s); };
-    const cerrar = () => { abiertos--; if (!abiertos) esperando.splice(0).forEach((w) => w(null)); };
+    // formas de pago solo para la semana que se va a mostrar: las funciones de más adelante se guardan aparte
+    // y, si la película no tiene nada en estos 7 días (especial), se piden las de su primera semana
+    const tope = semanaDe([], hoyIso()).hasta, lejanas = [];
+    const cerrar = () => {
+      abiertos--;
+      if (abiertos) return;
+      if (!shows.some((x) => ddmmAIso(x.date) <= tope)) {
+        const v = semanaDe(lejanas.map((x) => ddmmAIso(x.date)), hoyIso());
+        for (const x of lejanas) if (ddmmAIso(x.date) <= v.hasta) { total++; meter(x); }
+      }
+      esperando.splice(0).forEach((w) => w(null));
+    };
     const opciones = async (s) => { await pagosDe(s); if (!stale()) onProgress?.(++hechas, total); };
     const trabajador = async () => { for (let s; (s = await sacar()) && !stale();) await opciones(s); };
     const workers = Array.from({ length: CONCURRENCY }, trabajador);
@@ -1924,7 +1970,8 @@
         // una función con datos raros se descarta sola, sin tumbar la búsqueda
         if (!/^\d{2}\/\d{2}\/\d{4}$/.test(String(d?.date?.id || '')) || !/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) continue;
         const sh = showMovie(c, d, s);
-        shows.push(sh); total++; meter(sh);
+        shows.push(sh);
+        if (ddmmAIso(sh.date) <= tope) { total++; meter(sh); } else lejanas.push(sh);
       }
       cerrar();
     }));
@@ -1995,7 +2042,8 @@
   // avanzar: la búsqueda vino de «Siguiente: buscar funciones», así que se pasa sola a la pestaña Sala (o Pago)
   function aplicarFunciones(movie, cinemaId, shows, avanzar = false) {
     if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
-    scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId) };
+    scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId), semana: shows.semana };
+    pintarAvisoSemana(shows.semana);
     limitarFechas(shows);
     showsByKey = new Map(shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     if (movie === current && $('cinema').options.length < 2 && movie.cinemas.length) actualizarComplejos();
@@ -2479,7 +2527,8 @@
     visibleKeys = days.flatMap((d) => d.cines.flatMap((c) => c.times.map((t) => t.key)));
     const m = scan.movie;
     if (enPasos) {
-      $('out').innerHTML = `<div class="empty">Encontré ${plural(scan.shows.length, 'función', 'funciones')} de <b>${esc(m.title)}</b>. Elegí tipo de sala y forma de pago en el panel y tocá <b>Ver funciones</b>.</div>`;
+      $('out').innerHTML = `<div class="empty">Encontré ${plural(scan.shows.length, 'función', 'funciones')} de <b>${esc(m.title)}</b>. Elegí tipo de sala y forma de pago en el panel y tocá <b>Ver funciones</b>.</div>` +
+        (avisoSemana(scan.semana) ? `<div class="note">${esc(avisoSemana(scan.semana))}</div>` : '');
       pintarPasos();
       return;
     }
@@ -2494,7 +2543,8 @@
     const notes =
       (unknown.length ? `<div class="note warn"><b>Sin datos (${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió):</b> ${unknown.map(esc).join(', ')}. <button class="link" type="button" data-retry>Reintentar</button></div>` : '') +
       (missing.length ? `<div class="note"><b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}</div>` : '') +
-      (fueraRango ? `<div class="note">${fueraRango} ${fueraRango === 1 ? 'función oculta' : 'funciones ocultas'} por fecha, tipo de sala o idioma.</div>` : '');
+      (fueraRango ? `<div class="note">${fueraRango} ${fueraRango === 1 ? 'función oculta' : 'funciones ocultas'} por fecha, tipo de sala o idioma.</div>` : '') +
+      (avisoSemana(scan.semana) ? `<div class="note">${esc(avisoSemana(scan.semana))}</div>` : '');
 
     if (!days.length) {
       $('out').innerHTML = head + (fueraRango && !enFechas.length
@@ -2728,9 +2778,10 @@
   $('autoCount').addEventListener('change', () => ls.set('autoCount', $('autoCount').checked));
   { const r = ls.get('rango', {}); const hoy = iso(new Date());
     // un rango que ya pasó no sirve: se limpia
-    if (r.hasta && r.hasta < hoy) { r.desde = ''; r.hasta = ''; }
-    else if (r.desde && r.desde < hoy) r.desde = hoy;
-    $('desde').value = r.desde || ''; $('hasta').value = r.hasta || ''; $('desde').min = $('hasta').min = hoy; marcarAtajo(); }
+    const tope = semanaDe([], hoy).hasta;   // como mucho 7 días desde hoy
+    if ((r.hasta && r.hasta < hoy) || (r.desde && r.desde > tope)) { r.desde = ''; r.hasta = ''; }
+    else { if (r.desde && r.desde < hoy) r.desde = hoy; if (r.hasta && r.hasta > tope) r.hasta = tope; }
+    $('desde').value = r.desde || ''; $('hasta').value = r.hasta || ''; $('desde').min = $('hasta').min = hoy; $('desde').max = $('hasta').max = tope; marcarAtajo(); }
   $('desde').addEventListener('change', cambioRango);
   $('hasta').addEventListener('change', cambioRango);
   // tocar cualquier parte del campo abre el calendario (no solo el iconito); escribir con el teclado sigue andando
@@ -2780,14 +2831,15 @@
     let ya = scan && scan.movie.id === m.id && scan.clave === claveCache(m.id, '') && Date.now() - scan.at < GRACIA_FUNCIONES ? scan : null;
     if (!ya) { try { const d = JSON.parse(localStorage.getItem(claveCache(m.id, '')) || 'null'); if (d && Array.isArray(d.shows) && Date.now() - d.at < GRACIA_FUNCIONES) ya = d; } catch {} }
     if (ya) {
-      wiz.pre = { movieId: m.id, shows: ya.shows, done: true, n: 0, t: 0, at: ya.at, fechas: [...new Set(ya.shows.map((x) => ddmmAIso(x.date)))].sort() };
-      wiz.pre.promise = Promise.resolve(ya.shows);
+      const sh = recortarSemana(ya.shows);
+      wiz.pre = { movieId: m.id, shows: sh, done: true, n: 0, t: 0, at: ya.at, fechas: [...new Set(sh.map((x) => ddmmAIso(x.date)))].sort(), semana: sh.semana };
+      wiz.pre.promise = Promise.resolve(sh);
       return;
     }
     const pre = { movieId: m.id, shows: null, done: false, n: 0, t: 0, at: Date.now() };
     wiz.pre = pre;
     pre.promise = traerFunciones(m, '', { stale: () => wiz.pre !== pre,
-      onFechas: (f) => { pre.fechas = f; if ($('wiz').open && wiz.paso === 1) pintarAsistente(false); },
+      onFechas: (f, v) => { pre.fechas = f; pre.semana = v; if ($('wiz').open && wiz.paso === 1) pintarAsistente(false); },
       onProgress: (n, t) => {
         pre.n = n; pre.t = t;
         const el = $('wizPre'); if (el) el.textContent = `Cargando datos… ${n} de ${t}`; setBarra('wizBar', n, t);
@@ -2859,7 +2911,7 @@
     $('wizStep').textContent = `Paso ${wiz.paso + 1} de ${PASOS.length}${OPCIONAL.has(wiz.paso) ? ' · opcional' : ''}`;
     $('wizTitle').innerHTML = `<span class="sr">Paso ${wiz.paso + 1} de ${PASOS.length}: </span>${esc(PASOS[wiz.paso])}`;
     $('wizDots').innerHTML = PASOS.map((_, i) => `<i class="${i === wiz.paso ? 'on' : i < wiz.paso ? 'done' : ''}"></i>`).join('');
-    const etRango = { hoy: 'Hoy', manana: 'Mañana', finde: 'Este finde', todas: 'Toda la cartelera', otra: 'Fechas elegidas' }[wiz.rango];
+    const etRango = { hoy: 'Hoy', manana: 'Mañana', finde: 'Este finde', todas: 'Toda la semana', otra: 'Fechas elegidas' }[wiz.rango];
     $('wizResumen').innerHTML = wiz.paso === 0 ? '' : [
       m && `<button type="button" class="wchip" data-ir="0">${esc(m.title)}</button>`,
       wiz.paso > 1 && `<button type="button" class="wchip" data-ir="1">${esc(etRango)}</button>`,
@@ -2896,15 +2948,17 @@
         ? `<button type="button" class="wtile" role="radio" data-rango-w="${k}" aria-checked="${wiz.rango === k}"><b>${t}</b><span>${sub}</span></button>`
         : `<button type="button" class="wtile off" role="radio" aria-disabled="true" aria-checked="false" tabindex="-1"><b>${t}</b><span>Sin funciones</span></button>`;
       const [h] = rangoDe('hoy'), [mn] = rangoDe('manana'), [fa, fb] = rangoDe('finde');
-      const minF = fs?.[0] || iso(new Date()), maxF = fs?.[fs.length - 1] || '';
+      const semana = wiz.pre?.movieId === wiz.movie ? wiz.pre.semana : null, topeW = semana?.hasta || semanaDe([], hoyIso()).hasta;
+      const minF = fs?.[0] || hoyIso(), maxF = fs?.[fs.length - 1] || topeW;
+      const masAdelante = avisoSemana(semana) ? `<p class="wnote">${esc(avisoSemana(semana))}</p>` : '';
       const aviso = fallo ? `<p class="wnote">No pude revisar qué días tiene funciones (${esc(nombreCad())} no respondió). Elegí igual y se busca al final.</p>`
         : !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
         : !fs.length ? '<p class="wnote">Esta película todavía no tiene funciones publicadas.</p>'
         : fs[0] > iso(new Date()) ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
         : `<p class="wnote">Hay funciones hasta el <b>${fechaTxt(maxF)}</b></p>`;
-      html = aviso + `<div class="wtiles" role="radiogroup" aria-label="Fecha">
+      html = (semana?.especial ? masAdelante : aviso + masAdelante) + `<div class="wtiles" role="radiogroup" aria-label="Fecha">
           ${op('hoy', 'Hoy', fechaTxt(h))}${op('manana', 'Mañana', fechaTxt(mn))}
-          ${op('finde', 'Este finde', fa === fb ? fechaTxt(fa) : `${fechaTxt(fa)} y ${fechaTxt(fb)}`)}${op('todas', 'Toda la cartelera', 'Todas las fechas publicadas')}
+          ${op('finde', 'Este finde', fa === fb ? fechaTxt(fa) : `${fechaTxt(fa)} y ${fechaTxt(fb)}`)}${op('todas', 'Toda la semana', `Hasta el ${fechaTxt(topeW)}`)}
           ${op('otra', 'Elegir fechas', 'Desde / hasta')}
         </div>
         <div class="wdates${wiz.rango === 'otra' ? '' : ' hidden'}">

@@ -7,6 +7,15 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.28.0 — 2026-12-16
+Fechas limitadas a una semana (las carteleras cambian cada semana). Vale para el panel y el asistente.
+- Se muestran las funciones de los próximos 7 días (hoy incluido). "Todas" (en el asistente, "Toda la semana") son esos 7 días; los campos Desde / Hasta no dejan ir más allá, y un rango guardado que se pasaba se recorta.
+- Películas especiales: si una película no tiene funciones en esos 7 días pero sí más adelante, se muestran los 7 días desde su primera función, con un aviso ("Esta película no tiene funciones en los próximos 7 días. Te muestro su primera semana…").
+- Si una película tiene funciones después de la semana, se avisa en el panel, en los resultados y en el asistente ("También tiene funciones más adelante (24/12, 25/12)").
+- Movie: ya no se piden formas de pago de funciones que quedan fuera de la semana (menos consultas).
+- Debajo de Desde / Hasta, sin fecha elegida se ve el primer y el último día de la semana (antes decía "sin límite").
+- Lógica nueva `semanaDe` en el bloque core, con prueba en `test-core.mjs`.
+
 ## 2.27.0 — 2026-12-16
 Lista de funciones paginada.
 - La lista muestra 15 funciones por página, con **‹ Anterior** y **Siguiente ›** abajo y "16–30 de 80 · página 2 de 6". Vale para Por complejo, Por día y Ranking; en Ranking la numeración sigue entre páginas (la página 2 arranca en 16).

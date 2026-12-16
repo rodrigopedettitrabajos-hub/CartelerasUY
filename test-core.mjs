@@ -308,3 +308,15 @@ console.log('OK: ¿Qué hay para ver? (v2.25)');
   assert.equal(r.status, 429, 'pasado el límite: 429'); assert.equal(r.headers.get('Retry-After'), '60');
 }
 console.log('OK: intermediario de Life');
+
+// semana: 7 días desde hoy; una película especial muestra la semana de su primera función (v2.28)
+{
+  const { semanaDe } = ctx.MovieCore;
+  let v = plain(semanaDe(['2026-12-16', '2026-12-22', '2026-12-23', '2027-01-09'], '2026-12-16'));
+  assert.deepEqual(v, { desde: '2026-12-16', hasta: '2026-12-22', especial: false, despues: ['2026-12-23', '2027-01-09'] });
+  v = plain(semanaDe(['2027-01-09', '2027-01-10', '2027-01-20'], '2026-12-16'));
+  assert.deepEqual(v, { desde: '2027-01-09', hasta: '2027-01-15', especial: true, despues: ['2027-01-20'] }, 'especial: arranca en su primera función');
+  v = plain(semanaDe(['2026-12-15', '2026-12-28'], '2026-12-30'));
+  assert.deepEqual(v, { desde: '2026-12-30', hasta: '2027-01-05', especial: false, despues: [] }, 'cruza el año y descarta fechas pasadas');
+}
+console.log('OK: semana de 7 días (v2.28)');
