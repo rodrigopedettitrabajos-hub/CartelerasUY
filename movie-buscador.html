@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.4">
+<meta name="version" content="2.25.5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -56,6 +56,8 @@
   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", Roboto, Arial, sans-serif; caret-color: var(--pink-text); accent-color: var(--pink); }
   ::selection { background: var(--pink); color: var(--on-pink); }
   :focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
+  /* títulos que reciben el foco solo para que el lector de pantalla los anuncie: no son controles, sin recuadro */
+  [tabindex="-1"]:is(h1, h2, h3):focus, [tabindex="-1"]:is(h1, h2, h3):focus-visible { outline: none; }
   button { font: inherit; color: inherit; }
   svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
