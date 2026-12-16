@@ -329,3 +329,22 @@ console.log('OK: intermediario de Life');
   assert.deepEqual(v, { desde: '2026-12-30', hasta: '2027-01-05', especial: false, despues: [] }, 'cruza el año y descarta fechas pasadas');
 }
 console.log('OK: semana de 7 días (v2.28)');
+
+// Movie cuenta solo las 15 de la página; Life y Grupocine, todo lo filtrado (v2.30.5)
+{
+  const { POR_PAGINA, cortarPagina, aContarDe } = ctx.MovieCore;
+  assert.equal(POR_PAGINA, 15);
+  assert.deepEqual(plain(cortarPagina(112, 0)), [0, 15, 8, 0]);
+  assert.deepEqual(plain(cortarPagina(112, 7)), [105, 112, 8, 7], 'última página, incompleta');
+  assert.deepEqual(plain(cortarPagina(20, 5)), [15, 20, 2, 1], 'una página que ya no existe va a la última');
+  assert.deepEqual(plain(cortarPagina(0, 0)), [0, 0, 1, 0]);
+  const todas = Array.from({ length: 112 }, (_, i) => 'k' + i);
+  const [d, h] = cortarPagina(todas.length, 1), pag = todas.slice(d, h);
+  const movie = aContarDe({ id: '1' }, todas, pag);
+  assert.equal(movie.length, 15, 'Movie: nunca más de una página de compras de prueba');
+  assert.ok(movie.length <= POR_PAGINA && movie.every((k) => pag.includes(k)));
+  assert.deepEqual(plain(aContarDe({ id: '1' }, ['k3', 'k20'], ['k3', 'k99'])), ['k3'], 'Movie: solo lo de la página que sigue visible');
+  assert.equal(aContarDe({ life: true }, todas, pag).length, 112, 'Life: todo lo filtrado');
+  assert.equal(aContarDe({ grupo: true }, todas, pag).length, 112, 'Grupocine: todo lo filtrado');
+}
+console.log('OK: Movie cuenta solo la página (v2.30.5)');

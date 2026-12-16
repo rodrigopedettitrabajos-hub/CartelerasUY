@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.4">
+<meta name="version" content="2.30.5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -166,6 +166,7 @@
   .aviso .link { padding: 0 4px; font-size: inherit; }
   #wizBody > .aviso { margin: 0 0 14px; font-size: 14px; }
   #out .aviso { margin: 0 0 12px; }
+  #out .empty + .aviso { margin-top: 12px; }
   /* barrita de carga con porcentaje */
   .prog { display: inline-flex; align-items: center; gap: 8px; }
   .prog .pbar { position: relative; flex: 1 1 auto; width: 160px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
@@ -244,11 +245,11 @@
   .s.o.zA { box-shadow: inset 0 0 0 2px var(--zone-a); }
   .s.w { background: var(--seat-wheel) radial-gradient(circle, #fff 0 2px, transparent 2.5px); }
   .s.c { background: var(--seat-comp); box-shadow: inset 0 -3px 0 rgba(0,0,0,.45); }
-  .s.f.zA.mej { background: var(--zone-a); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--zone-a) 55%, transparent); }   /* las mejores: verde lleno con estrella */
-  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 9px; line-height: 1; color: #0d2a1b; }
+  .s.f.zA.mej { background: var(--zone-a); box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--zone-a); z-index: 1; }   /* las mejores: verde lleno con estrella */
+  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 1; color: #0d2a1b; }
   .s.rec { outline: 2px solid var(--strong); outline-offset: 1px; z-index: 1; }
   .s.gap { background: transparent; }
-  @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .s.mej::after { font-size: 7px; } .rn { width: 14px; } }
+  @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .s.mej::after { font-size: 9px; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats b { font-size: 20px; } .rn { width: 14px; } }
   .zt-A { color: var(--zone-a-text, var(--zone-a)); }
   .ztag { white-space: nowrap; font-size: 11px; font-weight: 600; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
   .zt-out { color: var(--text-2); }
@@ -337,7 +338,8 @@
   /* paginación de la lista de funciones (de a 15) */
   .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0 16px; }
   .pager span { color: var(--text-2); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
-  .pager .ghost { padding: 8px 14px; font-size: 13px; }
+  .pager .ghost { padding: 8px 14px; font-size: 13px; white-space: nowrap; flex: none; }
+  @container (max-width: 520px) { .pager .pgLargo { display: none; } }
   .pager .ghost:disabled { opacity: .4; cursor: not-allowed; }
   .gh h3 small { font-weight: 400; color: var(--text-2); font-size: 12px; }
   .rows li + li .frow { border-top: 1px solid var(--line); }
@@ -723,7 +725,7 @@
     <div class="prog" id="mainProg" hidden><span class="pbar" role="progressbar" aria-label="Buscando funciones" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span><span class="pct">0%</span></div>
     <div class="status" id="status" role="status" aria-live="polite"></div>
     <div class="sr" id="announce" role="status" aria-live="polite"></div>
-    <div id="out"><div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div></div>
+    <div id="out"><div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div></div>
   </section>
   <dialog id="sala" aria-labelledby="salaTitle">
   <div class="dlgHead"><h2 id="salaTitle">Sala</h2><button class="ghost" id="salaClose" type="button">Cerrar</button></div>
@@ -1114,13 +1116,22 @@
     const desde = cerca || !fs.length ? hoy : fs[0], hasta = mas(desde, 6);
     return { desde, hasta, especial: !cerca && fs.length > 0, despues: fs.filter((d) => d > hasta) };
   }
-  root.MovieCore = { semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  // Paginación de la lista: de a 15. Devuelve [desde, hasta, paginas, pagina] (la página se ajusta si ya no existe).
+  const POR_PAGINA = 15;
+  function cortarPagina(total, pagina, porPagina = POR_PAGINA) {
+    const paginas = Math.max(1, Math.ceil(total / porPagina)), p = Math.max(0, Math.min(pagina, paginas - 1));
+    return [p * porPagina, Math.min(total, (p + 1) * porPagina), paginas, p];
+  }
+  // Qué salas se cuentan. Movie: solo las de la página que se ve (cada una abre y cancela una compra, ~1 s: cientos
+  // tardarían minutos). Life y Grupocine leen el mapa sin abrir compras, así que cuentan todo lo filtrado.
+  const aContarDe = (movie, visibles, deLaPagina) => (movie?.grupo || movie?.life ? visibles : deLaPagina.filter((k) => visibles.includes(k)));
+  root.MovieCore = { POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { POR_PAGINA, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1341,6 +1352,16 @@
   function altoPanel() {
     if (mobile.matches) return panelIzq.style.removeProperty('--altoAside');
     panelIzq.style.setProperty('--altoAside', Math.round(innerHeight - Math.max(12, panelIzq.getBoundingClientRect().top) - 12) + 'px');
+    filasEnteras();
+  }
+  // los afiches ocupan solo filas enteras: se mide el lugar que deja el panel y se redondea hacia abajo
+  function filasEnteras() {
+    const g = $('movies'), mv = g.querySelector('.mv');
+    g.style.removeProperty('max-height');
+    if (mobile.matches || !mv) return;
+    const fila = mv.offsetHeight + 8, lugar = g.clientHeight - 4 + 8;   // 8 = separación entre filas, 4 = relleno
+    const filas = Math.floor(lugar / fila), total = Math.ceil(g.children.length / 3);
+    if (filas >= 1 && filas < total) g.style.maxHeight = (filas * fila - 8 + 4) + 'px';
   }
   let altoPend = 0;
   const altoLuego = () => { if (!altoPend) altoPend = requestAnimationFrame(() => { altoPend = 0; altoPanel(); }); };
@@ -1527,7 +1548,7 @@
     if (!data || typeof data.at !== 'number' || !Array.isArray(data.shows) || Date.now() - data.at > GRACIA_FUNCIONES) return false;
     if (data.salas && typeof data.salas !== 'object') data.salas = {};
     try { return restaurarDatos(data, clave); }
-    catch { try { localStorage.removeItem(clave); } catch {} scan = null; salas.clear(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; return false; }
+    catch { try { localStorage.removeItem(clave); } catch {} scan = null; salas.clear(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; return false; }
   }
   function restaurarDatos(data, clave) {
     enPasos = false;
@@ -1769,7 +1790,7 @@
       ls.set('cadena', c.dataset.cadena);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
-      $('out').innerHTML = seguir ? '<div class="empty" role="status">Cargando cartelera…</div>' : '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
+      $('out').innerHTML = seguir ? '<div class="empty" role="status">Cargando cartelera…</div>' : '<div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarAvisoSemana(null);
@@ -1801,6 +1822,7 @@
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')">
         <span class="t">${esc(m.title)}</span>
       </button>`).join('') || '<div style="color:var(--text-2);grid-column:1/-1">Sin resultados</div>';
+    altoLuego();
   }
 
   function pickMovie(id) {
@@ -1813,7 +1835,7 @@
     ls.set(K('movie'), id);
     scan = null; salas.clear(); progress(0, 0); status('');
     $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando'); pintarAvisoSemana(null);
-    $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
+    $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
     $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     if (current.cinemas.some((c) => c.id === lastCin)) $('cinema').value = lastCin;
@@ -2160,7 +2182,7 @@
       if (!shows || stale()) return;
       aplicarFunciones(movie, cinemaId, shows, avanzar);
     } catch (e) {
-      if (!stale()) { status('Error: ' + msgErr(e) + '. Tocá Buscar para reintentar.', true); progress(0, 0); $('out').innerHTML = `<div class="empty">No pude traer las funciones. Tocá <b>Buscar funciones</b> para reintentar.</div>`; }
+      if (!stale()) { status('Error: ' + msgErr(e) + '. Tocá Siguiente: buscar funciones para reintentar.', true); progress(0, 0); $('out').innerHTML = `<div class="empty">No pude traer las funciones. Tocá <b>Siguiente: buscar funciones</b> para reintentar.</div>`; }
     } finally {
       if (!stale()) setBusy(false);
     }
@@ -2697,7 +2719,8 @@
     pintarPasos();
   }
 
-  // orden: con ideales para tu grupo (más primero) → contadas sin ideales → sin contar (por fecha y hora) → sin datos
+  // orden: con ideales para tu grupo (más primero) → contadas sin ideales → sin datos → sin contar (por fecha y hora).
+  // Las que fallaron van antes de las no contadas: así no se van a la última página y su lugar no lo ocupa una sin contar.
   function claveOrden(f, qty) {
     const s = salas.get(f.key);
     const fecha = f.date.split('/').reverse().join('') + f.hour;
@@ -2705,28 +2728,26 @@
       const ide = s.r.ventaWeb ? ideales(s.r) : -1;
       return [ide >= qty ? 0 : 1, -ide, -s.r.libres, fecha];
     }
-    return [s?.st === 'err' ? 3 : 2, 0, 0, fecha];
+    return [s?.st === 'err' ? 2 : 3, 0, 0, fecha];
   }
   const cmp = (qty) => (a, b) => { const x = claveOrden(a, qty), y = claveOrden(b, qty); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
   const porFecha = (a, b) => (a.date.split('/').reverse().join('') + a.hour).localeCompare(b.date.split('/').reverse().join('') + b.hour);
 
   // ---------- Paginación: la lista se muestra de a 15 funciones ----------
-  // La página vuelve a la 1 cuando cambian las funciones de la lista (filtros, fechas, vista); el conteo de asientos no la mueve.
-  const POR_PAGINA = 15;
+  // La página vuelve a la 1 cuando cambian las funciones de la lista (filtros, fechas, vista, "Solo con…").
+  // El conteo de asientos no la mueve: la firma usa todas las funciones filtradas, no las que "Solo con…" esconde al contar.
   let pagina = 0, paginaFirma = '', paginaKeys = [];
-  // Movie cuenta solo la página que se ve (abrir una compra por sala lleva ~1 s: cientos tardarían minutos);
-  // Life y Grupocine leen varias salas a la vez sin abrir compras, así que cuentan todo lo filtrado
-  const aContar = () => (scan?.movie.grupo || scan?.movie.life ? visibleKeys : paginaKeys.filter((k) => visibleKeys.includes(k)));
+  const aContar = () => aContarDe(scan?.movie, visibleKeys, paginaKeys);
   function rangoPagina(filas) {
-    const firma = vista + '|' + filas.map((f) => f.key).sort().join(',');
+    const firma = vista + '|' + soloIdeales + '|' + [...visibleKeys].sort().join(',');
     if (firma !== paginaFirma) { paginaFirma = firma; pagina = 0; }
-    const paginas = Math.max(1, Math.ceil(filas.length / POR_PAGINA));
-    pagina = Math.min(pagina, paginas - 1);
-    return [pagina * POR_PAGINA, Math.min(filas.length, (pagina + 1) * POR_PAGINA), paginas];
+    const [desde, hasta, paginas, p] = cortarPagina(filas.length, pagina);
+    pagina = p;
+    return [desde, hasta, paginas];
   }
   const paginador = (desde, hasta, total, paginas) => paginas < 2 ? '' : `<nav class="pager" aria-label="Páginas de funciones">
       <button type="button" class="ghost" data-pag="-1"${pagina === 0 ? ' disabled' : ''}>‹ Anterior</button>
-      <span>${desde + 1}–${hasta} de ${total} · página ${pagina + 1} de ${paginas}</span>
+      <span><span class="pgLargo">${desde + 1}–${hasta} de ${total} · </span>Página ${pagina + 1} de ${paginas}</span>
       <button type="button" class="ghost" data-pag="1"${pagina >= paginas - 1 ? ' disabled' : ''}>Siguiente ›</button></nav>`;
 
   function grupos(filas, qty) {
@@ -2868,7 +2889,7 @@
     if (row) row.focus({ preventScroll: true });
     $('sala').dataset.key = '';
   });
-  $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
+  $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
     exploraCache.clear(); moviePares.clear();
     if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película

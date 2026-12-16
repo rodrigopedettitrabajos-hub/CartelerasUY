@@ -7,6 +7,16 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.30.5 — 2026-12-16
+Arreglos de la auditoría de la 2.30.4.
+- Ranking: una sala que no se pudo leer queda junto a las contadas (antes se iba a la última página y en su lugar entraba una función sin contar).
+- Con "Solo con N ideales" marcado, contar los asientos ya no te devuelve a la página 1 cuando se esconde una función.
+- Prueba nueva en `test-core.mjs`: Movie cuenta solo las 15 de la página; Life y Grupocine, todo lo filtrado (la paginación pasó al bloque core).
+- Mapa de la sala: la ★ de "Las mejores" es más grande y lleva un aro, para que no se confunda con "Ideal libre".
+- Celular: el paginador dice solo "Página 1 de 8" y los botones no se parten; los números de la sala quedan en una fila (3) o en 2 + 2 (4), sin uno suelto.
+- Computadora: la cartelera de afiches muestra solo filas enteras (antes la segunda fila quedaba cortada).
+- Espacio entre "Encontré N funciones…" y el aviso de fechas; los textos dicen "Siguiente: buscar funciones", como el botón.
+
 ## 2.30.4 — 2026-12-16
 - Resultados, parte de arriba ordenada: las vistas a la izquierda y el estado ("16 salas contadas", "Contar asientos") junto con "Solo con 2 ideales" a la derecha; la mejor opción va en un recuadro con el título en negrita (igual que "Mejor para…" en la sala) y "Sirven en todas" queda pegado debajo, sin el hueco de antes.
 - Avisos con borde parejo en todo el recuadro (sin la barra gruesa a la izquierda).
