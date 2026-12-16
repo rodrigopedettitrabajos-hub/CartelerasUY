@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.31.0 — 2026-12-16
+- La extensión **CartelerasUY – Completar** ya está en la Chrome Web Store (no listada). El cartel de arriba y el del asistente tienen el botón **Instalar (1 clic)**, que abre la tienda, y un enlace "Cómo funciona". El panel de la extensión arranca con **Instalar desde la Chrome Web Store** y 3 pasos (en Edge: "Permitir extensiones de otras tiendas").
+- La instalación a mano con el .zip ("Cargar descomprimida") queda como alternativa, plegada al final del panel.
+- Tutorial y README actualizados. La detección de la extensión instalada no cambia: la versión de la tienda es la misma 1.2.0.
+
 ## 2.30.5 — 2026-12-16
 Arreglos de la auditoría de la 2.30.4.
 - Ranking: una sala que no se pudo leer queda junto a las contadas (antes se iba a la última página y en su lugar entraba una función sin contar).

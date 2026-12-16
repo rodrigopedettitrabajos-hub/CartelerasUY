@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.5">
+<meta name="version" content="2.31.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -593,8 +593,14 @@
   .extAviso { display: flex; align-items: center; gap: 12px; margin: 12px 20px 0; padding: 12px 16px; border: 1px solid var(--pink); border-radius: 12px; background: var(--pink-tint); color: var(--text); font-size: 14px; line-height: 1.45; }
   .wizBody .extAviso { margin: 0 0 14px; }
   .extAviso .extIco { font-size: 22px; } .extAviso > div { flex: 1; min-width: 0; }
-  .extAviso .primary.chico { width: auto; margin: 0; padding: 9px 16px; white-space: nowrap; }
-  @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso .primary.chico { width: 100%; } }
+  .extAviso .primary.chico { width: auto; margin: 0; padding: 9px 16px; white-space: nowrap; display: inline-block; text-decoration: none; text-align: center; }
+  .extAviso > .extBtns { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+  .extBtns .link { font-size: 12px; }
+  .mkBtn.grande { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font-size: 15px; margin: 4px 0 2px; }
+  #extManual { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+  #extManual a { color: var(--pink-text); }
+  #extManual summary { cursor: pointer; color: var(--text-2); font-size: 13px; padding: 4px 0; }
+  @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso > .extBtns { width: 100%; } .extAviso .primary.chico { width: 100%; } }
   .tourHint { border: 1px solid var(--pink); background: var(--pink-tint); color: var(--text); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
   .tourHint b { color: var(--pink-text); } .tourHint:hover { background: var(--pink); color: var(--on-pink); } .tourHint:hover b { color: inherit; }
   @media (max-width: 700px) { .tourHint { font-size: 12px; padding: 6px 10px; order: 99; flex-basis: 100%; text-align: center; } header .meta:has(+ .tourHint:not([hidden])) { display: none; } }
@@ -650,7 +656,7 @@
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
-<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div></div>
+<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
 
 <main>
   <aside>
@@ -755,14 +761,22 @@
     <div id="extPasos">
     <h3>Instalarla (una sola vez, en Chrome o Edge de la computadora)</h3>
     <ol class="ivSteps">
-      <li><a class="mkBtn" href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/CartelerasUY-Completar.zip" download>Descargar la extensión</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
-      <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span></li>
-      <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
-      <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
+      <li><a class="mkBtn grande" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar desde la Chrome Web Store</a></li>
+      <li>En la tienda tocá <b>Agregar a Chrome</b> y confirmá con <b>Agregar extensión</b>. En Edge, primero tocá <b>Permitir extensiones de otras tiendas</b>.</li>
+      <li>Volvé acá y recargá la página.</li>
     </ol>
+    <details id="extManual">
+      <summary>Otra forma: instalarla a mano, sin la tienda</summary>
+      <ol class="ivSteps">
+        <li><a href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/CartelerasUY-Completar.zip" download>Descargar la extensión (.zip)</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
+        <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span> El navegador no deja abrirla con un enlace, por eso se copia.</li>
+        <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
+        <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
+      </ol>
+    </details>
     </div>
     <p class="hint" id="extArchivo" hidden>Estás usando el buscador como archivo de tu computadora: en <code>chrome://extensions</code>, en <b>Detalles</b> de la extensión, prendé <b>Permitir el acceso a URLs de archivo</b>. O usá la versión online.</p>
-    <p class="hint">Después recargá esta página: acá va a decir "Extensión instalada". El navegador no deja abrir <code>chrome://extensions</code> con un enlace, por eso se copia. Si un cine cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
+    <p class="hint">Después de instalarla y recargar esta página, acá va a decir "Extensión instalada". Si un cine cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
   </div>
 </dialog>
 
@@ -2562,7 +2576,7 @@
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
   // sin la extensión (en computadora) se avisa bien visible: arriba de la página, en el asistente y con el botón brillando
   const faltaExt = () => !extInstalada() && !tactil.matches;
-  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Es una sola vez y lleva 2 minutos.</div><button type="button" class="primary chico" data-mk>Cómo instalarla</button></div>`;
+  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div>`;
   if (faltaExt()) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
   if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
@@ -3333,7 +3347,7 @@
     { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
-        : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Cuando quieras, tocá este botón (arriba a la derecha) y te explico cómo: son 4 pasos.` },
+        : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón (arriba a la derecha) o Instalar en el cartel de arriba.` },
     { sel: '#tema', t: 'Claro u oscuro', d: 'Con este botón cambiás entre modo claro y oscuro. Y con Actualizar traés la cartelera de nuevo.' },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
