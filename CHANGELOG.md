@@ -7,6 +7,13 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.28.2 — 2026-12-16
+Avisos que no pasan desapercibidos.
+- Todos los avisos van en un recuadro con ícono ⚠, borde de color y lo importante en negrita: amarillo para atención, rojo para errores ("no respondió", venta online deshabilitada), gris para lo informativo (funciones ocultas por filtros).
+- Textos más cortos: "Sin funciones esta semana. Te muestro sus primeros 7 días: del … al …" y "Hay más fechas después: 24/12, 25/12".
+- En los resultados los avisos van arriba de la lista (antes quedaban al final).
+- Aplica al panel, a los resultados y al asistente.
+
 ## 2.28.1 — 2026-12-16
 - Movie: no se muestran los contenidos de "Más Cultura" (ópera y ballet grabados, marcados así en la cartelera de Movie). No aparecen en la cartelera, el asistente ni "¿Qué hay para ver?", y no se consultan. "Más Música" y los eventos especiales siguen.
 

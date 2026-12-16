@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.28.1">
+<meta name="version" content="2.28.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -142,7 +142,18 @@
   .pasoNav .primary { margin: 0; flex: 1; }
 
   .status { color: var(--text-2); min-height: 20px; margin-bottom: 10px; }
-  .status.err { color: var(--danger); }
+  .status.err { color: var(--text); background: color-mix(in srgb, var(--danger) 12%, var(--card)); border: 1px solid var(--danger); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+  /* avisos: siempre en recuadro, con ícono y lo importante en negrita, para que no pasen desapercibidos */
+  .aviso { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border: 1px solid var(--warn); border-left-width: 4px; border-radius: 8px;
+           background: color-mix(in srgb, var(--warn) 13%, var(--card)); color: var(--text); font-size: 13px; line-height: 1.45; }
+  .aviso > svg { width: 18px; height: 18px; color: var(--warn); margin-top: 1px; }
+  .aviso b { color: var(--strong); }
+  .aviso p { margin: 0; } .aviso p + p { margin-top: 4px; }
+  .aviso.peligro { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--card)); } .aviso.peligro > svg { color: var(--danger); }
+  .aviso.info { border-color: var(--border-2); background: var(--field); } .aviso.info > svg { color: var(--text-2); }
+  .aviso .link { padding: 0 4px; font-size: inherit; }
+  #wizBody > .aviso { margin: 0 0 14px; font-size: 14px; }
+  #out .aviso { margin: 0 0 12px; }
   /* barrita de carga con porcentaje */
   .prog { display: inline-flex; align-items: center; gap: 8px; }
   .prog .pbar { position: relative; flex: 1 1 auto; width: 160px; height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; }
@@ -352,7 +363,6 @@
   input[type=date].vacio:not(:focus) { color: var(--placeholder); }   /* sin fecha: "dd/mm/aaaa" apagado, como los textos de ayuda */
   .quick { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
   .quick .link[aria-pressed=true] { color: var(--strong); background: var(--pink-tint); }
-  .fnota { margin: 8px 0 0; font-size: 12px; color: var(--warn); line-height: 1.4; }
   /* explicación IV */
   dialog#ivInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
   dialog#ivInfo::backdrop { background: rgba(0,0,0,.7); }
@@ -492,6 +502,7 @@
   .wstep button svg { width: 22px; height: 22px; }
   .wstep output { min-width: 80px; text-align: center; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .wnote { color: var(--text-2); font-size: 13px; margin: 0; }
+  .wnote.aviso { color: var(--text); margin: 0 0 12px; }
   .wgroup { margin-bottom: 20px; }
   .wgh { display: flex; align-items: baseline; gap: 10px; }
   .wgh .wlbl { margin: 0 0 8px; }
@@ -590,7 +601,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
@@ -651,7 +662,7 @@
         <div class="quick" role="group" aria-label="Atajos de fecha">
           <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas" title="Los próximos 7 días">Todas</button>
         </div>
-        <p class="fnota" id="fechasNota" role="note" hidden></p>
+        <div id="fechasNota" hidden></div>
         <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
         <button class="primary" id="go" type="button" disabled>Siguiente: buscar funciones</button>
       </div>
@@ -1902,14 +1913,17 @@
   }
   // aviso de fechas: película especial (sin funciones esta semana) o funciones más adelante que todavía no se muestran
   const fechaCorta = (d) => d.slice(8) + '/' + d.slice(5, 7);
+  // recuadro de aviso: tipo "" (atención), "peligro" (error) o "info"; las líneas ya vienen en HTML
+  const aviso = (lineas, tipo = '') => `<div class="aviso${tipo ? ' ' + tipo : ''}" role="note"><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg><div>${lineas.map((l) => `<p>${l}</p>`).join('')}</div></div>`;
   function avisoSemana(v) {
     if (!v) return '';
     const lista = (fs) => fs.slice(0, 4).map(fechaCorta).join(', ') + (fs.length > 4 ? '…' : '');
-    const ini = v.especial ? `Esta película no tiene funciones en los próximos 7 días. Te muestro su primera semana: del ${fechaTxt(v.desde)} al ${fechaTxt(v.hasta)}.` : '';
-    const mas = v.despues.length ? `${v.especial ? ' ' : ''}También tiene funciones más adelante (${lista(v.despues)}); se ven cuando entran en la semana.` : '';
-    return (ini + mas).replace(/\.\./g, '.');   // las fechas cortas ya terminan en punto ("1 ene.")
+    const lineas = [];
+    if (v.especial) lineas.push(`<b>Sin funciones esta semana.</b> Te muestro sus primeros 7 días: del ${fechaTxt(v.desde)} al ${fechaTxt(v.hasta)}`);
+    if (v.despues.length) lineas.push(`<b>Hay más fechas después:</b> ${lista(v.despues)}. Aparecen cuando entren en la semana.`);
+    return lineas.length ? aviso(lineas) : '';
   }
-  function pintarAvisoSemana(v) { const t = avisoSemana(v), n = $('fechasNota'); n.textContent = t; n.hidden = !t; marcarAtajo(); }
+  function pintarAvisoSemana(v) { const t = avisoSemana(v), n = $('fechasNota'); n.innerHTML = t; n.hidden = !t; marcarAtajo(); }
   async function traerFuncionesTodas(movie, cinemaId, { stale = () => false, onProgress, onFechas } = {}) {
     if (movie.grupo) {
       let G, funcs;
@@ -2043,7 +2057,7 @@
   // muestra en el panel funciones ya traídas
   // avanzar: la búsqueda vino de «Siguiente: buscar funciones», así que se pasa sola a la pestaña Sala (o Pago)
   function aplicarFunciones(movie, cinemaId, shows, avanzar = false) {
-    if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`); $('out').innerHTML = ''; return; }
+    if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`, true); $('out').innerHTML = ''; return; }
     scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId), semana: shows.semana };
     pintarAvisoSemana(shows.semana);
     limitarFechas(shows);
@@ -2530,7 +2544,7 @@
     const m = scan.movie;
     if (enPasos) {
       $('out').innerHTML = `<div class="empty">Encontré ${plural(scan.shows.length, 'función', 'funciones')} de <b>${esc(m.title)}</b>. Elegí tipo de sala y forma de pago en el panel y tocá <b>Ver funciones</b>.</div>` +
-        (avisoSemana(scan.semana) ? `<div class="note">${esc(avisoSemana(scan.semana))}</div>` : '');
+        avisoSemana(scan.semana);
       pintarPasos();
       return;
     }
@@ -2543,15 +2557,15 @@
         <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div></div>`;
 
     const notes =
-      (unknown.length ? `<div class="note warn"><b>Sin datos (${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió):</b> ${unknown.map(esc).join(', ')}. <button class="link" type="button" data-retry>Reintentar</button></div>` : '') +
-      (missing.length ? `<div class="note"><b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}</div>` : '') +
-      (fueraRango ? `<div class="note">${fueraRango} ${fueraRango === 1 ? 'función oculta' : 'funciones ocultas'} por fecha, tipo de sala o idioma.</div>` : '') +
-      (avisoSemana(scan.semana) ? `<div class="note">${esc(avisoSemana(scan.semana))}</div>` : '');
+      (unknown.length ? aviso([`<b>Sin datos: ${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió</b> (${unknown.map(esc).join(', ')}). <button class="link" type="button" data-retry>Reintentar</button>`], 'peligro') : '') +
+      (missing.length ? aviso([`<b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}`]) : '') +
+      (fueraRango ? aviso([`<b>${plural(fueraRango, 'función oculta', 'funciones ocultas')}</b> por fecha, tipo de sala o idioma.`], 'info') : '') +
+      avisoSemana(scan.semana);
 
     if (!days.length) {
-      $('out').innerHTML = head + (fueraRango && !enFechas.length
+      $('out').innerHTML = head + notes + (fueraRango && !enFechas.length
         ? `<div class="empty">No hay funciones con esas fechas, tipo de sala o idioma. Hay ${fueraRango} ocultas por esos filtros.</div>`
-        : `<div class="empty">${selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`) + notes;
+        : `<div class="empty">${selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`);
       if (foco) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
       okPorKey = new Map(); if ($('sala').open && salas.get($('sala').dataset.key)?.st === 'ok') pintarSala($('sala').dataset.key);   // "Tu elección" sin formas de pago marcadas
       announce('No hay funciones con estos filtros.');
@@ -2595,8 +2609,9 @@
         ${comunes.length ? `<p class="common"><b>Sirven en todas:</b> ${comunes.map(esc).join(' · ')}</p>` : ''}
       </div>`;
 
-    parchar($('out'), head + toolbar + (filas.length ? grupos(filas, qty) :
-      `<div class="empty">Ninguna función contada tiene ${qty} libre${qty > 1 ? 's' : ''} en zona ideal. Desmarcá "Solo con…" para verlas todas.</div>`) + notes);
+    // los avisos van arriba de la lista, para que no pasen desapercibidos
+    parchar($('out'), head + notes + toolbar + (filas.length ? grupos(filas, qty) :
+      `<div class="empty">Ninguna función contada tiene ${qty} libre${qty > 1 ? 's' : ''} en zona ideal. Desmarcá "Solo con…" para verlas todas.</div>`));
 
     if (foco) {
       // si el control que tenía el foco cambió (Contar ↔ Detener, Reintentar…), va al equivalente o al título
@@ -2898,7 +2913,7 @@
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
         <p class="wizLbl">¿Qué querés hacer?</p>
-        ${movies.length ? '' : `<p class="wnote" role="status">No pude leer la cartelera de ${esc(nombreCad())}. Elegí otro cine o tocá Actualizar en un rato.</p>`}
+        ${movies.length ? '' : aviso([`<b>No pude leer la cartelera de ${esc(nombreCad())}.</b> Elegí otro cine o tocá Actualizar en un rato.`], 'peligro')}
         <div class="wizModo${movies.length ? '' : ' sinCartelera'}">
           <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span>Mirá todas las películas de ${esc(nombreCad())} con sus horarios de hoy y elegí desde ahí.</span></button>
           <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span>Elegí la película y te ayudo a encontrar día, horario, forma de pago y los mejores asientos.</span></button>
@@ -2952,13 +2967,13 @@
       const [h] = rangoDe('hoy'), [mn] = rangoDe('manana'), [fa, fb] = rangoDe('finde');
       const semana = wiz.pre?.movieId === wiz.movie ? wiz.pre.semana : null, topeW = semana?.hasta || semanaDe([], hoyIso()).hasta;
       const minF = fs?.[0] || hoyIso(), maxF = fs?.[fs.length - 1] || topeW;
-      const masAdelante = avisoSemana(semana) ? `<p class="wnote">${esc(avisoSemana(semana))}</p>` : '';
-      const aviso = fallo ? `<p class="wnote">No pude revisar qué días tiene funciones (${esc(nombreCad())} no respondió). Elegí igual y se busca al final.</p>`
+      const masAdelante = avisoSemana(semana);
+      const avisoF = fallo ? aviso([`<b>${esc(nombreCad())} no respondió.</b> Elegí igual y se busca al final.`], 'peligro')
         : !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
-        : !fs.length ? '<p class="wnote">Esta película todavía no tiene funciones publicadas.</p>'
+        : !fs.length ? aviso(['<b>Esta película todavía no tiene funciones publicadas.</b>'])
         : fs[0] > iso(new Date()) ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
         : `<p class="wnote">Hay funciones hasta el <b>${fechaTxt(maxF)}</b></p>`;
-      html = (semana?.especial ? masAdelante : aviso + masAdelante) + `<div class="wtiles" role="radiogroup" aria-label="Fecha">
+      html = (semana?.especial ? masAdelante : avisoF + masAdelante) + `<div class="wtiles" role="radiogroup" aria-label="Fecha">
           ${op('hoy', 'Hoy', fechaTxt(h))}${op('manana', 'Mañana', fechaTxt(mn))}
           ${op('finde', 'Este finde', fa === fb ? fechaTxt(fa) : `${fechaTxt(fa)} y ${fechaTxt(fb)}`)}${op('todas', 'Toda la semana', `Hasta el ${fechaTxt(topeW)}`)}
           ${op('otra', 'Elegir fechas', 'Desde / hasta')}
@@ -3038,8 +3053,8 @@
     if (!wiz.pre?.done) return `<div class="wload"><span id="wizPre">Cargando datos${wiz.pre?.t ? `… ${wiz.pre.n} de ${wiz.pre.t}` : '…'}</span>${barra('wizBar', wiz.pre?.n || 0, wiz.pre?.t || 0, 'Trayendo funciones')}
       <p class="wnote">Estoy trayendo las salas y formas de pago de esta película. Podés esperar unos segundos o tocar Siguiente: se usan todas.</p></div>`;
     const cs = candidatas();
-    if (wiz.pre?.done && !wiz.pre.shows) return `<p class="wnote">${esc(nombreCad())} no respondió, así que todavía no sé qué salas y formas de pago hay. Tocá Siguiente para intentar de nuevo al buscar.</p>`;
-    if (!cs.length) return `<p class="wnote">No encontré funciones con lo elegido. Tocá Siguiente para buscar igual, o volvé a cambiar la fecha o el complejo.</p>`;
+    if (wiz.pre?.done && !wiz.pre.shows) return `<p class="wnote aviso peligro">${esc(nombreCad())} no respondió, así que todavía no sé qué salas y formas de pago hay. Tocá Siguiente para intentar de nuevo al buscar.</p>`;
+    if (!cs.length) return `<p class="wnote aviso">No encontré funciones con lo elegido. Tocá Siguiente para buscar igual, o volvé a cambiar la fecha o el complejo.</p>`;
     const tipos = new Map(), idiomas = new Map();
     for (const x of cs) { const t = tipoSala(x.fmt); tipos.set(t.tipo, (tipos.get(t.tipo) || 0) + 1); if (t.idioma) idiomas.set(t.idioma, (idiomas.get(t.idioma) || 0) + 1); }
     const tope = topes(cs), nombres = [...tope.keys()].sort((a, b) => a.localeCompare(b, 'es'));
