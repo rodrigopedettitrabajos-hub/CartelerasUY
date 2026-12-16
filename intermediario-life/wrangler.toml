@@ -1,0 +1,16 @@
+# Configuración del intermediario de Life en Cloudflare Workers (worker "life-buscador").
+# Publicar desde esta carpeta con: npx wrangler deploy   (pide iniciar sesión en Cloudflare la primera vez)
+name = "life-buscador"
+main = "worker.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+# Límite por persona: hasta 300 consultas por minuto por IP (contar las salas de una película grande
+# pide decenas de mapas, así que el uso normal queda muy por debajo). Es aproximado y por región.
+[[ratelimits]]
+name = "LIMITE"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 300
+  period = 60
