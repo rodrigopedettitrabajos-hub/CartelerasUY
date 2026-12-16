@@ -242,3 +242,52 @@ console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
   assert.equal(enHorario(movie, { dia: '2026-12-16', ahora: Date.UTC(2026, 11, 16, 23, 35) }), true, 'empezada hace 5 min: entra');
 }
 console.log('OK: ¿Qué hay para ver? (v2.25)');
+
+// Intermediario de Life (intermediario-life/worker.js): solo mapas de funciones reales y límite por IP
+{
+  const ID = '0a1b2c3d-1111-2222-3333-444455556666', OTRO = 'ffffffff-1111-2222-3333-444455556666';
+  const pedidos = [];
+  let lifeCae = false;
+  globalThis.fetch = async (u) => {
+    pedidos.push(String(u).replace('https://www.lifecinemas.com.uy', ''));
+    if (lifeCae) return new Response('error', { status: 500 });
+    if (String(u).endsWith('/api/movie')) return Response.json({ success: true, data: [{ name: 'Peli', schedules: [{ id: ID }] }] });
+    return Response.json({ success: true, data: { seats: [] } });
+  };
+  let n = 0;
+  const nuevo = async () => (await import(`./intermediario-life/worker.js?v=${++n}`)).default;
+  const pedir = (w, path, env, ip = '1.1.1.1') => w.fetch(new Request('https://x.workers.dev' + path, { headers: { 'CF-Connecting-IP': ip, Origin: 'https://rodrigopedettitrabajos-hub.github.io' } }), env);
+
+  let w = await nuevo();
+  let r = await pedir(w, `/api/seat/schedule/${ID}`);
+  assert.equal(r.status, 200, 'mapa de una función de la cartelera: pasa');
+  assert.equal(r.headers.get('Cache-Control'), 'public, max-age=20');
+  assert.deepEqual(pedidos, ['/api/movie', `/api/seat/schedule/${ID}`]);
+  pedidos.length = 0;
+  r = await pedir(w, `/api/seat/schedule/${OTRO}`);
+  assert.equal(r.status, 400, 'id inventado: se corta (400, no 404, para que el buscador no apague los mapas)');
+  assert.ok(!pedidos.some((p) => p.includes(OTRO)), 'el id inventado nunca llega a Life');
+  pedidos.length = 0;
+  for (let i = 0; i < 5; i++) await pedir(w, `/api/seat/schedule/${OTRO}`);
+  assert.equal(pedidos.length, 0, 'ids inventados seguidos no vuelven a leer la cartelera (hasta 20 s)');
+  assert.equal((await pedir(w, '/api/otra')).status, 404, 'otras rutas: no permitido');
+  assert.equal((await pedir(w, '/api/movie')).status, 200, 'cartelera: pasa');
+
+  w = await nuevo(); lifeCae = true;
+  r = await pedir(w, `/api/seat/schedule/${ID}`);
+  assert.equal(r.status, 503, 'sin cartelera no se puede revisar: no pasa');
+  r = await pedir(w, '/api/movie');
+  assert.equal(r.status, 500); assert.equal(r.headers.get('Cache-Control'), null, 'un error de Life no se guarda en el navegador');
+  lifeCae = false;
+
+  r = await w.fetch(new Request('https://x.workers.dev/api/movie', { headers: { Origin: 'null' } }));
+  assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://rodrigopedettitrabajos-hub.github.io', 'el origen null ya no se acepta');
+
+  let usados = 0;
+  const env = { LIMITE: { limit: async ({ key }) => { assert.equal(key, '9.9.9.9'); return { success: ++usados <= 2 }; } } };
+  assert.equal((await pedir(w, '/api/movie', env, '9.9.9.9')).status, 200);
+  assert.equal((await pedir(w, '/api/movie', env, '9.9.9.9')).status, 200);
+  r = await pedir(w, '/api/movie', env, '9.9.9.9');
+  assert.equal(r.status, 429, 'pasado el límite: 429'); assert.equal(r.headers.get('Retry-After'), '60');
+}
+console.log('OK: intermediario de Life');
