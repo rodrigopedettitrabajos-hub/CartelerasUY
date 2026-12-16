@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.1 — 2026-12-16
+- "¿Qué hay para ver?" queda elegido al cambiar de cadena: pasás a la cartelera de Life o Grupocine (o volvés a Movie) sin salir de la vista, con el mismo día y horario.
+
 ## 2.25.0 — 2026-12-16
 Arreglos de las auditorías (código y diseño) de "¿Qué hay para ver?":
 - De noche, si Movie cerró la venta online, lo dice (antes: "No hay funciones ese día").

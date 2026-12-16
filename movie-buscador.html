@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.0">
+<meta name="version" content="2.25.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1529,10 +1529,11 @@
     const c = e.target.closest('[data-cadena]');
     if (c && c.dataset.cadena !== cadena()) {
       const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
+      const seguir = explora && { dia: explora.dia, desde: explora.desde };   // estaba en "¿Qué hay para ver?": sigue ahí con la otra cadena
       ls.set('cadena', c.dataset.cadena);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
-      $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
+      $('out').innerHTML = seguir ? '<div class="empty" role="status">Cargando cartelera…</div>' : '<div class="empty">Elegí una película y tocá <b>Buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
@@ -1541,6 +1542,7 @@
       const cad = c.dataset.cadena;
       if (enWiz) cargarWizSel();
       loadMovies().then(() => {
+        if (seguir && cad === cadena() && !current && !explora) abrirExplora(seguir);
         if (cad !== cadena() || !$('wiz').open || wiz.paso !== 0) return;
         pintarAsistente(false);
         if (enWiz) $('wizBody').querySelector(`[data-cadena="${cad}"]`)?.focus();   // el foco vuelve al botón tocado
@@ -1616,7 +1618,7 @@
     return unicos;
   }
   const complejosCadena = () => { const t = new Map(); movies.forEach((m) => m.cinemas.forEach((c) => t.set(String(c.id), c.name))); return [...t].sort((a, b) => a[1].localeCompare(b[1], 'es')); };
-  function abrirExplora() {
+  function abrirExplora(previo = null) {
     if (!movies.length) return;
     searchId++; countId++; counting = null; scan = null; salas.clear(); current = null;
     if ($('sala').open) $('sala').close();
@@ -1626,7 +1628,7 @@
     const cines = complejosCadena(), guardado = String(ls.get(K('cinema'), '') || '');
     // en Movie conviene un complejo (con "Todos" son muchas más consultas)
     const cine = cines.some(([id]) => id === guardado) ? guardado : cadena() === 'movie' && cines.length ? cines[0][0] : '';
-    explora = { dia: iso(new Date()), desde: 'ahora', cine };
+    explora = { dia: previo?.dia || iso(new Date()), desde: previo ? previo.desde : 'ahora', cine };
     document.querySelector('main').classList.add('explorando');
     pintarExplora();
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
@@ -2459,7 +2461,7 @@
   $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (b) pickMovie(b.dataset.id); });
   $('filter').addEventListener('input', renderMovies);
   $('go').addEventListener('click', () => { if (!ocupado) search(); });
-  $('queVer').addEventListener('click', abrirExplora);
+  $('queVer').addEventListener('click', () => abrirExplora());
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-wiz-buscar]')) { wiz.inicio = false; return pintarAsistente(); }
     if (!e.target.closest('[data-wiz-quever]')) return;
