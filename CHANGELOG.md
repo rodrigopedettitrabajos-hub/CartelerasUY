@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.30.1 — 2026-12-16
+- Ranking: las mejores tienen además el fondo verde suave y la etiqueta "★ Mejor" al lado de la hora.
+- Computadora: el panel de la izquierda entra entero en la pantalla, así los filtros y "Siguiente: buscar funciones" se ven sin bajar. La cartelera de afiches (3 columnas) se achica lo que haga falta y se desplaza adentro; si hay lugar muestra 2 filas. Los títulos de los afiches van en una línea (el nombre completo aparece al pasar el mouse) y el rótulo "Película publicada" ya no ocupa lugar.
+
 ## 2.30.0 — 2026-12-16
 - Resultados: el orden de las vistas es **Ranking mejores lugares**, Por complejo, Por día, y el Ranking viene elegido por defecto.
 - Ranking: "las mejores" (las que igualan a la primera en ideales y libres) se marcan con el número en verde y una barra verde a la izquierda, y el título dice "Las 2 mejores en verde". Si todas las contadas son iguales no se marca ninguna, porque no hay nada que destacar (antes las 3 primeras siempre iban en verde).

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.30.0">
+<meta name="version" content="2.30.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -89,9 +89,21 @@
   ::placeholder { color: var(--placeholder); }
 
   .movies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 430px; overflow-y: auto; margin-top: 10px; padding: 2px 4px 2px 2px; }
-  /* se ven 2 filas de afiches (y un poquito de la tercera, para que se note que hay más): los filtros quedan más arriba */
+  /* 3 columnas por 2 filas de afiches; el resto se ve desplazando. En computadora se achica más si hace falta para que los filtros entren enteros */
   aside .panel:has(> .movies) { container-type: inline-size; }
-  @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 41px) + 8px + 4px + 18px); } }
+  @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 41px) + 8px + 4px); } }
+  @media (min-width: 861px) {
+    /* el panel de la izquierda entra entero en la pantalla: --altoAside lo calcula el JS (alto de la ventana menos lo de arriba) */
+    main > aside:not(#salaVacia) { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: var(--altoAside, none); }
+    main > aside .panel:has(> .movies) { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
+    main > aside .panel:has(> .movies) > * { flex: none; }
+    main > aside .panel > .movies { flex: 1 1 auto; min-height: 96px; grid-auto-rows: max-content; }
+    #filtros { flex: none; }
+    /* más lugar para los afiches: título de una línea (el nombre completo queda en el title) y sin el rótulo de arriba */
+    main > aside .mv .t { -webkit-line-clamp: 1; height: 1.3em; }
+    @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 27px) + 8px + 4px); } }
+    #mvTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
   .mv { all: unset; cursor: pointer; border-radius: 7px; overflow: hidden; border: 2px solid transparent; background: var(--poster); position: relative; display: block; }
   .mv:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
   .mv img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: var(--poster); }
@@ -338,7 +350,9 @@
   .ibar i { display: block; height: 100%; background: var(--zone-a); }
   .rank { width: 26px; height: 26px; border-radius: 50%; background: var(--pink-tint); color: var(--strong); font-weight: 700; display: grid; place-items: center; font-size: 12px; }
   .rank.top { background: var(--zone-a); color: #0d2a1b; }
-  .frow.mejor { box-shadow: inset 4px 0 0 var(--zone-a); }
+  .frow.mejor { box-shadow: inset 4px 0 0 var(--zone-a); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
+  .tagMejor { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 9px; background: var(--zone-a); color: #0d2a1b; font-size: 10px; font-weight: 700; line-height: 1.5; font-style: normal; text-transform: uppercase; letter-spacing: .4px; vertical-align: 2px; }
+  html[data-tema=claro] .tagMejor { color: #ffffff; }
   .mejoresTxt { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }   /* las mejores del ranking (solo si se destacan) */
   .toolbar .common { margin: 0; font-size: 12px; color: var(--text-2); }
   .toolbar .common b { color: var(--text); font-weight: 600; }
@@ -1286,6 +1300,19 @@
   let visibleKeys = [];
   let pasoActual = 'cuando';   // pestaña del panel de filtros: cuando, sala o pago
   let enPasos = false;          // ya se buscó pero todavía se están eligiendo sala y pago: la lista espera a «Ver funciones»
+  // ---------- Computadora: el panel de la izquierda entra entero en la pantalla ----------
+  // (la cartelera de afiches se achica y se desplaza adentro; así Buscar y los filtros siempre se ven sin bajar)
+  const panelIzq = document.querySelector('main > aside:not(#salaVacia)');
+  function altoPanel() {
+    if (mobile.matches) return panelIzq.style.removeProperty('--altoAside');
+    panelIzq.style.setProperty('--altoAside', Math.round(innerHeight - Math.max(12, panelIzq.getBoundingClientRect().top) - 12) + 'px');
+  }
+  let altoPend = 0;
+  const altoLuego = () => { if (!altoPend) altoPend = requestAnimationFrame(() => { altoPend = 0; altoPanel(); }); };
+  addEventListener('resize', altoLuego); addEventListener('scroll', altoLuego, { passive: true }); mobile.addEventListener?.('change', altoLuego);
+  new ResizeObserver(altoLuego).observe(document.body);   // el cartel de la extensión aparece o se va
+  altoPanel();
+
   // ---------- Filtros en 3 pasos: pestañas Cuándo / Sala / Pago con Anterior y Siguiente ----------
   // Sala y Pago se habilitan cuando hay funciones, porque sus opciones salen de lo que se encontró.
   // salaBox y payBox llevan la clase "hidden" cuando no hay nada para elegir (un solo tipo e idioma, o Life, que no publica formas de pago).
@@ -1734,7 +1761,7 @@
   function renderMovies() {
     const q = $('filter').value.trim().toLowerCase();
     $('movies').innerHTML = movies.filter((m) => !q || m.title.toLowerCase().includes(q)).map((m) => `
-      <button type="button" class="mv" data-id="${esc(m.id)}" aria-pressed="${current?.id === m.id}">
+      <button type="button" class="mv" data-id="${esc(m.id)}" title="${esc(m.title)}" aria-pressed="${current?.id === m.id}">
         ${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')">
         <span class="t">${esc(m.title)}</span>
@@ -2714,7 +2741,7 @@
     const lugar = [conDia ? `${wd.slice(0, 3)} ${num}` : '', conCine ? f.cinema.replace(/^(Movie|Life|Grupocine) /, '') : ''].filter(Boolean).join(' · ');
     return `<li><button type="button" class="frow${apagada ? ' off' : ''}${mejor ? ' mejor' : ''}" data-key="${esc(f.key)}">
       ${rank ? `<span class="rank${mejor ? ' top' : ''}" ${mejor ? 'title="De las mejores"' : ''}>${rank}</span>` : ''}
-      <span class="c-h"><b>${esc(f.hour)}</b>${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
+      <span class="c-h"><b>${esc(f.hour)}</b>${mejor ? '<em class="tagMejor">★ Mejor</em>' : ''}${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
       <span class="c-i">${esc(f.fmt)}${f.screen ? ' · Sala ' + esc(f.screen) : ''}${f.otras.length ? `<span class="x" title="${esc(f.otras.join(' · '))}">+ ${f.otras.map(esc).join(' · ')}</span>` : ''}</span>
       ${dyn(f.key, qty)}
       <span class="c-go" aria-hidden="true">Ver sala <svg class="i"><use href="#i-arrow"/></svg></span><span class="sr">, ${esc(f.day)}, ${esc(f.cinema)}. Ver sala</span>
