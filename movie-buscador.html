@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.28.2">
+<meta name="version" content="2.29.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2219,7 +2219,7 @@
   async function contarTodas() {
     if (scan?.movie.life && !lifeMapa) return;   // sin mapas de Life: ya trae los lugares libres
     const id = ++countId;
-    const keys = visibleKeys.filter(sinContar);
+    const keys = aContar().filter(sinContar);
     counting = { done: 0, total: keys.length };
     countMsg = '';
     render();
@@ -2585,8 +2585,12 @@
     const conIdeales = (k) => { const s = salas.get(k); return s?.st !== 'ok' || (s.r.ventaWeb && ideales(s.r) >= qty); };
     const ocultos = soloIdeales ? filas.filter((f) => !conIdeales(f.key)).length : 0;
     if (soloIdeales) filas = filas.filter((f) => conIdeales(f.key));
+    // la lista se arma antes que la barra: así se sabe qué funciones tiene la página (Movie cuenta solo esas)
+    const cuerpo = filas.length ? grupos(filas, qty) :
+      `<div class="empty">Ninguna función contada tiene ${qty} libre${qty > 1 ? 's' : ''} en zona ideal. Desmarcá "Solo con…" para verlas todas.</div>`;
+    if (!filas.length) paginaKeys = [];
 
-    const pending = visibleKeys.filter(sinContar).length;
+    const pending = aContar().filter(sinContar).length;
     const contadas = visibleKeys.filter((k) => salas.get(k)?.st === 'ok').length;
     const lifeSimple = m.life && !lifeMapa;
     const accion = lifeSimple ? `<span class="done">Lugares libres según Life</span>` : counting
@@ -2596,7 +2600,7 @@
     const linea = lifeSimple ? (resumenMejor() || 'Life publica cuántos lugares quedan en cada función; el mapa se ve en su web.') : counting ? (m.grupo || m.life ? 'Leyendo varias salas a la vez. Podés ir abriendo horarios mientras tanto.' : 'Leyendo las salas de a una. Podés ir abriendo horarios mientras tanto.')
       : salas.size ? (resumenMejor() || countMsg)
       : m.grupo || m.life ? `Contar asientos lee el mapa de cada sala. En ${m.life ? 'Life' : 'Grupocine'} no hace falta abrir compras.`
-      : 'Contar asientos abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.';
+      : 'Contar asientos abre y cancela una compra de 1 entrada por función, de a una, solo para las 15 de esta página. No se paga nada.';
     const toolbar = `<div class="toolbar">
         <div class="tb1">
           <div class="seg" role="group" aria-label="Ordenar">
@@ -2610,8 +2614,7 @@
       </div>`;
 
     // los avisos van arriba de la lista, para que no pasen desapercibidos
-    parchar($('out'), head + notes + toolbar + (filas.length ? grupos(filas, qty) :
-      `<div class="empty">Ninguna función contada tiene ${qty} libre${qty > 1 ? 's' : ''} en zona ideal. Desmarcá "Solo con…" para verlas todas.</div>`));
+    parchar($('out'), head + notes + toolbar + cuerpo);
 
     if (foco) {
       // si el control que tenía el foco cambió (Contar ↔ Detener, Reintentar…), va al equivalente o al título
@@ -2642,7 +2645,10 @@
   // ---------- Paginación: la lista se muestra de a 15 funciones ----------
   // La página vuelve a la 1 cuando cambian las funciones de la lista (filtros, fechas, vista); el conteo de asientos no la mueve.
   const POR_PAGINA = 15;
-  let pagina = 0, paginaFirma = '';
+  let pagina = 0, paginaFirma = '', paginaKeys = [];
+  // Movie cuenta solo la página que se ve (abrir una compra por sala lleva ~1 s: cientos tardarían minutos);
+  // Life y Grupocine leen varias salas a la vez sin abrir compras, así que cuentan todo lo filtrado
+  const aContar = () => (scan?.movie.grupo || scan?.movie.life ? visibleKeys : paginaKeys.filter((k) => visibleKeys.includes(k)));
   function rangoPagina(filas) {
     const firma = vista + '|' + filas.map((f) => f.key).sort().join(',');
     if (firma !== paginaFirma) { paginaFirma = firma; pagina = 0; }
@@ -2660,6 +2666,7 @@
     if (vista === 'ranking') {
       const l = [...filas].sort(cmp(qty));
       const [desde, hasta, paginas] = rangoPagina(l);
+      paginaKeys = l.slice(desde, hasta).map((f) => f.key);
       return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${l.filter(contado).length} de ${l.length} contadas</span></div>
         <ol class="rows" start="${desde + 1}">${l.slice(desde, hasta).map((f, j) => fila(f, qty, { rank: contado(f) ? desde + j + 1 : null, conCine: true, conDia: true })).join('')}</ol></section>` + paginador(desde, hasta, l.length, paginas);
     }
@@ -2677,6 +2684,7 @@
     // la página corta la lista en orden; un grupo partido entre dos páginas repite su título con "(sigue)"
     const enOrden = lista.flatMap((g) => g.l.map((f, i) => ({ g, f, i })));
     const [desde, hasta, paginas] = rangoPagina(enOrden.map((x) => x.f));
+    paginaKeys = enOrden.slice(desde, hasta).map((x) => x.f.key);
     const trozos = [];
     for (const x of enOrden.slice(desde, hasta)) { const t = trozos[trozos.length - 1]; if (t && t.g === x.g) t.filas.push(x.f); else trozos.push({ g: x.g, filas: [x.f], sigue: x.i > 0 }); }
 
@@ -2762,6 +2770,7 @@
       $('resultsArea').scrollIntoView({ block: 'start', behavior: reduced.matches ? 'auto' : 'smooth' });
       $('out').querySelector('.head h2')?.focus({ preventScroll: true });
       announce(`Página ${pagina + 1}`);
+      if (!scan.movie.grupo && !scan.movie.life && $('autoCount').checked && aContar().some(sinContar)) contarTodas();
       return;
     }
     const t = e.target.closest('button.frow');

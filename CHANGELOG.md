@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.29.0 — 2026-12-16
+- Movie: "Contar asientos" y "Mostrar mejores asientos" cuentan solo las 15 funciones de la página que estás viendo (cada sala de Movie lleva ~1 s porque abre y cancela una compra de prueba; cientos tardaban minutos). Al pasar de página, si "Mostrar mejores asientos" está marcado, se cuentan las 15 nuevas. El Ranking ordena lo que ya se contó.
+- Life y Grupocine siguen contando todo lo filtrado (leen varias salas a la vez, sin abrir compras).
+
 ## 2.28.2 — 2026-12-16
 Avisos que no pasan desapercibidos.
 - Todos los avisos van en un recuadro con ícono ⚠, borde de color y lo importante en negrita: amarillo para atención, rojo para errores ("no respondió", venta online deshabilitada), gris para lo informativo (funciones ocultas por filtros).
