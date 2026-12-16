@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.3">
+<meta name="version" content="2.25.4">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -417,7 +417,8 @@
   .wizMovies { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
   .wizModo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
   .wizModo button { display: grid; gap: 6px; align-content: start; text-align: left; padding: 20px; border-radius: 12px; border: 1px solid var(--border-2); background: var(--field); color: var(--text); cursor: pointer; min-height: 132px; }
-  .wizModo button:hover { border-color: var(--pink-text); background: var(--pink-tint); }
+  .wizModo button:hover:not(:disabled) { border-color: var(--pink-text); background: var(--pink-tint); }
+  .wizModo button:disabled { opacity: .55; cursor: progress; }   /* cargando la cartelera de otra cadena */
   .wizModo button:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
   .wizModo .ico { font-size: 26px; line-height: 1; }
   .wizModo b { font-size: 18px; color: var(--strong); }
@@ -1550,7 +1551,16 @@
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden');
       announce('Cadena: ' + ({ life: 'Life Cinemas', grupo: 'Grupocine' }[c.dataset.cadena] || 'Movie'));
-      if ($('wiz').open) { wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; const sel = $('wizBody').querySelector('.seg.cadena'); marcarCadena(); $('wizBody').innerHTML = (sel ? sel.outerHTML : '') + '<p class="wnote" role="status">Cargando cartelera…</p>'; $('wizBody').querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena())); $('wizBody').querySelector(`[data-cadena="${c.dataset.cadena}"]`)?.focus(); }
+      if ($('wiz').open) {   // mientras carga, lo que está arriba y los botones de cine no se mueven (sin saltos)
+        wiz.movie = null; wiz.cinema = ''; wiz.paso = 0; marcarCadena();
+        const body = $('wizBody'), sel = body.querySelector('.seg.cadena');
+        body.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
+        const modo = wiz.inicio && body.querySelector('.wizModo');
+        if (modo) { modo.setAttribute('aria-busy', 'true'); modo.querySelectorAll('button').forEach((b) => { b.disabled = true; }); }
+        else if (sel) { while (sel.nextSibling) sel.nextSibling.remove(); sel.insertAdjacentHTML('afterend', '<p class="wnote" role="status">Cargando cartelera…</p>'); }
+        else body.innerHTML = '<p class="wnote" role="status">Cargando cartelera…</p>';
+        body.querySelector(`[data-cadena="${c.dataset.cadena}"]`)?.focus();
+      }
       const cad = c.dataset.cadena;
       if (enWiz) cargarWizSel();
       loadMovies().then(() => {
@@ -2610,7 +2620,7 @@
   function abrirAsistente() {
     if (!movies.length) { status(/^Cargando/.test($('meta').textContent) ? `Todavía estoy cargando la cartelera de ${nombreCad()}. Esperá unos segundos y probá de nuevo.` : `Todavía no pude leer la cartelera de ${nombreCad()}. Tocá Actualizar y probá de nuevo.`, !/^Cargando/.test($('meta').textContent)); return; }
     Object.assign(wiz, { inicio: true, pasoPintado: 0, bloqueo: 0, paso: 0, movie: current?.id || null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
-      rango: 'todas', desde: $('desde').value, hasta: $('hasta').value });
+      rango: 'todas', desde: rangoTemporal ? rangoTemporal.desde : $('desde').value, hasta: rangoTemporal ? rangoTemporal.hasta : $('hasta').value });   // tu rango guardado, no el día que dejó "¿Qué hay para ver?"
     for (const t of ['hoy', 'manana', 'finde', 'todas']) { const [a, b] = rangoDe(t); if (a === wiz.desde && b === wiz.hasta) wiz.rango = t; }
     if (wiz.rango === 'todas' && (wiz.desde || wiz.hasta)) wiz.rango = 'otra';
     // paso 4: todo arranca desmarcado; marcar algo filtra, no marcar nada = todas

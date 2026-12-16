@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.4 — 2026-12-16
+- Asistente: al cambiar de cine mientras carga, los botones de "¿En qué cine?" y lo de arriba ya no se mueven (antes la pantalla se vaciaba un instante y volvía); las opciones quedan atenuadas hasta que termina de cargar.
+- Asistente: arranca con tu rango de fechas guardado, no con el día que dejó un horario de "¿Qué hay para ver?" (auditoría).
+
 ## 2.25.3 — 2026-12-16
 - Fechas "Desde" y "Hasta" con el mismo diseño que el resto del panel: fondo, borde, esquinas, letra y altura iguales a Complejo y Entradas (38 px); el calendario sigue el tema claro/oscuro; sin fecha, "dd/mm/aaaa" se ve apagado; tocar cualquier parte del campo abre el calendario.
 
