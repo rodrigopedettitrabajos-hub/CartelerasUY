@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.28.1 — 2026-12-16
+- Movie: no se muestran los contenidos de "Más Cultura" (ópera y ballet grabados, marcados así en la cartelera de Movie). No aparecen en la cartelera, el asistente ni "¿Qué hay para ver?", y no se consultan. "Más Música" y los eventos especiales siguen.
+
 ## 2.28.0 — 2026-12-16
 Fechas limitadas a una semana (las carteleras cambian cada semana). Vale para el panel y el asistente.
 - Se muestran las funciones de los próximos 7 días (hoy incluido). "Todas" (en el asistente, "Toda la semana") son esos 7 días; los campos Desde / Hasta no dejan ir más allá, y un rango guardado que se pasaba se recorta.

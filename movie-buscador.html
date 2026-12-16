@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.28.0">
+<meta name="version" content="2.28.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1474,6 +1474,8 @@
   let vista = ls.get('vista', 'complejo');   // complejo | dia | ranking
 
   // La CORS de la API depende del caché: cada pedido lleva un parámetro único y se reintenta.
+  // Movie: lo de "Más Cultura" (ópera y ballet grabados) no es cine: no se muestra en ningún lado
+  const esMasCultura = (stripe) => /^m[aá]s\s*cultura$/i.test(String(stripe || '').trim());
   async function api(path, params = {}, tries = 2) {
     let lastErr;
     for (let i = 0; i < tries; i++) {
@@ -1575,7 +1577,7 @@
       const bb = await api('billboard/cinema/weekly');
       if (viejo()) return;
       if (!Array.isArray(bb?.items)) throw new Error('cartelera rara');
-      movies = bb.items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim()).map((c) => ({
+      movies = bb.items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim() && !esMasCultura(c.stripe)).map((c) => ({
         id: String(c.id), title: c.title, poster: c.posterUrl, slug: c.urlSlug,
         tag: c.isPreSale ? 'Preventa' : (c.stripe || ''),
         genre: c.genre, rating: c.ratingAlt, duration: c.duration,
@@ -1586,7 +1588,7 @@
       try {   // plan B: lista simple, sin afiches
         const list = await api('shows/content/weekly/list', { showType: 1 });
         if (viejo()) return;
-        movies = (Array.isArray(list) ? list : []).filter((m) => m && m.id != null && typeof m.name === 'string').map((m) => ({ id: String(m.id), title: m.name, tag: m.stripe || '', cinemas: [] }));
+        movies = (Array.isArray(list) ? list : []).filter((m) => m && m.id != null && typeof m.name === 'string' && !esMasCultura(m.stripe)).map((m) => ({ id: String(m.id), title: m.name, tag: m.stripe || '', cinemas: [] }));
       } catch (e2) {
         if (viejo()) return;
         $('meta').textContent = 'No se pudo leer la cartelera';
