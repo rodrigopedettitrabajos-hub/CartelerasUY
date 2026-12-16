@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.31.1 — 2026-12-16
+- Fechas escritas con el teclado (por ejemplo 20122026) en Desde/Hasta y en el asistente: ya no se rompen mientras escribís el año. El navegador avisaba un cambio por cada cifra (año 0002, 0020…) y la página lo corregía en medio de la escritura; ahora espera a que termines o salgas del campo.
+- Una fecha escrita fuera de los días que se pueden elegir (por ejemplo 01/12 o 29/12) se lleva al primer o último día permitido, con un aviso a la vista debajo de las fechas. Antes el navegador la dejaba pasar al escribirla.
+
 ## 2.31.0 — 2026-12-16
 - La extensión **CartelerasUY – Completar** ya está en la Chrome Web Store (no listada). El cartel de arriba y el del asistente tienen el botón **Instalar (1 clic)**, que abre la tienda, y un enlace "Cómo funciona". El panel de la extensión arranca con **Instalar desde la Chrome Web Store** y 3 pasos (en Edge: "Permitir extensiones de otras tiendas").
 - La instalación a mano con el .zip ("Cargar descomprimida") queda como alternativa, plegada al final del panel.

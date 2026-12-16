@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.31.0">
+<meta name="version" content="2.31.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -701,6 +701,7 @@
         <div class="quick" role="group" aria-label="Atajos de fecha">
           <button type="button" class="link" data-rango="hoy">Hoy</button><button type="button" class="link" data-rango="manana">Mañana</button><button type="button" class="link" data-rango="finde">Finde</button><button type="button" class="link" data-rango="todas" title="Los próximos 7 días">Todas</button>
         </div>
+        <div id="fechasAjuste" hidden></div>
         <div id="fechasNota" hidden></div>
         <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
         <button class="primary" id="go" type="button" disabled>Siguiente: buscar funciones</button>
@@ -1479,7 +1480,7 @@
     if (tipo === 'finde') return w === 0 ? [mas(0), mas(0)] : [mas(6 - w), mas(7 - w)];
     return ['', ''];
   }
-  function atajo(tipo) { [$('desde').value, $('hasta').value] = rangoDe(tipo); cambioRango(); }
+  function atajo(tipo) { [$('desde').value, $('hasta').value] = rangoDe(tipo); $('fechasAjuste').hidden = true; cambioRango(); }
   const fechaTxt = (v) => { if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString('es-UY', { weekday: 'short', day: 'numeric', month: 'short' }); };
   // límites de fecha del panel según los días que tiene la película buscada
   function limitarFechas(shows) {
@@ -1495,7 +1496,9 @@
     });
   }
   const marcarVacios = () => { for (const id of ['desde', 'hasta']) $(id).classList.toggle('vacio', !$(id).value); };
+  var fechasAplicadas = '';   // las fechas tal como quedaron la última vez (para no reaplicar lo mismo al salir del campo)
   function marcarAtajo() {
+    fechasAplicadas = $('desde').value + '|' + $('hasta').value;
     marcarVacios();
     // sin fecha elegida = toda la semana que se muestra
     const sem = scan?.semana || semanaDe([], hoyIso());
@@ -2917,8 +2920,34 @@
     if ((r.hasta && r.hasta < hoy) || (r.desde && r.desde > tope)) { r.desde = ''; r.hasta = ''; }
     else { if (r.desde && r.desde < hoy) r.desde = hoy; if (r.hasta && r.hasta > tope) r.hasta = tope; }
     $('desde').value = r.desde || ''; $('hasta').value = r.hasta || ''; $('desde').min = $('hasta').min = hoy; $('desde').max = $('hasta').max = tope; marcarAtajo(); }
-  $('desde').addEventListener('change', cambioRango);
-  $('hasta').addEventListener('change', cambioRango);
+  // Escribir la fecha con el teclado (20122026): el navegador avisa un cambio por cada cifra del año (0002, 0020, 0202…).
+  // Esos años a medio escribir se ignoran, y la fecha se aplica cuando se deja de escribir o se sale del campo.
+  // Lo que queda fuera de los 7 días se lleva al borde, con un aviso a la vista (el navegador no lo impide al tipear).
+  let fechaT = 0;
+  const aMedias = (v) => !!v && Number(v.slice(0, 4)) < 2000;
+  function aplicarFechas() {
+    clearTimeout(fechaT); fechaT = 0;
+    if ($('desde').value + '|' + $('hasta').value === fechasAplicadas) return;   // nada nuevo (p. ej. el aviso de cambio al salir del campo)
+    const ajustes = [];
+    for (const id of ['desde', 'hasta']) {
+      const el = $(id), v = el.value;
+      if (!v) continue;
+      const nuevo = aMedias(v) || (el.min && v < el.min) ? el.min : el.max && v > el.max ? el.max : v;
+      if (nuevo !== v) { el.value = nuevo; ajustes.push(id); }
+    }
+    const rango = `del ${fechaTxt($('desde').min)} al ${fechaTxt($('desde').max)}`;
+    $('fechasAjuste').innerHTML = ajustes.length ? aviso([`<b>Ajusté la fecha.</b> Se puede elegir ${rango}`]) : '';
+    $('fechasAjuste').hidden = !ajustes.length;
+    if (ajustes.length) announce('Ajusté la fecha. Se puede elegir ' + rango);
+    cambioRango();
+  }
+  for (const id of ['desde', 'hasta']) {
+    $(id).addEventListener('change', (e) => {
+      if (aMedias(e.target.value)) { clearTimeout(fechaT); fechaT = 0; return; }   // todavía escribiendo el año: se espera
+      clearTimeout(fechaT); fechaT = setTimeout(aplicarFechas, document.activeElement === e.target ? 800 : 0);
+    });
+    $(id).addEventListener('blur', () => { if (fechaT || aMedias($(id).value)) aplicarFechas(); });
+  }
   // tocar cualquier parte del campo abre el calendario (no solo el iconito); escribir con el teclado sigue andando
   for (const id of ['desde', 'hasta']) $(id).addEventListener('click', (e) => { try { e.currentTarget.showPicker?.(); } catch {} });
   document.querySelector('.quick').addEventListener('click', (e) => { const b = e.target.closest('[data-rango]'); if (b) atajo(b.dataset.rango); });
@@ -3293,9 +3322,19 @@
     const nx = rs[(rs.indexOf(r) + k + rs.length) % rs.length];
     marcarOpcion(nx); nx.focus();
   });
+  // fechas del asistente: igual que en el panel, un año a medio escribir (0002, 0020…) no se corrige hasta terminar
+  let wFechaT = 0;
+  const esFechaW = (t) => t && (t.id === 'wDesde' || t.id === 'wHasta');
   $('wizBody').addEventListener('change', (e) => {
-    if (e.target.id !== 'wDesde' && e.target.id !== 'wHasta') return;
-    const t = e.target, v = t.value && t.min && t.value < t.min ? t.min : t.value && t.max && t.value > t.max ? t.max : t.value;
+    if (!esFechaW(e.target)) return;
+    if (aMedias(e.target.value)) { clearTimeout(wFechaT); wFechaT = 0; return; }
+    clearTimeout(wFechaT); const t = e.target; wFechaT = setTimeout(() => ajustarFechaW(t), document.activeElement === t ? 800 : 0);
+  });
+  $('wizBody').addEventListener('focusout', (e) => { if (esFechaW(e.target) && (wFechaT || aMedias(e.target.value))) ajustarFechaW(e.target); });
+  function ajustarFechaW(t) {
+    clearTimeout(wFechaT); wFechaT = 0;
+    if (!t.isConnected) return;
+    const v = t.value && (aMedias(t.value) || (t.min && t.value < t.min)) ? t.min : t.value && t.max && t.value > t.max ? t.max : t.value;
     if (v !== t.value) { t.value = v; announce(`Ajusté la fecha: esta película tiene funciones entre el ${fechaTxt(t.min)} y el ${fechaTxt(t.max || t.min)}.`); }
     if (t.id === 'wDesde') wiz.desde = v;
     if (t.id === 'wHasta') wiz.hasta = v;
@@ -3303,7 +3342,7 @@
     $('wDesdeTxt').textContent = wiz.desde ? fechaTxt(wiz.desde) : '';
     $('wHastaTxt').textContent = wiz.hasta ? fechaTxt(wiz.hasta) : '';
     $('wizNext').disabled = !wiz.desde && !wiz.hasta;
-  });
+  }
   $('wizResumen').addEventListener('click', (e) => { const b = e.target.closest('[data-ir]'); if (b) { wiz.paso = Number(b.dataset.ir); pintarAsistente(); } });
   $('wizBack').addEventListener('click', () => { if (wiz.paso === 0) wiz.inicio = true; else wiz.paso--; pintarAsistente(); });
   $('wizNext').addEventListener('click', (e) => {
