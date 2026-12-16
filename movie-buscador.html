@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.25.2">
+<meta name="version" content="2.25.3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -82,7 +82,7 @@
   .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); margin: 0 0 8px; font-weight: 600; }
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
 
-  input[type=search], select, input[type=number] { width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; font: inherit; }
+  input[type=search], select, input[type=number], input[type=date] { width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; font: inherit; }
   ::placeholder { color: var(--placeholder); }
 
   .movies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 430px; overflow-y: auto; margin-top: 10px; padding: 2px 4px 2px 2px; }
@@ -313,7 +313,15 @@
   .dates { margin-top: 12px; }
   .dtxt { display: block; font-size: 12px; color: var(--text-2); margin-top: 4px; min-height: 1.2em; text-transform: none; letter-spacing: 0; }
   .dates > div { flex: 1 1 0; min-width: 0; }
-  input[type=date] { padding: 7px 8px; }
+  /* fechas: mismo aspecto que los selectores del panel (el calendario del sistema toma el tema claro/oscuro) */
+  input[type=date] { cursor: pointer; font-variant-numeric: tabular-nums; height: 38px; font-size: 14px; }
+  aside select { height: 38px; }
+  input[type=date]::-webkit-datetime-edit { padding: 0; }
+  input[type=date]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+  input[type=date]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .6; border-radius: 4px; padding: 3px; margin-right: -2px; }
+  input[type=date]:hover::-webkit-calendar-picker-indicator { opacity: 1; }
+  input[type=date]:hover, select:hover { border-color: var(--border-2); }
+  input[type=date].vacio:not(:focus) { color: var(--placeholder); }   /* sin fecha: "dd/mm/aaaa" apagado, como los textos de ayuda */
   .quick { display: flex; flex-wrap: wrap; margin: 4px -8px 0; }
   .quick .link[aria-pressed=true] { color: var(--strong); background: var(--pink-tint); }
   /* explicación IV */
@@ -1239,7 +1247,9 @@
       x.disabled = !!sin; x.title = sin ? 'Sin funciones esos días' : '';
     });
   }
+  const marcarVacios = () => { for (const id of ['desde', 'hasta']) $(id).classList.toggle('vacio', !$(id).value); };
   function marcarAtajo() {
+    marcarVacios();
     $('desdeTxt').textContent = $('desde').value ? fechaTxt($('desde').value) : 'sin límite';
     $('hastaTxt').textContent = $('hasta').value ? fechaTxt($('hasta').value) : 'sin límite';
     document.querySelectorAll('[data-rango]').forEach((x) => {
@@ -2523,6 +2533,8 @@
     $('desde').value = r.desde || ''; $('hasta').value = r.hasta || ''; $('desde').min = $('hasta').min = hoy; marcarAtajo(); }
   $('desde').addEventListener('change', cambioRango);
   $('hasta').addEventListener('change', cambioRango);
+  // tocar cualquier parte del campo abre el calendario (no solo el iconito); escribir con el teclado sigue andando
+  for (const id of ['desde', 'hasta']) $(id).addEventListener('click', (e) => { try { e.currentTarget.showPicker?.(); } catch {} });
   document.querySelector('.quick').addEventListener('click', (e) => { const b = e.target.closest('[data-rango]'); if (b) atajo(b.dataset.rango); });
   $('qty').value = ls.get('qty', 2);
   let qtyT = 0;

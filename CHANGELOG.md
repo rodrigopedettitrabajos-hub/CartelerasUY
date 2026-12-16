@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.25.3 — 2026-12-16
+- Fechas "Desde" y "Hasta" con el mismo diseño que el resto del panel: fondo, borde, esquinas, letra y altura iguales a Complejo y Entradas (38 px); el calendario sigue el tema claro/oscuro; sin fecha, "dd/mm/aaaa" se ve apagado; tocar cualquier parte del campo abre el calendario.
+
 ## 2.25.2 — 2026-12-16
 - Arreglo: al cambiar de cadena (o tocar Actualizar) desde "¿Qué hay para ver?", la app reabría la última película usada en esa cadena y salía de la vista. Ahora se queda en la vista con el mismo día y horario (y, con Actualizar, el mismo complejo). Fuera de la vista, cambiar de cadena sigue reabriendo tu última película.
 
