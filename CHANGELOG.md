@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.24.2 — 2026-12-16
+- El asistente se abre siempre al entrar, salvo que el usuario marque "No mostrar al entrar" (antes no se abría si se recuperaba una búsqueda guardada).
+
 ## 2.24.1 — 2026-12-16
 - Asistente, pregunta de entrada: el selector de cadena es grande y ocupa todo el ancho, con el título "¿En qué cine?" y una ✓ en la elegida; debajo, "¿Qué querés hacer?". Se quitó el espacio vacío bajo el título.
 

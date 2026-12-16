@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.24.1">
+<meta name="version" content="2.24.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1419,12 +1419,8 @@
     if (last && movies.some((m) => m.id === last)) pickMovie(last);
     if (!wizMostrado) {
       wizMostrado = true;
-      // si volvió con resultados guardados, no se le tapan con el asistente: se le muestran
-      const asistente = () => {
-        if (scan) { if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: 'auto' }); return; }
-        if (yaUso) return;   // ya eligió o buscó algo mientras cargaba: no taparlo
-        if (!ls.get('wizOff', false)) abrirAsistente();
-      };
+      // el asistente se abre siempre al entrar, salvo que el usuario haya marcado "No mostrar al entrar"
+      const asistente = () => { if (!ls.get('wizOff', false)) abrirAsistente(); };
       setTimeout(asistente, 0);   // el tutorial ya no arranca solo: se abre con el botón ? (que brilla hasta que lo tocás)
     }
   }
@@ -2421,10 +2417,9 @@
   }
 
   // ---------- Eventos ----------
-  let yaUso = false;
-  $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (b) { yaUso = true; pickMovie(b.dataset.id); } });
+  $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (b) pickMovie(b.dataset.id); });
   $('filter').addEventListener('input', renderMovies);
-  $('go').addEventListener('click', () => { yaUso = true; if (!ocupado) search(); });
+  $('go').addEventListener('click', () => { if (!ocupado) search(); });
   $('queVer').addEventListener('click', abrirExplora);
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-wiz-buscar]')) { wiz.inicio = false; return pintarAsistente(); }
