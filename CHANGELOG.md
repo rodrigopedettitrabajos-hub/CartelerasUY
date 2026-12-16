@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.24.0 — 2026-12-16
+- Asistente: arranca con "¿Ya sabés qué querés ver?" y dos opciones: "No sé qué ver" (abre ¿Qué hay para ver?) o "Busco una película" (los pasos de siempre). "Volver" en el primer paso regresa a esta pregunta.
+- ¿Qué hay para ver?: cada complejo más visible (ícono de ubicación con el color de la cadena, nombre en negrita, cuántas funciones tiene y una línea entre complejos). Si la columna es angosta (celular o panel de sala abierto), el complejo va arriba de sus horarios.
+
 ## 2.23.1 — 2026-12-16
 - "¿Qué hay para ver?" más prolijo: horarios agrupados por complejo (mismo orden en todas las películas), todos del mismo ancho en una grilla, con formato y libres en renglones propios; afiche de tamaño fijo. En el celular los horarios usan todo el ancho, debajo del título. Libres en verde, pocos en ámbar y sin lugar atenuado.
 
