@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.33.0 — 2026-12-21
+- Sorpresa en el logo: al tocar el balde de pop, el pop baja un bocado y caen migas. Al cuarto queda vacío y a los 2 segundos se llena solo. Anda también en el asistente. Con "reducir movimiento" activado en el equipo, el pop baja sin animación ni migas.
+
 ## 2.32.1 — 2026-12-21
 - El botón **?** (tutorial) queda al lado del cartel "¿Es tu primera vez? Probá el tutorial →": antes la flecha apuntaba al botón de claro/oscuro.
 
