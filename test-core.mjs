@@ -247,6 +247,17 @@ console.log('OK: mapa de Life (v2.22)');
     await assert.rejects(L.leer(show), /compra sin cancelar/); assert.equal(F.st.adds, 1, 'no abrió otra');
     romper = false; await L.leer(show); assert.equal(F.st.max, 1); assert.equal(F.st.abiertas.size, 0);
   }
+  { // dos pestañas y una cancelación que no sale: la otra pestaña la ve, la cancela primero y recién ahí abre (v2.32)
+    let romper = true, guardada = null, cola = Promise.resolve();
+    const F = falsa({ cancel: () => romper });
+    const entrePestanas = (fn) => { const p = cola.then(fn); cola = p.catch(() => {}); return p; };
+    const compartida = { leer: () => guardada, guardar: (id) => { guardada = id; } };
+    const [A, B] = [1, 2].map(() => ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas, compartida }));
+    await assert.rejects(A.enCola(() => A.leer(show)), /no pude cancelar/); assert.ok(guardada, 'queda a la vista de las otras pestañas');
+    await assert.rejects(B.enCola(() => B.leer(show)), /compra sin cancelar/); assert.equal(F.st.adds, 1, 'la otra pestaña no abre nada');
+    romper = false; await B.enCola(() => B.leer(show));
+    assert.equal(F.st.max, 1, 'nunca dos abiertas'); assert.equal(F.st.abiertas.size, 0); assert.equal(guardada, null);
+  }
 }
 console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
 {
@@ -348,3 +359,28 @@ console.log('OK: semana de 7 días (v2.28)');
   assert.equal(aContarDe({ grupo: true }, todas, pag).length, 112, 'Grupocine: todo lo filtrado');
 }
 console.log('OK: Movie cuenta solo la página (v2.30.5)');
+
+// Lo que el buscador recuerda: formas de pago, fechas y asientos leídos (v2.32)
+{
+  const { pagosElegidos, recordarPagos, ajustarRango, vencida } = ctx.MovieCore;
+  const A = ['Débito', 'Antel'], B = ['Débito', 'Antel', 'Itaú'];
+  assert.deepEqual(plain(pagosElegidos(null, B)), B, 'sin nada guardado: todas');
+  let g = recordarPagos(null, A, new Set(['Débito']));   // apagó Antel
+  assert.deepEqual(plain(pagosElegidos(g, B)), ['Débito', 'Itaú'], 'una forma de pago nueva aparece marcada');
+  g = recordarPagos(null, A, new Set(), 'solo'); g = recordarPagos(g, A, new Set(['Antel']));   // "ninguna" y después Antel
+  assert.deepEqual(plain(pagosElegidos(g, B)), ['Antel'], 'solo Antel sigue siendo solo Antel');
+  g = recordarPagos(g, ['Débito'], new Set(['Débito']));
+  assert.deepEqual(plain(pagosElegidos(g, B)), ['Débito', 'Antel'], 'no se olvida lo elegido en otra película');
+  assert.deepEqual(plain(pagosElegidos(['Débito'], B)), B, 'el formato viejo se ignora');
+
+  const F = ['2026-12-22', '2026-12-23'];
+  assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-21', F)), { desde: '', hasta: '', vacio: true }, 'hoy sin funciones: todas, y se avisa');
+  assert.deepEqual(plain(ajustarRango('2026-12-26', '2026-12-27', F)), { desde: '', hasta: '', vacio: true }, 'finde sin funciones');
+  assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-23', F)), { desde: '2026-12-22', hasta: '2026-12-23', vacio: false });
+  assert.deepEqual(plain(ajustarRango('', '', F)), { desde: '', hasta: '', vacio: false });
+  assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-21', [])), { desde: '2026-12-21', hasta: '2026-12-21', vacio: false }, 'sin datos: no se toca');
+
+  assert.equal(vencida(0, 10 * 60e3), false, 'a los 10 minutos todavía vale'); assert.equal(vencida(0, 10 * 60e3 + 1), true);
+  assert.equal(vencida(new Date(0), 11 * 60e3), true, 'acepta fechas'); assert.equal(vencida(undefined, 1), true, 'sin hora: vencida');
+}
+console.log('OK: pagos, fechas y asientos recordados (v2.32)');
