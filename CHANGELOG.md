@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.32.1 — 2026-12-21
+- El botón **?** (tutorial) queda al lado del cartel "¿Es tu primera vez? Probá el tutorial →": antes la flecha apuntaba al botón de claro/oscuro.
+
 ## 2.32.0 — 2026-12-21
 Arreglos de la auditoría de la 2.31.1.
 - Notebooks: los afiches ya no tapan las pestañas Cuándo / Sala / Pago. Si la pantalla es baja se ve una fila entera, el panel se desplaza adentro y el botón para seguir queda siempre a la vista.
