@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.31.1">
+<meta name="version" content="2.32.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -14,7 +14,6 @@
 <title>CartelerasUY · Movie</title>
 <style>
   /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
-  body.esLife .soloMovie { display: none !important; }   /* Life ya trae los lugares libres: no hace falta contar */
   /* Grupocine: rojo y negro como su web */
   body.esGrupo { --pink: #d9043d; --pink-text: #ff5c7a; --pink-tint: #2b0f16; --on-pink: #ffffff; --bg: #0a0a0a; --card: #171717; --field: #222222; --chrome: #000000; }
   body.esLife {
@@ -99,6 +98,12 @@
     main > aside .panel:has(> .movies) > * { flex: none; }
     main > aside .panel > .movies { flex: 1 1 auto; min-height: 96px; grid-auto-rows: max-content; }
     #filtros { flex: none; }
+    /* pantalla baja (notebooks): si no entra ni una fila de afiches, el panel se desplaza adentro y el botón de seguir queda fijo abajo */
+    main > aside.corto { overflow-y: auto; scrollbar-width: thin; }
+    main > aside.corto .panel:has(> .movies) { flex: none; }
+    main > aside.corto :is(#go, .pasoNav) { position: sticky; bottom: 0; z-index: 2; }
+    main > aside.corto .pasoNav { background: var(--card); padding: 8px 0; margin-bottom: -8px; }
+    main > aside.corto #go:disabled { opacity: 1; background: color-mix(in srgb, var(--pink) 45%, var(--card)); }   /* sin transparencia: abajo pasan los filtros */
     /* más lugar para los afiches: título de una línea (el nombre completo queda en el title) y sin el rótulo de arriba */
     main > aside .mv .t { -webkit-line-clamp: 1; height: 1.3em; }
     @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 27px) + 8px + 4px); } }
@@ -196,9 +201,6 @@
   .common { font-size: 12px; color: var(--text-2); margin-bottom: 4px; }
   .common b { color: var(--text); font-weight: 600; }
 
-  .note { color: var(--text-2); font-size: 13px; margin-top: 14px; }
-  .note b { color: var(--text); font-weight: 600; }
-  .note.warn b { color: var(--danger); }
   .empty { text-align: center; color: var(--text-2); padding: 50px 10px; border: 1px dashed var(--border-2); border-radius: 10px; }
   footer { text-align: center; color: var(--text-2); font-size: 11px; padding: 0 20px 20px; max-width: 900px; margin: 0 auto; }
   footer a { color: var(--text); }
@@ -225,7 +227,7 @@
   .dlgHead { z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--card); }
   .dlgHead h2 { margin: 0; font-size: 22px; }
   .dlgHead > button { flex: none; white-space: nowrap; }
-  #salaBody { padding: 12px 16px 16px; }
+  #salaBody { padding: 12px 16px 16px; --s: 13px; --g: 3px; }   /* lado del asiento y separación (en salas muy anchas los achica ajustarMapa) */
   .salaSub { margin: 0 0 12px; color: var(--text-2); font-size: 13px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 12px; }
   .stats div { background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
@@ -235,10 +237,10 @@
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .mapWrap { overflow-x: auto; padding: 4px 0 8px; }
   .screen { width: 70%; margin: 0 auto 14px; text-align: center; font-size: 11px; color: var(--text-2); border-top: 3px solid var(--text-2); border-radius: 50% 50% 0 0 / 8px 8px 0 0; padding-top: 4px; }
-  .map { display: grid; gap: 3px; width: max-content; margin: 0 auto; }
-  .mrow { display: flex; gap: 3px; align-items: center; }
+  .map { display: grid; gap: var(--g); width: max-content; margin: 0 auto; }
+  .mrow { display: flex; gap: var(--g); align-items: center; }
   .rn { width: 18px; font-size: 10px; color: var(--text-2); text-align: center; flex: none; font-variant-numeric: tabular-nums; }
-  .s { display: inline-block; width: 13px; height: 13px; border-radius: 4px 4px 2px 2px; flex: none; position: relative; }
+  .s { display: inline-block; width: var(--s); height: var(--s); border-radius: 4px 4px 2px 2px; flex: none; position: relative; }
   .s.f { background: var(--seat-free); }
   .s.o { background: var(--seat-taken); box-shadow: inset 0 0 0 2px var(--seat-taken-line); }
   .s.f.zA { background: radial-gradient(circle, #0b3a25 0 26%, var(--zone-a) 30%); }
@@ -246,17 +248,16 @@
   .s.w { background: var(--seat-wheel) radial-gradient(circle, #fff 0 2px, transparent 2.5px); }
   .s.c { background: var(--seat-comp); box-shadow: inset 0 -3px 0 rgba(0,0,0,.45); }
   .s.f.zA.mej { background: var(--zone-a); box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--zone-a); z-index: 1; }   /* las mejores: verde lleno con estrella */
-  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 1; color: #0d2a1b; }
+  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--s) - 1px); line-height: 1; color: #0d2a1b; }
   .s.rec { outline: 2px solid var(--strong); outline-offset: 1px; z-index: 1; }
   .s.gap { background: transparent; }
-  @media (max-width: 520px) { .map, .mrow { gap: 2px; } .s { width: 10px; height: 10px; } .s.mej::after { font-size: 9px; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats b { font-size: 20px; } .rn { width: 14px; } }
+  @media (max-width: 520px) { #salaBody { --s: 10px; --g: 2px; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats b { font-size: 20px; } .rn { width: 14px; } }
   .zt-A { color: var(--zone-a-text, var(--zone-a)); }
   .ztag { white-space: nowrap; font-size: 11px; font-weight: 600; border: 1px solid currentColor; border-radius: 10px; padding: 1px 7px; margin-left: 4px; }
   .zt-out { color: var(--text-2); }
   .pick { background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 14px; }
   .pick.bad { color: var(--danger); }
   .pick .hint { color: var(--text-2); font-size: 12px; }
-  .legend .sep { color: var(--text-2); }
   .legend .legMej { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }
   .mejoresBox { margin-top: 14px; padding: 4px 12px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--zone-a) 45%, transparent); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
   .mejoresBox h3 { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -366,8 +367,9 @@
   .rank { width: 26px; height: 26px; border-radius: 50%; background: var(--pink-tint); color: var(--strong); font-weight: 700; display: grid; place-items: center; font-size: 12px; }
   .rank.top { background: var(--zone-a); color: #0d2a1b; }
   .frow.mejor { box-shadow: inset 4px 0 0 var(--zone-a); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
+  .frow.mejor .c-go { color: var(--strong); }
   .tagMejor { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 9px; background: var(--zone-a); color: #0d2a1b; font-size: 10px; font-weight: 700; line-height: 1.5; font-style: normal; text-transform: uppercase; letter-spacing: .4px; vertical-align: 2px; }
-  html[data-tema=claro] .tagMejor { color: #ffffff; }
+  html[data-tema=claro] .tagMejor { background: var(--zone-a-text); color: #ffffff; }
   .mejoresTxt { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }   /* las mejores del ranking (solo si se destacan) */
   .toolbar .common { margin: 0; font-size: 12px; color: var(--text-2); padding: 0 2px; }
   .toolbar .common b { color: var(--text); font-weight: 600; }
@@ -504,7 +506,6 @@
   .wmv .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.3; height: 2.6em; margin: 6px 8px; }
   .wmv .cs { display: block; margin: -2px 8px 8px; font-size: 11px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   img.sinImg { background: var(--poster); }
-  .wcf { margin-bottom: 14px; }
   #wizBody .seg.cadena { max-width: 360px; margin-bottom: 14px; }
   /* pregunta de entrada: sin pasos ni resumen, y la cadena bien grande */
   #wiz.entrada .wizStep, #wiz.entrada .wizDots, #wiz.entrada .wizResumen { display: none; }
@@ -583,7 +584,6 @@
   .wmv .cs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
   .counting { overflow-wrap: anywhere; min-width: 0; }
   .wcuenta, .seguir { scroll-margin: 80px; } :focus { scroll-margin-block: 90px; }
-  body.esLife .soloPago { display: none !important; }
   @media (forced-colors: active) {
     .mapWrap, .legend, .ibar { forced-color-adjust: none; }
     .chip[aria-pressed=true], .chip[aria-checked=true], .seg button[aria-pressed=true], .wtile[aria-checked=true], .mv[aria-pressed=true], .wmv[aria-pressed=true] { border: 2px solid Highlight; outline: 2px solid Highlight; }
@@ -631,7 +631,7 @@
   html[data-tema=claro] body.esLife { --pink: #e6a72a; --pink-text: #855400; --pink-tint: #fbefd6; --on-pink: #111111; --bg: #f5f4f0; --card: #ffffff; --field: #efeee9; --chrome: #ffffff; --danger: #c62828; --warn: #8f5a00; }
   html[data-tema=claro] body.esGrupo { --pink: #d9043d; --pink-text: #b0002f; --pink-tint: #fde2e8; --on-pink: #ffffff; --bg: #f4f3f4; --card: #ffffff; --field: #efedef; --chrome: #ffffff; --danger: #b3261e; --warn: #8f5a00; }
   html[data-tema=claro] .yUY { -webkit-text-stroke: .6px rgba(0,56,168,.55); }
-  html[data-tema=claro] .rank.top { color: #ffffff; }
+  html[data-tema=claro] .rank.top { background: var(--zone-a-text); color: #ffffff; }
   html[data-tema=claro] dialog::backdrop { background: rgba(20,20,30,.45); }
   html[data-tema=claro] .tourHole { box-shadow: 0 0 0 9999px rgba(20,20,30,.55); }
   #tema { font-size: 16px; }
@@ -656,7 +656,7 @@
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
-<div id="extBanner" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
+<div id="extBanner" role="region" aria-label="Extensión" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
 
 <main>
   <aside>
@@ -703,7 +703,7 @@
         </div>
         <div id="fechasAjuste" hidden></div>
         <div id="fechasNota" hidden></div>
-        <label class="opt soloMovie"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
+        <label class="opt"><input type="checkbox" id="autoCount"> Mostrar mejores asientos</label>
         <button class="primary" id="go" type="button" disabled>Siguiente: buscar funciones</button>
       </div>
 
@@ -1068,17 +1068,20 @@
   // post/api/uuid/sleep vienen de afuera: así se puede probar con una API falsa (test-core.mjs).
   // entrePestanas: candado compartido con las otras pestañas o la app abiertas (Web Locks), para que
   // tampoco entre ellas haya dos compras a la vez. Sin él, la cola vale solo para esta pestaña.
-  function crearLectorMovie({ post, api, uuid, sleep, client, entrePestanas = (fn) => fn() }) {
+  function crearLectorMovie({ post, api, uuid, sleep, client, entrePestanas = (fn) => fn(), compartida = { leer: () => null, guardar() {} } }) {
+    // compartida: la compra que ninguna pestaña pudo cancelar, a la vista de todas. Quien la vea la cancela antes de abrir otra.
     let abierta = null, candado = Promise.resolve();
     const enCola = (fn) => { const turno = () => entrePestanas(fn); const p = candado.then(turno, turno); candado = p.catch(() => {}); return p; };
     async function cancelar(id) {
       for (let i = 0; i < 3; i++) {
-        try { await post('checkout/order/cancel/promo', { userSessionId: id, ...client, specialUserSessionId: uuid() }); if (abierta === id) abierta = null; return true; }
+        try { await post('checkout/order/cancel/promo', { userSessionId: id, ...client, specialUserSessionId: uuid() }); if (abierta === id) abierta = null; if (compartida.leer() === id) compartida.guardar(null); return true; }
         catch { await sleep(600 * (i + 1)); }
       }
+      if (id === abierta) compartida.guardar(id);
       return false;
     }
-    async function sinPendiente() { return !abierta || cancelar(abierta); }
+    const pendiente = () => abierta || compartida.leer();
+    async function sinPendiente() { for (let id; (id = pendiente());) if (!(await cancelar(id))) return false; return true; }
     async function leer(show, alLeer) {
       if (!show.normal) throw new Error('esta función no tiene entrada normal');
       if (!(await sinPendiente())) throw new Error('frené por una compra sin cancelar');
@@ -1100,7 +1103,7 @@
         if (!(await cancelar(id))) throw new Error('no pude cancelar la compra de prueba');
       }
     }
-    return { enCola, leer, cancelar, sinPendiente, pendiente: () => abierta };
+    return { enCola, leer, cancelar, sinPendiente, pendiente };
   }
 
   // "¿Qué hay para ver?": cuándo empieza una función (ms) y si entra en el día, complejo y horario pedidos.
@@ -1137,16 +1140,39 @@
     const paginas = Math.max(1, Math.ceil(total / porPagina)), p = Math.max(0, Math.min(pagina, paginas - 1));
     return [p * porPagina, Math.min(total, (p + 1) * porPagina), paginas, p];
   }
+  // Formas de pago recordadas. { menos: [...] } = todas menos esas (lo normal: una forma de pago nueva aparece marcada);
+  // { solo: [...] } = únicamente esas (tocaste "ninguna" y elegiste, o las marcaste en el asistente). Otra cosa = todas.
+  const listaDe = (g, modo) => (Array.isArray(g?.[modo]) ? g[modo] : null);
+  function pagosElegidos(g, nombres) {
+    const solo = listaDe(g, 'solo'), menos = listaDe(g, 'menos') || [];
+    return nombres.filter((n) => (solo ? solo.includes(n) : !menos.includes(n)));
+  }
+  // guarda lo marcado en esta película sin perder lo que se sabía de formas de pago que acá no están
+  function recordarPagos(g, nombres, marcadas, modo = listaDe(g, 'solo') ? 'solo' : 'menos') {
+    const otras = (listaDe(g, modo) || []).filter((n) => !nombres.includes(n));
+    return { [modo]: [...otras, ...nombres.filter((n) => marcadas.has(n) === (modo === 'solo'))] };
+  }
+
+  // Fechas elegidas contra los días que tiene la película (ordenados). Si ninguno entra, se muestran todos y se avisa (vacio).
+  function ajustarRango(desde, hasta, fechas) {
+    if (!fechas.length) return { desde, hasta, vacio: false };
+    if ((hasta && hasta < fechas[0]) || (desde && desde > fechas.at(-1))) return { desde: '', hasta: '', vacio: true };
+    return { desde: desde && desde < fechas[0] ? fechas[0] : desde, hasta, vacio: false };
+  }
+
+  const GRACIA_ASIENTOS = 10 * 60e3;    // los asientos se llenan rápido: una lectura vale 10 minutos
+  const vencida = (at, ahora = Date.now()) => !(ahora - Number(at) <= GRACIA_ASIENTOS);
+
   // Qué salas se cuentan. Movie: solo las de la página que se ve (cada una abre y cancela una compra, ~1 s: cientos
   // tardarían minutos). Life y Grupocine leen el mapa sin abrir compras, así que cuentan todo lo filtrado.
   const aContarDe = (movie, visibles, deLaPagina) => (movie?.grupo || movie?.life ? visibles : deLaPagina.filter((k) => visibles.includes(k)));
-  root.MovieCore = { POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { POR_PAGINA, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1159,6 +1185,7 @@
   const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
   const lifeUrl = () => LIFE_PROXY;
   const LIFE_A_LA_VEZ = 3;   // los mapas de Life pasan todos por el mismo intermediario: de a pocos para que Life no lo frene
+  let lifeSinMapa = 0;   // funciones seguidas sin mapa
   let lifeMapa = true;   // pasa a false si el intermediario todavía no permite leer mapas: Life sigue con libres y totales
   const NOMBRE = { movie: 'Movie', life: 'Life', grupo: 'Grupocine' };
   const nombreCad = () => NOMBRE[cadena()];
@@ -1250,6 +1277,11 @@
     } catch {}
   }
   const grupoListo = () => { grupoRestaurar(); return !!grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < FRESCO; };
+  // Actualizar: se olvida todo lo guardado, así la búsqueda que sigue pide las funciones de nuevo
+  function grupoOlvidar() {
+    grupoCache = null; grupoBaseCache = null; grupoPorPeli.clear();
+    try { localStorage.removeItem('movieDD.grupoCartelera'); } catch {}
+  }
   // películas y complejos: 2 pedidos, alcanza para mostrar la cartelera enseguida
   let grupoBaseCache = null, grupoBaseVuelo = null;
   async function grupoBase(forzar = false) {
@@ -1270,14 +1302,15 @@
   async function grupoPeli(id) {
     const c = grupoPorPeli.get(id);
     if (c && Date.now() - c.at < FRESCO) return c.funcs;
-    const B = await grupoBase(), funcs = [];
-    const res = await pool([...B.complejos.keys()], async (cx) => {
+    const B = await grupoBase(), funcs = [], cxs = [...B.complejos.keys()];
+    const res = await pool(cxs, async (cx) => {
       const d = await grupoGet(`/api/peliculas/${encodeURIComponent(id)}?complejo=${cx}`);
       for (const f of Array.isArray(d?.funciones) ? d.funciones : []) if (f) funcs.push(f);
       return true;
     });
     if (res.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
-    if (!res.includes(null)) grupoPorPeli.set(id, { at: Date.now(), funcs });
+    funcs.caidos = cxs.filter((_, i) => res[i] === null).map((cx) => B.complejos.get(cx));
+    if (!funcs.caidos.length) grupoPorPeli.set(id, { at: Date.now(), funcs });
     return funcs;
   }
   async function grupoDatos(forzar = false, onStep) {
@@ -1297,7 +1330,8 @@
       return true;
     }, onStep);
     if (pares.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
-    grupoCache = { at: Date.now(), pelis, complejos, funcs, fallas: res.filter((x) => x === null).length };
+    grupoCache = { at: Date.now(), pelis, complejos, funcs, fallas: res.filter((x) => x === null).length,
+      caidos: [...new Set(pares.filter((_, i) => res[i] === null).map(({ c }) => complejos.get(c)))] };
     if (!grupoCache.fallas) try {
       const P = ['id', 'nombre', 'imagen_web', 'slug', 'por_estrenarse', 'especial', 'genero', 'calificacion', 'duracion'];
       const F = (f) => ({ id: f.id, fecha: f.fecha, complejo_id: f.complejo_id, formato: { descripcion: f.formato?.descripcion }, tipos_de_entrada: (f.tipos_de_entrada || []).map((t) => ({ promocion_descripcion: t?.promocion_descripcion, cantidad_maxima: t?.cantidad_maxima, cantidad_minima: t?.cantidad_minima })) });
@@ -1356,7 +1390,24 @@
   // asientos
   const salas = new Map();   // key -> {st:'load'|'ok'|'err', r, at, msg}
   // falta leer el mapa: sin datos, o en Life con solo libres y totales (mientras se pueda leer el mapa)
-  const sinContar = (k) => { const x = salas.get(k); return x?.st !== 'ok' || (!!x.r.simple && lifeMapa); };
+  const sinContar = (k) => { const x = salas.get(k); return x?.st !== 'ok' || (!!x.r.simple && lifeMapa && !x.r.sinMapa); };
+  // con asientos leídos: no cuenta la función de Life cuyo mapa no existe (mientras las demás sí lo tengan)
+  const contada = (k) => !sinContar(k) && !(salas.get(k).r.sinMapa && lifeMapa);
+  // lo leído hace más de 10 minutos se descarta y se vuelve a leer al abrir la sala o contar (Life vuelve a sus libres publicados)
+  let huboVencidas = false;
+  function vencerSalas(salvo) {
+    let n = 0;
+    for (const [k, x] of salas) {
+      if (k === salvo || x.st !== 'ok' || x.r.simple || !vencida(x.at)) continue;
+      const show = showsByKey.get(k); n++;
+      if (show?.life) salas.set(k, salaLife(show)); else salas.delete(k);
+    }
+    if (n) huboVencidas = true;
+    return n;
+  }
+  const salaLife = (x) => ({ st: 'ok', at: new Date(lifeCache?.at || Date.now()), r: { simple: true, ventaWeb: true, libres: x.life.libres, total: x.life.total } });
+  const salaAbierta = () => ($('sala').open ? $('sala').dataset.key : '');
+  setInterval(() => { if (scan && !counting && vencerSalas(salaAbierta())) { pausaClic = Date.now() + 400; render(); } }, 30e3);
   let showsByKey = new Map();
   let visibleKeys = [];
   let pasoActual = 'cuando';   // pestaña del panel de filtros: cuando, sala o pago
@@ -1372,16 +1423,22 @@
   // los afiches ocupan solo filas enteras: se mide el lugar que deja el panel y se redondea hacia abajo
   function filasEnteras() {
     const g = $('movies'), mv = g.querySelector('.mv');
+    const bajado = panelIzq.scrollTop;
+    panelIzq.classList.remove('corto');
     g.style.removeProperty('max-height');
     if (mobile.matches || !mv) return;
     const fila = mv.offsetHeight + 8, lugar = g.clientHeight - 4 + 8;   // 8 = separación entre filas, 4 = relleno
+    if (lugar < fila) {   // no entra ni una fila: se muestra una entera y el panel se desplaza (antes los afiches tapaban los filtros)
+      g.style.maxHeight = (fila - 8 + 4) + 'px'; panelIzq.classList.add('corto'); panelIzq.scrollTop = bajado;
+      return;
+    }
     const filas = Math.floor(lugar / fila), total = Math.ceil(g.children.length / 3);
     if (filas >= 1 && filas < total) g.style.maxHeight = (filas * fila - 8 + 4) + 'px';
   }
   let altoPend = 0;
   const altoLuego = () => { if (!altoPend) altoPend = requestAnimationFrame(() => { altoPend = 0; altoPanel(); }); };
   addEventListener('resize', altoLuego); addEventListener('scroll', altoLuego, { passive: true }); mobile.addEventListener?.('change', altoLuego);
-  new ResizeObserver(altoLuego).observe(document.body);   // el cartel de la extensión aparece o se va
+  { const ro = new ResizeObserver(altoLuego); ro.observe(document.body); ro.observe($('filtros')); }   // el cartel de la extensión aparece o se va; cada paso tiene su alto
   altoPanel();
 
   // ---------- Filtros en 3 pasos: pestañas Cuándo / Sala / Pago con Anterior y Siguiente ----------
@@ -1486,9 +1543,10 @@
   function limitarFechas(shows) {
     const fs = [...new Set((shows || []).map((x) => ddmmAIso(x.date)))].sort();
     for (const id of ['desde', 'hasta']) { $(id).min = fs[0] || hoyIso(); $(id).max = fs[fs.length - 1] || semanaDe([], hoyIso()).hasta; }
-    if (fs.length && (($('hasta').value && $('hasta').value < fs[0]) || ($('desde').value && $('desde').value > fs[fs.length - 1]))) {
-      $('desde').value = ''; $('hasta').value = ''; ls.set('rango', { desde: '', hasta: '' }); marcarAtajo();   // ninguna función en esas fechas: mostrar todas
-    } else if (fs.length && $('desde').value && $('desde').value < fs[0]) { $('desde').value = fs[0]; ls.set('rango', { desde: fs[0], hasta: $('hasta').value }); marcarAtajo(); }
+    // el ajuste vale solo para esta película: tus fechas guardadas vuelven al elegir otra
+    const antes = { desde: $('desde').value, hasta: $('hasta').value }, a = ajustarRango(antes.desde, antes.hasta, fs);
+    if (a.desde !== antes.desde || a.hasta !== antes.hasta) { rangoTemporal ??= antes; $('desde').value = a.desde; $('hasta').value = a.hasta; marcarAtajo(); }
+    if (scan) scan.avisoRango = a.vacio && !scan.semana?.especial ? aviso([`<b>Sin funciones ${antes.desde && antes.desde === antes.hasta ? `el ${fechaTxt(antes.desde).replace(/\.$/, '')}` : 'en las fechas que elegiste'}.</b> Te muestro todos los días que tiene esta película.`]) : '';
     document.querySelectorAll('[data-rango]').forEach((x) => {
       const [a, b] = rangoDe(x.dataset.rango);
       const sin = fs.length && x.dataset.rango !== 'todas' && !fs.some((d) => (!a || d >= a) && (!b || d <= b));
@@ -1513,6 +1571,7 @@
   function cambioRango() {
     if ($('desde').value && $('hasta').value && $('desde').value > $('hasta').value) { $('hasta').value = $('desde').value; announce('"Hasta" no puede ser antes que "Desde": la igualé.'); status('"Hasta" no puede ser antes que "Desde": la igualé.'); }
     rangoTemporal = null;   // el usuario eligió fechas: esas quedan
+    if (scan) scan.avisoRango = '';
     ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value });
     marcarAtajo();
     render();
@@ -1520,7 +1579,6 @@
 
   // ---------- Tiempo de gracia: lo ya pedido se guarda en el navegador ----------
   const GRACIA_FUNCIONES = 30 * 60e3;   // funciones y formas de pago
-  const GRACIA_ASIENTOS = 10 * 60e3;    // asientos (se llenan más rápido)
   const CACHE = 'movieDD.cache.';
   const claveCache = (movieId, cinema) => CACHE + cadena() + '|' + movieId + '|' + (cinema || 'todos');
   const hace = (t) => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'hace menos de 1 min' : `hace ${m} min`; };
@@ -1541,7 +1599,7 @@
   let guardarPendiente = null;
   function guardarCache() {
     if (cadena() === 'life') return;
-    if (!scan || !scan.at) return;
+    if (!scan || !scan.at || scan.caidos?.length) return;   // incompleta (un complejo no respondió): no se guarda
     const sc = scan, sal = new Map(salas);   // foto de ahora: al guardar, "scan" puede ser otra película
     if (guardarPendiente && guardarPendiente.sc !== sc) guardarPendiente.run();   // la anterior no se pierde
     clearTimeout(guardarPendiente?.id);
@@ -1575,7 +1633,7 @@
     salas.clear();
     let viejas = 0;
     for (const [k, v] of Object.entries(data.salas || {})) {
-      if (Date.now() - v.at > GRACIA_ASIENTOS) { viejas++; continue; }
+      if (vencida(v.at)) { viejas++; continue; }
       salas.set(k, { st: 'ok', r: rehidratar(v.r), at: new Date(v.at) });
     }
     renderChips(scan.shows);
@@ -1797,7 +1855,7 @@
     const f = $('fuente');
     if (f) f.innerHTML = life ? '<a href="https://www.lifecinemas.com.uy/" target="_blank" rel="noopener">lifecinemas.com.uy</a> (a través de un intermediario propio)' : grupo ? '<a href="https://grupocine.com.uy/" target="_blank" rel="noopener">grupocine.com.uy</a>' : 'la API pública de <a href="https://www.movie.com.uy/home" target="_blank" rel="noopener">movie.com.uy</a>';
   }
-  try { localStorage.removeItem('movieDD.lifeProxy'); } catch {}   // versiones viejas dejaban cambiar el intermediario
+  try { ['lifeProxy', 'pays', 'paysLife', 'paysGrupo'].forEach((k) => localStorage.removeItem('movieDD.' + k)); } catch {}   // de versiones viejas: cambiar el intermediario, formas de pago marcadas
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-cadena]');
     if (c && c.dataset.cadena !== cadena()) {
@@ -1843,14 +1901,15 @@
   }
 
   function pickMovie(id) {
+    if (!movies.some((m) => m.id === id)) return;   // ya no está en la cartelera
     salirExplora();
     if (rangoTemporal) { $('desde').value = rangoTemporal.desde; $('hasta').value = rangoTemporal.hasta; rangoTemporal = null; marcarAtajo(); }
     if (id !== current?.id && $('sala').open) $('sala').close();
     searchId++; countId++;            // cancela búsqueda y conteo en curso
-    counting = null; countMsg = ''; soloIdeales = false;
+    counting = null; countMsg = ''; soloIdeales = false; huboVencidas = false;
     current = movies.find((m) => m.id === id);
     ls.set(K('movie'), id);
-    scan = null; salas.clear(); progress(0, 0); status('');
+    scan = null; salas.clear(); progress(0, 0); status(''); limitarFechas([]);   // sin los límites de la película anterior
     $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando'); pintarAvisoSemana(null);
     $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
@@ -1871,24 +1930,25 @@
     const ch = cadena(), clave = ch + '|' + dia + '|' + cine, c = exploraCache.get(clave);
     if (c && Date.now() - c.at < 10 * 60e3) return c.items;
     const items = [], delDia = (x) => x && enHorario(x, { dia, cine, ahora: 0 });   // el horario se filtra al dibujar
-    let deshab = false;
+    let deshab = false, sinResp = [];
     if (ch === 'life') {
       const L = await lifeDatos();
       for (const m of movies) for (const sc of L.movies.find((x) => String(x.id) === m.id)?.schedules || []) { const x = showLife(sc, L); if (delDia(x)) items.push({ m, x }); }
     } else if (ch === 'grupo') {
-      const G = await grupoDatos();
+      const G = await grupoDatos(); sinResp = G.caidos || [];
       for (const m of movies) for (const f of G.funcs.get(m.id) || []) { const x = showGrupo(f, G); if (delDia(x)) items.push({ m, x }); }
     } else {
       const dmy = dia.split('-').reverse().join('/');
       const pares = movies.flatMap((m) => m.cinemas.filter((k) => !cine || k.id === cine).map((k) => [m, k]));
       const faltan = pares.filter(([m, k]) => !(Date.now() - (moviePares.get(m.id + '|' + k.id)?.at || 0) < 10 * 60e3));
-      let n = 0, caidas = 0;
+      let n = 0, caidas = 0; const cineCaido = new Set();
       await pool(faltan, async ([m, k]) => {
         try { const days = await api('shows/scheduled/date/list', { contentId: m.id, cinemaId: k.id }); moviePares.set(m.id + '|' + k.id, { at: Date.now(), days: Array.isArray(days) ? days : [] }); }
-        catch { caidas++; }
+        catch { caidas++; cineCaido.add(k.name); }
         alAvanzar?.(++n, faltan.length);
       }, null, 6);
-      if (faltan.length && caidas === faltan.length) throw new Error('Movie no respondió');
+      if (faltan.length && caidas === pares.length) throw new Error('Movie no respondió');
+      sinResp = [...cineCaido];
       for (const [m, k] of pares) for (const d of moviePares.get(m.id + '|' + k.id)?.days || []) {
         if (/deshabilitad/i.test(String(d?.date?.name || ''))) deshab = true;   // Movie cerró la venta online (suele pasar de noche)
         if (d?.date?.id === dmy) for (const s of Array.isArray(d.shows) ? d.shows : [])
@@ -1897,7 +1957,8 @@
     }
     const vistas = new Set(), unicos = items.filter(({ m, x }) => { const k = m.id + '|' + x.cinemaId + '-' + x.session; if (vistas.has(k)) return false; vistas.add(k); return true; });
     if (deshab && !unicos.length) unicos.deshab = true;
-    if (!deshab) exploraCache.set(clave, { at: Date.now(), items: unicos });   // "venta cerrada" no se guarda: se vuelve a mirar
+    unicos.caidos = sinResp;
+    if (!deshab && !sinResp.length) exploraCache.set(clave, { at: Date.now(), items: unicos });   // "venta cerrada" no se guarda: se vuelve a mirar
     return unicos;
   }
   const complejosCadena = () => { const t = new Map(); movies.forEach((m) => m.cinemas.forEach((c) => t.set(String(c.id), c.name))); return [...t].sort((a, b) => a[1].localeCompare(b[1], 'es')); };
@@ -1967,7 +2028,7 @@
         <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, m.duration ? m.duration + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</div>
         <div class="qvCines${explora.cine ? ' solo' : ''}">${cinesHtml}</div></div></article>`;
     }).join('');
-    $('out').innerHTML = head + (lista
+    $('out').innerHTML = head + avisoCaidos(items.caidos, 'data-qv-retry') + (lista
       ? `<section class="group"><div class="gh"><h3>${plural(porPeli.size, 'película', 'películas')}</h3><span>${plural(visibles.length, 'función', 'funciones')}</span></div>${lista}</section>`
       : items.deshab ? `<div class="empty">Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.</div>`
       : `<div class="empty">No hay funciones ${explora.desde ? 'en ese horario' : 'ese día'}${explora.cine ? ' en ese complejo' : ''}. Probá con otro día u horario.</div>`);
@@ -2004,6 +2065,7 @@
     if (!shows) return shows;
     const vistas = new Set(), unicas = shows.filter((x) => { const k = x.cinemaId + '-' + x.session; if (vistas.has(k)) return false; vistas.add(k); return true; });
     if (shows.deshab) unicas.deshab = true;
+    unicas.caidos = shows.caidos;
     return recortarSemana(unicas);
   }
   // deja solo las funciones de la semana que se muestra (7 días desde hoy, o la primera semana de una película especial)
@@ -2011,13 +2073,15 @@
   function recortarSemana(shows) {
     const v = semanaDe(shows.map((x) => ddmmAIso(x.date)), hoyIso());
     const r = shows.filter((x) => { const d = ddmmAIso(x.date); return d >= v.desde && d <= v.hasta; });
-    r.semana = v; if (shows.deshab) r.deshab = true;
+    r.semana = v; r.caidos = shows.caidos || []; if (shows.deshab) r.deshab = true;
     return r;
   }
   // aviso de fechas: película especial (sin funciones esta semana) o funciones más adelante que todavía no se muestran
   const fechaCorta = (d) => d.slice(8) + '/' + d.slice(5, 7);
   // recuadro de aviso: tipo "" (atención), "peligro" (error) o "info"; las líneas ya vienen en HTML
   const aviso = (lineas, tipo = '') => `<div class="aviso${tipo ? ' ' + tipo : ''}" role="note"><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg><div>${lineas.map((l) => `<p>${l}</p>`).join('')}</div></div>`;
+  // complejos que no respondieron: sin este aviso parecería que ahí no hay funciones. boton: atributo del enlace "Reintentar" ('' = sin enlace)
+  const avisoCaidos = (nombres, boton = 'data-rebuscar') => nombres?.length ? aviso([`<b>No respondió: ${nombres.map(esc).join(', ')}.</b> Sus funciones no están en la lista. ${boton ? `<button class="link" type="button" ${boton}>Reintentar</button>` : 'Al buscar se intenta de nuevo.'}`], 'peligro') : '';
   function avisoSemana(v) {
     if (!v) return '';
     const lista = (fs) => fs.slice(0, 4).map(fechaCorta).join(', ') + (fs.length > 4 ? '…' : '');
@@ -2038,6 +2102,7 @@
       if (stale()) return null;
       const shows = funcs.map((f) => showGrupo(f, G))
         .filter((x) => x && (!cinemaId || x.cinemaId === cinemaId) && x.ms > Date.now() - 600e3).sort((a, b) => a.ms - b.ms);
+      shows.caidos = (funcs.caidos || []).filter((n) => !cinemaId || n === G.complejos.get(cinemaId));
       onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
       onProgress?.(1, 1);
       return shows;
@@ -2061,7 +2126,8 @@
 
     // todos los complejos a la vez; las formas de pago de cada función arrancan apenas llega su complejo
     const shows = [];
-    let caidos = 0, hechas = 0, total = 0, avisadas = false, deshab = false;
+    const caidos = [];   // complejos que no respondieron
+    let hechas = 0, total = 0, deshab = false;
     const cola = [], esperando = [];
     let abiertos = cins.length;
     const sacar = () => cola.length ? Promise.resolve(cola.shift()) : abiertos ? new Promise((r) => esperando.push(r)) : Promise.resolve(null);
@@ -2083,7 +2149,7 @@
     const workers = Array.from({ length: CONCURRENCY }, trabajador);
     await Promise.all(cins.map(async (c) => {
       let days = [];
-      try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos++; }
+      try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos.push(c.name); }
       if (Array.isArray(days) && days.some((d) => /deshabilitad/i.test(String(d?.date?.name || '')))) deshab = true;   // Movie cierra la venta online (p. ej. de noche)
       if (!stale()) for (const d of Array.isArray(days) ? days : []) for (const s of Array.isArray(d?.shows) ? d.shows : []) {
         // una función con datos raros se descarta sola, sin tumbar la búsqueda
@@ -2095,8 +2161,8 @@
       cerrar();
     }));
     if (stale()) return null;
-    if (cins.length && caidos === cins.length) throw new Error('Movie no respondió');
-    if (!avisadas) { avisadas = true; onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort()); }
+    if (cins.length && caidos.length === cins.length) throw new Error('Movie no respondió');
+    onFechas?.([...new Set(shows.map((x) => ddmmAIso(x.date)))].sort());
     onProgress?.(hechas, total);
     await Promise.all(workers);
     if (stale()) return null;
@@ -2104,6 +2170,7 @@
     const orden = new Map(cins.map((c, k) => [c.id, k]));
     shows.sort((a, b) => orden.get(a.cinemaId) - orden.get(b.cinemaId));
     if (!shows.length && deshab) shows.deshab = true;
+    shows.caidos = caidos;
     return shows;
   }
 
@@ -2160,13 +2227,18 @@
   // muestra en el panel funciones ya traídas
   // avanzar: la búsqueda vino de «Siguiente: buscar funciones», así que se pasa sola a la pestaña Sala (o Pago)
   function aplicarFunciones(movie, cinemaId, shows, avanzar = false) {
+    if (!shows.length && shows.caidos?.length) {
+      scan = null; progress(0, 0); status(''); $('out').innerHTML = avisoCaidos(shows.caidos);
+      if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+      return;
+    }
     if (!shows.length) { scan = null; progress(0, 0); status(shows.deshab ? 'Movie tiene la venta online deshabilitada en este momento (suele pasar de noche). Probá más tarde.' : `Esta película no tiene funciones publicadas${cinemaId ? ' en ese complejo' : ''}.`, true); $('out').innerHTML = ''; return; }
-    scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId), semana: shows.semana };
+    scan = { movie, shows, at: Date.now(), clave: claveCache(movie.id, cinemaId), semana: shows.semana, caidos: shows.caidos || [] };
     pintarAvisoSemana(shows.semana);
     limitarFechas(shows);
     showsByKey = new Map(shows.map((s) => [s.cinemaId + '-' + s.session, s]));
     if (movie === current && $('cinema').options.length < 2 && movie.cinemas.length) actualizarComplejos();
-    if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, { st: 'ok', at: new Date(lifeCache?.at || Date.now()), r: { simple: true, ventaWeb: true, libres: x.life.libres, total: x.life.total } });
+    if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, salaLife(x));
     renderChips(shows);
     const failed = shows.filter((s) => s.failed).length;
     status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
@@ -2189,7 +2261,7 @@
   async function search(conservar = false, avanzar = false) {
     if (!current) return;
     const movie = current, id = ++searchId, cinemaId = $('cinema').value;
-    countId++; counting = null; countMsg = ''; if (!conservar) { salas.clear(); if ($('sala').open) $('sala').close(); }
+    countId++; counting = null; countMsg = ''; huboVencidas = false; if (!conservar) { salas.clear(); if ($('sala').open) $('sala').close(); }
     const stale = () => id !== searchId;
     ls.set(K('cinema'), cinemaId);
     setBusy(true); status('Buscando funciones…'); progress(0, 1);
@@ -2222,8 +2294,7 @@
     renderTipos(shows);
     const tope = topes(shows);
     const names = [...tope.keys()].sort((a, b) => a.localeCompare(b, 'es'));
-    const saved = [ls.get(K('pays'), null)].map((v) => (Array.isArray(v) ? v : null))[0];
-    selected = new Set(saved ? names.filter((n) => saved.includes(n)) : names);
+    selected = new Set(pagosElegidos(ls.get(K('pagosSel'), null), names));
     if (!selected.size) selected = new Set(names);
     $('pays').innerHTML = names.map((n) =>
       `<button type="button" class="chip" data-n="${esc(n)}" aria-pressed="${selected.has(n)}">${esc(n)}${tope.get(n) ? ` <small>${tope.get(n)}</small>` : ''}</button>`).join('');
@@ -2238,7 +2309,9 @@
   });
 
   const lector = crearLectorMovie({ post: (...a) => post(...a), api: (...a) => api(...a), uuid, sleep, client: CLIENT,
-    entrePestanas: navigator.locks ? (fn) => navigator.locks.request('cartelerasuy-movie-compra', fn) : undefined });
+    entrePestanas: navigator.locks ? (fn) => navigator.locks.request('cartelerasuy-movie-compra', fn) : undefined,
+    // Movie libera sola una compra sin pagar: pasados 15 minutos deja de frenar
+    compartida: { leer: () => { const c = ls.get('compraSinCancelar', {}); return c.id && Date.now() - c.at < 15 * 60e3 ? c.id : null; }, guardar: (id) => ls.set('compraSinCancelar', id ? { id, at: Date.now() } : null) } });
 
   // mapas de Life: nunca más de LIFE_A_LA_VEZ a la vez, sumando "Contar" y "Ver sala"
   let lifeLibres = LIFE_A_LA_VEZ; const lifeEspera = [];
@@ -2256,10 +2329,14 @@
     }
     if (show.life) {
       const r = await turnoLife(() => fetch(`${LIFE_PROXY}/api/seat/schedule/${encodeURIComponent(show.session)}`, { signal: AbortSignal.timeout(8000) }));
-      if (r.status === 404 || r.status === 403) { lifeMapa = false; throw new Error('Life no permite leer el mapa'); }
+      if (r.status === 404 || r.status === 403) {   // esa función no tiene mapa; recién con 3 seguidas se entiende que Life no deja leer ninguno
+        if (++lifeSinMapa >= 3) lifeMapa = false;
+        throw Object.assign(new Error('Life no permite leer el mapa'), { sinMapa: true });
+      }
       if (!r.ok) throw new Error('Life no respondió');
       const res = resumenLife(await r.json());
       if (!res.total) throw new Error('Life no devolvió la sala');
+      lifeSinMapa = 0;
       return res;
     }
     // entrada guardada vieja: si falló justo al abrir la compra, se piden de nuevo las formas de pago y se reintenta una vez
@@ -2309,7 +2386,7 @@
         try {
           res = { st: 'ok', r: await leerSala(show, (r) => { if (gen === searchId) { salas.set(key, { st: 'ok', r, at: new Date() }); actualizarHorario(key); } }), at: new Date() };
         }
-        catch (e) { res = show.life && antes ? antes : { st: 'err', msg: msgErr(e) }; }   // Life: si no hay mapa, quedan libres y totales
+        catch (e) { res = show.life && antes ? { ...antes, r: { ...antes.r, fallo: true, sinMapa: !!e.sinMapa } } : { st: 'err', msg: msgErr(e) }; }   // Life: si no hay mapa, quedan libres y totales
       }
       if (gen !== searchId) return soltar();
       salas.set(key, res);
@@ -2321,6 +2398,7 @@
   // de a una función por vez: nunca hay más de una compra abierta
   async function contarTodas() {
     if (scan?.movie.life && !lifeMapa) return;   // sin mapas de Life: ya trae los lugares libres
+    vencerSalas(); huboVencidas = false;
     const id = ++countId;
     const keys = aContar().filter(sinContar);
     counting = { done: 0, total: keys.length };
@@ -2352,7 +2430,7 @@
       setBarra('countBar', counting.done, counting.total);
       if (counting.done % Math.max(1, Math.ceil(keys.length / 4)) === 0 && counting.done < keys.length) announce(`Contando asientos… ${counting.done} de ${counting.total}`);
     }
-    const errs = keys.filter((k) => salas.get(k)?.st === 'err' || sinContar(k)).length;
+    const errs = keys.filter((k) => !contada(k)).length;
     counting = null;
     countMsg = `Listo: ${keys.length - errs} funciones contadas${errs ? `, ${errs} sin datos` : ''}.`;
     pausaClic = Date.now() + 400;   // la lista se reordena: evitar que un toque caiga en otra fila
@@ -2365,7 +2443,7 @@
   // la función con el mejor bloque para tu grupo (o, si no hay bloque, la de más libres)
   // la primera del ranking (mismo criterio que la lista), con su mejor bloque
   function mejorFuncion(qty) {
-    const filas = visibleKeys.filter((k) => !sinContar(k) && salas.get(k).r.ventaWeb).map((k) => ({ key: k, ...showsByKey.get(k) }));
+    const filas = visibleKeys.filter((k) => contada(k) && salas.get(k).r.ventaWeb).map((k) => ({ key: k, ...showsByKey.get(k) }));
     if (!filas.length) return null;
     const k = filas.sort(cmp(qty))[0].key;
     return { key: k, b: mejorBloque(salas.get(k).r, qty) };
@@ -2405,6 +2483,7 @@
 
   async function abrirSala(key) {
     const show = showsByKey.get(key); if (!show) return;
+    vencerSalas();
     const dlg = $('sala');
     $('salaTitle').textContent = `${show.label} · ${show.hour}`;
     dlg.dataset.painted = '';
@@ -2452,7 +2531,7 @@
           <div><b class="${r.libres >= qty ? 'ok' : 'bad'}">${r.libres}</b><span>libres de ${r.total}</span></div>
           <div><b>${pct}%</b><span>de la sala ocupada</span></div>
         </div>
-        <div class="pick${r.libres >= qty ? '' : ' bad'}">${r.libres >= qty ? `Hay lugar para ${qty}.` : `No quedan ${qty} lugares libres en esta función.`} ${lifeMapa ? 'Leyendo el mapa de la sala…' : 'No pude leer el mapa de esta sala: los asientos se eligen en la web de Life.'}</div>
+        <div class="pick${r.libres >= qty ? '' : ' bad'}">${r.libres >= qty ? `Hay lugar para ${qty}.` : `No quedan ${qty} lugares libres en esta función.`} ${lifeMapa && !r.fallo ? 'Leyendo el mapa de la sala…' : 'No pude leer el mapa de esta sala: los asientos se eligen en la web de Life.'}</div>
         <p class="salaFoot">Dato de Life de las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.</p>
         ${seguir(key, show, qty, null, link)}`;
       return;
@@ -2495,7 +2574,19 @@
       </div>
       <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo || m.life ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
       ${seguir(key, show, qty, b, link)}`;
+    ajustarMapa();
   }
+  // salas muy anchas: los asientos se achican (hasta 8 px) para que el mapa entre; si igual no entra, arranca centrado
+  function ajustarMapa() {
+    const w = $('salaBody').querySelector('.mapWrap'), mapa = w?.querySelector('.map'); if (!mapa || !w.clientWidth) return;
+    mapa.style.removeProperty('--s'); mapa.style.removeProperty('--g');
+    if (mapa.offsetWidth <= w.clientWidth) return;
+    const cols = Math.max(...[...mapa.children].map((f) => f.childElementCount - 2)), letras = 2 * mapa.querySelector('.rn').offsetWidth;
+    mapa.style.setProperty('--g', '2px');
+    mapa.style.setProperty('--s', Math.max(8, Math.floor((w.clientWidth - letras - 2 * (cols + 1)) / cols * 2) / 2) + 'px');
+    w.scrollLeft = (w.scrollWidth - w.clientWidth) / 2;
+  }
+  addEventListener('resize', ajustarMapa);
 
   // "Continuar en Movie": Movie guarda la compra en la memoria de su propia pestaña y no acepta
   // datos por la dirección, así que se abre la película y se deja a la vista lo que hay que marcar.
@@ -2579,7 +2670,7 @@
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
   // sin la extensión (en computadora) se avisa bien visible: arriba de la página, en el asistente y con el botón brillando
   const faltaExt = () => !extInstalada() && !tactil.matches;
-  const EXT_AVISO = `<div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>. Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div>`;
+  const EXT_AVISO = $('extBanner').innerHTML;   // el mismo cartel de arriba, también en el asistente
   if (faltaExt()) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
   if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
@@ -2637,6 +2728,7 @@
   }
   function render() {
     if (!scan) return;
+    if (!counting) vencerSalas(salaAbierta());
     const foco = focoActual();
     const qty = qtyNow();
     // sin nada para elegir (un solo tipo y un idioma) no se filtra: un tipo apagado en otra película no puede esconderlo todo
@@ -2649,13 +2741,15 @@
     const m = scan.movie;
     if (enPasos) {
       $('out').innerHTML = `<div class="empty">Encontré ${plural(scan.shows.length, 'función', 'funciones')} de <b>${esc(m.title)}</b>. Elegí tipo de sala y forma de pago en el panel y tocá <b>Ver funciones</b>.</div>` +
-        avisoSemana(scan.semana);
+        avisoCaidos(scan.caidos) + (scan.avisoRango || '') + avisoSemana(scan.semana);
       pintarPasos();
       return;
     }
     const link = enlacePeli(m);
 
     const notes =
+      avisoCaidos(scan.caidos) + (scan.avisoRango || '') +
+      (huboVencidas ? aviso(['<b>Borré los asientos contados hace más de 10 minutos.</b> Volvé a contarlos para ver los libres de ahora.']) : '') +
       (unknown.length ? aviso([`<b>Sin datos: ${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió</b> (${unknown.map(esc).join(', ')}). <button class="link" type="button" data-retry>Reintentar</button>`], 'peligro') : '') +
       (missing.length ? aviso([`<b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}`]) : '') +
       (fueraRango ? aviso([`<b>${plural(fueraRango, 'función oculta', 'funciones ocultas')}</b> por fecha, tipo de sala o idioma.`], 'info') : '') +
@@ -2698,7 +2792,7 @@
     if (!filas.length) paginaKeys = [];
 
     const pending = aContar().filter(sinContar).length;
-    const contadas = visibleKeys.filter((k) => salas.get(k)?.st === 'ok').length;
+    const contadas = visibleKeys.filter(contada).length;
     const lifeSimple = m.life && !lifeMapa;
     const accion = lifeSimple ? `<span class="done">Lugares libres según Life</span>` : counting
       ? `<span class="counting" id="countProg">Contando asientos… ${counting.done} de ${counting.total}</span>${barra('countBar', counting.done, counting.total, 'Contando asientos')}<button class="link" type="button" data-stop>Detener</button>`
@@ -2714,7 +2808,7 @@
             ${[['ranking', 'Ranking mejores lugares'], ['complejo', 'Por complejo'], ['dia', 'Por día']].map(([v, l]) => `<button type="button" data-view="${v}" aria-pressed="${vista === v}">${l}</button>`).join('')}
           </div>
           <div class="tbDer"><div class="tbAct">${accion}</div>
-          <label class="onlyIdeal${salas.size ? '' : ' dis'}"${m.life ? ' hidden' : ''}><input type="checkbox" data-ideal ${soloIdeales ? 'checked' : ''} ${salas.size ? '' : 'disabled'}> Solo con ${qty} ideal${qty > 1 ? 'es' : ''}${ocultos ? ` <span class="mut">(${ocultos} oculta${ocultos > 1 ? 's' : ''})</span>` : ''}</label></div>
+          <label class="onlyIdeal${salas.size ? '' : ' dis'}"${lifeSimple ? ' hidden' : ''}><input type="checkbox" data-ideal ${soloIdeales ? 'checked' : ''} ${salas.size ? '' : 'disabled'}> Solo con ${qty} ideal${qty > 1 ? 'es' : ''}${ocultos ? ` <span class="mut">(${ocultos} oculta${ocultos > 1 ? 's' : ''})</span>` : ''}</label></div>
         </div>
         ${salas.size && !counting && resumenMejor() ? `<p class="best pick">${esc(linea).replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</p>` : `<p class="best">${esc(linea)}</p>`}
         ${comunes.length ? `<p class="common"><b>Sirven en todas:</b> ${comunes.map(esc).join(' · ')}</p>` : ''}
@@ -2741,11 +2835,11 @@
   function claveOrden(f, qty) {
     const s = salas.get(f.key);
     const fecha = f.date.split('/').reverse().join('') + f.hour;
-    if (s?.st === 'ok' && !sinContar(f.key)) {   // Life con solo libres (mapa aún sin leer) va con las no contadas
+    if (contada(f.key)) {   // Life con solo libres (mapa aún sin leer) va con las no contadas
       const ide = s.r.ventaWeb ? ideales(s.r) : -1;
       return [ide >= qty ? 0 : 1, -ide, -s.r.libres, fecha];
     }
-    return [s?.st === 'err' ? 2 : 3, 0, 0, fecha];
+    return [s?.st === 'err' || s?.r?.fallo ? 2 : 3, 0, 0, fecha];
   }
   const cmp = (qty) => (a, b) => { const x = claveOrden(a, qty), y = claveOrden(b, qty); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; };
   const porFecha = (a, b) => (a.date.split('/').reverse().join('') + a.hour).localeCompare(b.date.split('/').reverse().join('') + b.hour);
@@ -2768,7 +2862,7 @@
       <button type="button" class="ghost" data-pag="1"${pagina >= paginas - 1 ? ' disabled' : ''}>Siguiente ›</button></nav>`;
 
   function grupos(filas, qty) {
-    const contado = (f) => salas.get(f.key)?.st === 'ok';
+    const contado = (f) => contada(f.key);
     if (vista === 'ranking') {
       const l = [...filas].sort(cmp(qty));
       const [desde, hasta, paginas] = rangoPagina(l);
@@ -2801,10 +2895,10 @@
     for (const x of enOrden.slice(desde, hasta)) { const t = trozos[trozos.length - 1]; if (t && t.g === x.g) t.filas.push(x.f); else trozos.push({ g: x.g, filas: [x.f], sigue: x.i > 0 }); }
 
     return trozos.map(({ g: { k, l }, filas: deEsta, sigue }) => {
-      const cont = l.filter(contado), con = cont.filter((f) => ideales(salas.get(f.key).r) >= qty && salas.get(f.key).r.ventaWeb), life = scan.movie.life;
+      const cont = l.filter(contado), con = cont.filter((f) => ideales(salas.get(f.key).r) >= qty && salas.get(f.key).r.ventaWeb), soloLibres = scan.movie.life && !lifeMapa;
       const titulo = porCine ? esc(k) : (() => { const [wd, ...r] = l[0].day.split(' '); return `<span>${esc(wd)}</span> ${esc(r.join(' '))}`; })();
       const meta = cont.length
-        ? `${con.length} de ${l.length} con ${life ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
+        ? `${con.length} de ${l.length} con ${soloLibres ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
         : `${l.length} ${l.length === 1 ? 'función' : 'funciones'}`;
       return `<section class="group"><div class="gh"><h3 class="${porCine ? 'gc' : 'gd'}">${titulo}${sigue ? ' <small>(sigue)</small>' : ''}</h3><span>${meta}</span></div>
         <ul class="rows">${deEsta.map((f) => fila(f, qty, { conCine: !porCine, conDia: porCine })).join('')}</ul></section>`;
@@ -2870,6 +2964,8 @@
     if (qd && explora) { explora.dia = qd.dataset.qvDia; return pintarExplora(); }
     const qh = e.target.closest('[data-qv-m]');
     if (qh) return irAFuncion(qh.dataset.qvM, qh.dataset.qvC, qh.dataset.qvK);
+    if (e.target.closest('[data-rebuscar]')) return search(true);
+    if (e.target.closest('[data-qv-retry]')) return pintarExplora();
     if (e.target.closest('[data-retry]')) return reintentarFallidas();   // solo lo que falló; los asientos contados quedan
     if (e.target.closest('[data-count]')) return contarTodas();
     if (e.target.closest('[data-stop]')) return stopCount();
@@ -2909,6 +3005,7 @@
   $('cinema').addEventListener('change', () => { if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
     exploraCache.clear(); moviePares.clear();
+    if (cadena() === 'grupo') grupoOlvidar();
     if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película
     const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
 
@@ -2972,11 +3069,13 @@
     const b = e.target.closest('.chip'); if (!b) return;
     const n = b.dataset.n; selected.has(n) ? selected.delete(n) : selected.add(n);
     b.setAttribute('aria-pressed', selected.has(n));
-    ls.set(K('pays'), [...selected]); render();
+    guardarPagos(); render();
   });
+  const guardarPagos = (modo) => ls.set(K('pagosSel'), recordarPagos(ls.get(K('pagosSel'), null), [...$('pays').querySelectorAll('.chip')].map((b) => b.dataset.n), selected, modo));
   const setAll = (on) => () => {
     $('pays').querySelectorAll('.chip').forEach((b) => { on ? selected.add(b.dataset.n) : selected.delete(b.dataset.n); b.setAttribute('aria-pressed', on); });
-    ls.set(K('pays'), [...selected]); render();
+    if (on) ls.set(K('pagosSel'), null); else guardarPagos('solo');   // "todas" = también las que aparezcan después
+    render();
   };
   $('all').addEventListener('click', setAll(true));
   $('none').addEventListener('click', setAll(false));
@@ -2991,8 +3090,9 @@
   function anticipar() {
     if (!wiz.movie || (wiz.pre?.movieId === wiz.movie && Date.now() - wiz.pre.at < 5 * 60e3)) return;
     const m = movies.find((x) => x.id === wiz.movie);
+    if (!m) return;
     // ¿ya está todo traído (panel con "Todos" o caché fresca)? entonces no se pide nada
-    let ya = scan && scan.movie.id === m.id && scan.clave === claveCache(m.id, '') && Date.now() - scan.at < GRACIA_FUNCIONES ? scan : null;
+    let ya = scan && scan.movie.id === m.id && scan.clave === claveCache(m.id, '') && Date.now() - scan.at < GRACIA_FUNCIONES && !scan.caidos?.length ? scan : null;
     if (!ya) { try { const d = JSON.parse(localStorage.getItem(claveCache(m.id, '')) || 'null'); if (d && Array.isArray(d.shows) && Date.now() - d.at < GRACIA_FUNCIONES) ya = d; } catch {} }
     if (ya) {
       const sh = recortarSemana(ya.shows);
@@ -3026,7 +3126,7 @@
   // sin cartelera, el botón avisa y no abre; al entrar se abre igual, para poder elegir otro cine
   function abrirAsistente(opc) {
     if (!movies.length && opc?.alEntrar !== true) { status(/^Cargando/.test($('meta').textContent) ? `Todavía estoy cargando la cartelera de ${nombreCad()}. Esperá unos segundos y probá de nuevo.` : `Todavía no pude leer la cartelera de ${nombreCad()}. Tocá Actualizar y probá de nuevo.`, !/^Cargando/.test($('meta').textContent)); return; }
-    Object.assign(wiz, { inicio: true, pasoPintado: 0, bloqueo: 0, paso: 0, movie: current?.id || null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
+    Object.assign(wiz, { inicio: true, pasoPintado: 0, bloqueo: 0, paso: 0, movie: movies.some((m) => m.id === current?.id) ? current.id : null, qty: qtyNow(), cinema: $('cinema').value, contar: $('autoCount').checked || !ls.get('autoCountSet', false),
       rango: 'todas', desde: rangoTemporal ? rangoTemporal.desde : $('desde').value, hasta: rangoTemporal ? rangoTemporal.hasta : $('hasta').value });   // tu rango guardado, no el día que dejó "¿Qué hay para ver?"
     for (const t of ['hoy', 'manana', 'finde', 'todas']) { const [a, b] = rangoDe(t); if (a === wiz.desde && b === wiz.hasta) wiz.rango = t; }
     if (wiz.rango === 'todas' && (wiz.desde || wiz.hasta)) wiz.rango = 'otra';
@@ -3136,10 +3236,10 @@
       if (wiz.pre?.movieId === wiz.movie && wiz.pre.shows) {
         const [a, b] = wiz.rango === 'otra' ? [wiz.desde, wiz.hasta] : rangoDe(wiz.rango);
         conFunciones = new Set(wiz.pre.shows.filter((x) => { const d = ddmmAIso(x.date); return (!a || d >= a) && (!b || d <= b); }).map((x) => String(x.cinemaId)));
-        if (wiz.cinema && !conFunciones.has(String(wiz.cinema))) wiz.cinema = '';
+        if (wiz.cinema && !conFunciones.has(String(wiz.cinema)) && !wiz.pre.shows.caidos.includes(cines.find((c) => c.id === wiz.cinema)?.name)) wiz.cinema = '';
       }
-      const sinF = (c) => conFunciones && !conFunciones.has(String(c.id));
-      html = `<div class="wqty"><span class="wlbl">Entradas</span>
+      const sinF = (c) => conFunciones && !conFunciones.has(String(c.id)) && !wiz.pre.shows.caidos.includes(c.name);
+      html = `${avisoCaidos(wiz.pre?.movieId === wiz.movie && wiz.pre.shows?.caidos, '')}<div class="wqty"><span class="wlbl">Entradas</span>
           <div class="wstep"><button type="button" data-q="-1" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button><output aria-live="polite">${wiz.qty}</output><button type="button" data-q="1" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button></div></div>
         <span class="wlbl">Complejo</span>
         <div class="wtiles" role="radiogroup" aria-label="Complejo">
@@ -3150,12 +3250,12 @@
         </div>`;
     } else if (wiz.paso === P_SALA) {
       html = pasoSalaPago();
-    } else if (cadena() === 'life') {
+    } else if (cadena() === 'life' && !lifeMapa) {
       html = '<p class="wnote">Life ya informa cuántos lugares libres quedan en cada función, así que no hace falta contar nada. Tocá <b>Buscar</b>.</p>';
     } else {
-      const grupoTxt = cadena() === 'grupo';
+      const directo = cadena() !== 'movie';
       html = `<div class="wtiles two" role="radiogroup" aria-label="¿Contamos los asientos?">
-          <button type="button" class="wtile big" role="radio" data-contar="1" aria-checked="${wiz.contar}"><b>Sí, contá los asientos</b><span>Te muestro cuántos libres hay, los de zona ideal y el mejor lugar para tu grupo. ${grupoTxt ? 'En Grupocine se lee el mapa directamente, sin abrir compras.' : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}</span></button>
+          <button type="button" class="wtile big" role="radio" data-contar="1" aria-checked="${wiz.contar}"><b>Sí, contá los asientos</b><span>Te muestro cuántos libres hay, los de zona ideal y el mejor lugar para tu grupo. ${directo ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'Abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}</span></button>
           <button type="button" class="wtile big" role="radio" data-contar="0" aria-checked="${!wiz.contar}"><b>No, solo las funciones</b><span>Más rápido. Después podés contar desde el panel.</span></button>
         </div>
         <p class="wnote">Todo esto se puede cambiar después en el panel.</p>`;
@@ -3245,11 +3345,11 @@
     ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value }); marcarAtajo();
     $('autoCount').checked = wiz.contar; ls.set('autoCount', wiz.contar); ls.set('autoCountSet', true);
     if (wiz.pre?.done && wiz.pre.shows) {
-      const cs = candidatas(), tipos = new Set(), idiomas = new Set(), pagos = new Set();
-      for (const x of cs) { const t = tipoSala(x.fmt); tipos.add(t.tipo); if (t.idioma) idiomas.add(t.idioma); (x.pays || []).forEach((p) => pagos.add(p.name)); }
+      const cs = candidatas(), tipos = new Set(), idiomas = new Set();
+      for (const x of cs) { const t = tipoSala(x.fmt); tipos.add(t.tipo); if (t.idioma) idiomas.add(t.idioma); }
       ls.set(K('tiposOff'), wiz.selTipo.size ? [...tipos].filter((t) => !wiz.selTipo.has(t)) : []);
       ls.set(K('idiomasOff'), wiz.selIdioma.size ? [...idiomas].filter((i) => !wiz.selIdioma.has(i)) : []);
-      ls.set(K('pays'), wiz.selPago.size ? [...wiz.selPago] : [...pagos]);
+      ls.set(K('pagosSel'), wiz.selPago.size ? { solo: [...wiz.selPago] } : null);
       ls.set(K('wizSel'), { tipo: [...wiz.selTipo], idioma: [...wiz.selIdioma], pago: [...wiz.selPago] });
     }
     const pre = wiz.pre;
@@ -3258,8 +3358,9 @@
     const id = searchId, movie = current, cine = wiz.cinema;
     const usar = () => {
       if (id !== searchId) return;                 // el usuario ya hizo otra búsqueda
-      if (!pre.shows) return search();             // la carga anticipada falló: buscar de nuevo
-      aplicarFunciones(movie, cine, cine ? pre.shows.filter((x) => x.cinemaId === cine) : pre.shows);
+      const caidos = pre.shows?.caidos || [], elegido = movie.cinemas.find((c) => c.id === cine)?.name;
+      if (!pre.shows || (cine ? caidos.includes(elegido) : caidos.length)) return search();   // la carga anticipada falló (o faltó un complejo): buscar de nuevo
+      aplicarFunciones(movie, cine, cine ? Object.assign(pre.shows.filter((x) => x.cinemaId === cine), { semana: pre.shows.semana }) : pre.shows);
     };
     if (pre.done) return usar();
     // todavía está trayendo: se espera esa misma carga y se muestra su avance
@@ -3383,7 +3484,7 @@
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
     { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba de todo las mejores, marcadas en verde), Por complejo o Por día, de a 15 por página, con los libres, la zona ideal y el mejor lugar para tu grupo. Los avisos importantes van arriba, en un recuadro.' },
-    { sel: '#salaVacia', t: 'La sala', d: () => cadena() === 'life' ? 'Tocá un horario y acá ves cuántos lugares libres quedan. Life no publica el mapa: los asientos se eligen en su web.' : 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
         : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón (arriba a la derecha) o Instalar en el cartel de arriba.` },

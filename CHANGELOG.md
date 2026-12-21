@@ -7,6 +7,21 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.32.0 — 2026-12-21
+Arreglos de la auditoría de la 2.31.1.
+- Notebooks: los afiches ya no tapan las pestañas Cuándo / Sala / Pago. Si la pantalla es baja se ve una fila entera, el panel se desplaza adentro y el botón para seguir queda siempre a la vista.
+- Grupocine: **Actualizar** vuelve a pedir las funciones (antes podía mostrar las guardadas hace hasta 15 minutos).
+- Si un complejo no responde, un aviso lo dice con su nombre y un botón **Reintentar**, en la búsqueda, el asistente y "¿Qué hay para ver?". Esa lista incompleta no se guarda.
+- Formas de pago: una que no estaba en la película anterior aparece marcada. Si elegiste solo algunas ("ninguna" y marcar, o en el asistente), se respeta. Lo marcado en versiones anteriores arranca de cero una vez.
+- Asientos: lo contado hace más de 10 minutos se borra con un aviso, y la sala se vuelve a leer al abrirla.
+- Movie: si una compra de prueba no se puede cancelar, todas las pestañas lo saben y ninguna abre otra hasta cancelarla (como mucho 15 minutos: Movie la libera sola).
+- Life: una función sin mapa ya no apaga los mapas de las demás; "con lugar" pasó a "con ideales", que es lo que cuenta; el asistente, el tutorial y la casilla "Mostrar mejores asientos" funcionan igual que en Grupocine, y está "Solo con N ideales".
+- Fechas: al elegir otra película vuelven los 7 días y tus fechas (antes quedaban los límites de la anterior). Si no hay funciones en las fechas elegidas, se avisa antes de mostrar todas.
+- El asistente abre aunque la última película elegida ya no esté en cartelera.
+- Salas muy anchas: el mapa se achica para entrar en el panel.
+- Modo claro: "★ Mejor" y el número 1 del ranking se leen mejor.
+- Pruebas nuevas de estas reglas en `test-core.mjs`; estilos y código sin uso borrados.
+
 ## 2.31.1 — 2026-12-16
 - Fechas escritas con el teclado (por ejemplo 20122026) en Desde/Hasta y en el asistente: ya no se rompen mientras escribís el año. El navegador avisaba un cambio por cada cifra (año 0002, 0020…) y la página lo corregía en medio de la escritura; ahora espera a que termines o salgas del campo.
 - Una fecha escrita fuera de los días que se pueden elegir (por ejemplo 01/12 o 29/12) se lleva al primer o último día permitido, con un aviso a la vista debajo de las fechas. Antes el navegador la dejaba pasar al escribirla.
