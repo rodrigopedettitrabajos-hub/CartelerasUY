@@ -4,6 +4,7 @@ name = "life-buscador"
 main = "worker.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
+preview_urls = false   # sin direcciones de prueba: cada versión vieja quedaba abierta en la suya
 
 # Límite por persona: hasta 300 consultas por minuto por IP (contar las salas de una película grande
 # pide decenas de mapas, así que el uso normal queda muy por debajo). Es aproximado y por región.
