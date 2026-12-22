@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.34.1">
+<meta name="version" content="2.34.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -3516,20 +3516,20 @@
   });
 
 
-  // ---------- Tutorial guiado (primera visita; avanza solo, se puede saltar) ----------
+  // ---------- Tutorial guiado (se abre con el botón ?; avanza solo, se puede saltar) ----------
   const TOUR = [
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Te muestro cómo se usa en un minuto.` },
     { sel: 'main > aside .seg.cadena', t: 'Elegí la cadena', d: 'Movie, Life o Grupocine. Cada una tiene su color, y la página recuerda lo que elegiste en cada una.' },
-    { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala.' },
+    { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala. Si hoy ya no quedan funciones, te muestra las de mañana.' },
     { sel: '#movies', t: 'O elegí la película', d: 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' },
-    { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente y se buscan las funciones.' },
+    { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente: buscar funciones y pasás al paso 2.' },
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
-    { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba de todo las mejores, marcadas en verde), Por complejo o Por día, de a 15 por página, con los libres, la zona ideal y el mejor lugar para tu grupo. Los avisos importantes van arriba, en un recuadro.' },
-    { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba las mejores, en verde), Por complejo o Por día. En cada una ves los libres, los ideales (en el centro, ni muy cerca ni muy lejos de la pantalla) y el mejor lugar para tu grupo. Los avisos van arriba, en un recuadro: si un cine no respondió, ahí está Reintentar.' },
+    { sel: '#salaVacia', si: '#resultsArea', t: 'La sala', d: 'Tocá un horario y se abre su sala: el mapa con los asientos libres, la zona ideal en verde, el mejor lugar marcado y el botón Continuar para seguir en la web del cine.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
-        : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón (arriba a la derecha) o Instalar en el cartel de arriba.` },
+        : `Instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón o Instalar en el cartel de arriba. También la encontrás en la sala, al lado de Continuar.` },
     { sel: '#tema', t: 'Claro u oscuro', d: 'Con este botón cambiás entre modo claro y oscuro. Y con Actualizar traés la cartelera de nuevo.' },
     { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
   ];
@@ -3540,7 +3540,8 @@
     tour.fin = alTerminar || null;
     irPaso('cuando');   // los pasos del tutorial están en la primera pestaña
     tour.origen = document.activeElement;   // para devolverle el foco al terminar
-    tour.pasos = TOUR.filter((p) => { const el = document.querySelector(p.sel); return el && el.getClientRects().length; });
+    const seVe = (sel) => !!document.querySelector(sel)?.getClientRects().length;
+    tour.pasos = TOUR.map((p) => (p.si && !seVe(p.sel) ? { ...p, sel: p.si } : p)).filter((p) => seVe(p.sel));   // si: qué marcar cuando lo otro no está a la vista (celular)
     if (!tour.pasos.length) return terminarTour();
     $('tour').hidden = false; marcarAtras();
     document.body.classList.add('touring');

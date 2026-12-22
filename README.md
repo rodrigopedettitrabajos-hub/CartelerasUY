@@ -10,10 +10,10 @@ Buscador de funciones de cine en Uruguay (Movie, Life Cinemas y Grupocine): mues
 
 **Sin internet de por medio:** abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
 
-La primera vez, un **tutorial guiado** muestra cada parte de la página (avanza solo y se puede saltar; el botón **?** lo vuelve a mostrar). Después se abre un asistente de cinco pasos:
+El botón **?** abre un **tutorial guiado** que muestra cada parte de la página (avanza solo y se puede saltar). Al entrar se abre un asistente (salvo que marques "No mostrar al entrar"), que primero pregunta en qué cine y si ya sabés qué ver. **No sé qué ver** muestra todas las películas de un día; **Busco una película** sigue en cinco pasos:
 
 1. **Buscá tu peli**
-2. **Elegí la fecha**: Hoy, Mañana, Este finde, Toda la cartelera o fechas a elección.
+2. **Elegí la fecha**: Hoy, Mañana, Este finde, Toda la semana o fechas a elección.
 3. **¿Cuántos van y dónde?**: cantidad de entradas y complejo.
 4. **¿Qué sala y cómo pagás?** (opcional): tipo de sala, idioma y formas de pago.
 5. **¿Contamos los asientos?**
