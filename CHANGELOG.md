@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.34.2 — 2026-12-21
+- Tutorial al día: explica qué son los "ideales", el botón **Reintentar** cuando un cine no responde, el botón **Continuar** de la sala, que "¿Qué hay para ver?" pasa a mañana si hoy ya no quedan funciones y que la extensión también se instala desde la sala. El paso "La sala" ahora también sale en el celular.
+- README: cómo se abren hoy el tutorial y el asistente.
+
 ## 2.34.1 — 2026-12-21
 - Computadora: el espacio de la sala vuelve a verse siempre a la derecha, antes de tocar un horario, y explica para qué es. En la 2.34.0 aparecía recién al abrir una sala.
 
