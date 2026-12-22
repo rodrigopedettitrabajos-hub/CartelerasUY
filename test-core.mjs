@@ -258,6 +258,19 @@ console.log('OK: mapa de Life (v2.22)');
     romper = false; await B.enCola(() => B.leer(show));
     assert.equal(F.st.max, 1, 'nunca dos abiertas'); assert.equal(F.st.abiertas.size, 0); assert.equal(guardada, null);
   }
+  { // no se puede cancelar nunca: ninguna pestaña abre otra hasta los 15 minutos (Movie la libera sola); reintentar no renueva la hora (v2.34)
+    const { LIBERA_MOVIE } = ctx.MovieCore;
+    let hora = 0, guardada = null, romper = true;
+    const F = falsa({ cancel: () => romper });
+    const compartida = { leer: () => (guardada && hora - guardada.at < LIBERA_MOVIE ? guardada.id : null), guardar: (id) => { guardada = id ? { id, at: hora } : null; } };
+    const [A, B] = [1, 2].map(() => ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, compartida, ahora: () => hora }));
+    await assert.rejects(A.leer(show), /no pude cancelar/);
+    hora = LIBERA_MOVIE - 1;
+    await assert.rejects(A.leer(show), /compra sin cancelar/); await assert.rejects(B.leer(show), /compra sin cancelar/);
+    assert.equal(F.st.adds, 1, 'antes de los 15 minutos nadie abre otra'); assert.equal(guardada.at, 0, 'la hora es la de la compra, no la del reintento');
+    hora = LIBERA_MOVIE; romper = false;
+    await A.leer(show); assert.equal(F.st.adds, 2, 'pasados los 15 minutos vuelve a leer, sin recargar la página');
+  }
 }
 console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
 {
@@ -377,6 +390,7 @@ console.log('OK: Movie cuenta solo la página (v2.30.5)');
   assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-21', F)), { desde: '', hasta: '', vacio: true }, 'hoy sin funciones: todas, y se avisa');
   assert.deepEqual(plain(ajustarRango('2026-12-26', '2026-12-27', F)), { desde: '', hasta: '', vacio: true }, 'finde sin funciones');
   assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-23', F)), { desde: '2026-12-22', hasta: '2026-12-23', vacio: false });
+  assert.deepEqual(plain(ajustarRango('2026-12-23', '2026-12-24', ['2026-12-22', '2026-12-25'])), { desde: '', hasta: '', vacio: true }, 'día sin funciones en el medio: también se avisa');
   assert.deepEqual(plain(ajustarRango('', '', F)), { desde: '', hasta: '', vacio: false });
   assert.deepEqual(plain(ajustarRango('2026-12-21', '2026-12-21', [])), { desde: '2026-12-21', hasta: '2026-12-21', vacio: false }, 'sin datos: no se toca');
 
@@ -384,3 +398,11 @@ console.log('OK: Movie cuenta solo la página (v2.30.5)');
   assert.equal(vencida(new Date(0), 11 * 60e3), true, 'acepta fechas'); assert.equal(vencida(undefined, 1), true, 'sin hora: vencida');
 }
 console.log('OK: pagos, fechas y asientos recordados (v2.32)');
+
+// "¿Qué hay para ver?": un complejo caído no es lo mismo que una película que no respondió (v2.34)
+{
+  const { sinRespuesta } = ctx.MovieCore, p = (cine, ok) => ({ cine, ok });
+  assert.deepEqual(plain(sinRespuesta([p('A', true), p('A', false), p('B', false), p('B', false), p('C', true)])), { caidos: ['B'], parciales: ['A'] });
+  assert.deepEqual(plain(sinRespuesta([])), { caidos: [], parciales: [] });
+}
+console.log('OK: complejos sin respuesta (v2.34)');

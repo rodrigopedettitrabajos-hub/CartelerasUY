@@ -7,6 +7,21 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.34.0 — 2026-12-21
+Arreglos de la auditoría visual y de código de la 2.33.0.
+- Computadora: al abrir una sala, **Continuar** queda siempre a la vista (con el cartel de la extensión arriba se salía de la pantalla).
+- Notebooks: el cartel de la extensión ocupa una sola línea y los afiches del panel son más bajos, así Complejo y Entradas se ven al entrar (antes los tapaba el botón).
+- "¿Qué hay para ver?": si hoy ya no quedan funciones, pasa sola a mañana y lo avisa. Si volvés a tocar Hoy, hay un botón para ver las de mañana.
+- Resultados: la lista usa todo el ancho hasta que abrís una sala, y se ven más funciones sin bajar. Al abrirla, el horario que tocaste queda en su lugar.
+- Panel: los nombres de las películas van en dos líneas.
+- Textos: se explica qué son los "ideales"; "Formas de pago que sirven en todas"; lugares para silla de ruedas y acompañante con palabras; en Life, "asientos 3 y 1, juntos".
+- El cartel de la extensión ya no se repite en el asistente: queda arriba de la página, y en la sala, al lado de Continuar, hay un enlace para instalarla (ahora también en Life).
+- Asientos: si abrís una sala cuando lo contado ya venció (10 minutos), la lista lo borra y avisa en el momento. Los totales de arriba también se actualizan al abrir una sala.
+- Movie: si una compra de prueba no se puede cancelar, el freno dura como mucho 15 minutos también en la pestaña que la abrió (antes había que recargar).
+- "No respondió" sale solo si el complejo no contestó nada; si faltó alguna película dice "Lista incompleta en…". Grupocine vuelve a pedir solo lo que falló.
+- Fechas: si el día elegido cae entre dos días con funciones, también se avisa y se muestran todos. Al cambiar de complejo vuelven las fechas que habías pedido.
+- Pruebas nuevas en `test-core.mjs`.
+
 ## 2.33.0 — 2026-12-21
 - Sorpresa en el logo: al tocar el balde de pop, el pop baja un bocado y caen migas. Al cuarto queda vacío y a los 2 segundos se llena solo. Anda también en el asistente. Con "reducir movimiento" activado en el equipo, el pop baja sin animación ni migas.
 
