@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.34.1 — 2026-12-21
+- Computadora: el espacio de la sala vuelve a verse siempre a la derecha, antes de tocar un horario, y explica para qué es. En la 2.34.0 aparecía recién al abrir una sala.
+
 ## 2.34.0 — 2026-12-21
 Arreglos de la auditoría visual y de código de la 2.33.0.
 - Computadora: al abrir una sala, **Continuar** queda siempre a la vista (con el cartel de la extensión arriba se salía de la pantalla).

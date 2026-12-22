@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.34.0">
+<meta name="version" content="2.34.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -69,10 +69,17 @@
   .meta { color: var(--text-2); font-size: 12px; margin-left: auto; }
 
   main { padding: 16px 20px 40px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  #salaVacia { display: none; }
   @media (min-width: 1180px) {
-    /* la columna de la sala aparece al abrir una: hasta entonces la lista usa todo el ancho */
-    main:has(> dialog#sala[open]:not(:modal)) { grid-template-columns: 300px minmax(0, 1fr) minmax(460px, 36%); }
-    dialog#sala[open]:not(:modal) { grid-column: 3; grid-row: 1; }
+    /* el lugar de la sala se ve siempre, con la explicación de para qué es */
+    main { grid-template-columns: 300px minmax(0, 1fr) minmax(460px, 36%); }
+    #salaVacia, dialog#sala[open]:not(:modal) { grid-column: 3; grid-row: 1; }
+    #salaVacia { display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; text-wrap: balance;
+                 position: sticky; top: 12px; height: var(--altoAside, calc(100vh - 86px)); border: 1px dashed var(--border-2); border-radius: 12px; color: var(--text-2); padding: 24px 48px; line-height: 1.5; }
+    #salaVacia b { color: var(--text); font-size: 17px; }
+    main:has(> dialog#sala[open]:not(:modal)) #salaVacia { display: none; }
+    main.explorando:not(:has(> dialog#sala[open]:not(:modal))) { grid-template-columns: 300px minmax(0, 1fr); }
+    main.explorando #salaVacia { display: none; }
   }
   main > * { min-width: 0; }
   .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); margin: 0 0 8px; font-weight: 600; }
@@ -87,7 +94,7 @@
   @supports (height: 1cqw) { .movies { max-height: calc(2 * ((100cqw - 22px) / 3 * 1.5 + 41px) + 8px + 4px); } }
   @media (min-width: 861px) {
     /* el panel de la izquierda entra entero en la pantalla: --altoAside lo calcula el JS (alto de la ventana menos lo de arriba); la sala usa el mismo */
-    main > aside { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: var(--altoAside, none); }
+    main > aside:not(#salaVacia) { position: sticky; top: 12px; display: flex; flex-direction: column; max-height: var(--altoAside, none); }
     main > aside .panel:has(> .movies) { display: flex; flex-direction: column; min-height: 0; flex: 0 1 auto; }
     main > aside .panel:has(> .movies) > * { flex: none; }
     main > aside .panel > .movies { flex: 1 1 auto; min-height: 96px; grid-auto-rows: max-content; }
@@ -735,6 +742,7 @@
     <div class="sr" id="announce" role="status" aria-live="polite"></div>
     <div id="out"><div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div></div>
   </section>
+  <aside id="salaVacia" aria-hidden="true"><b>Acá se abre la sala</b>Tocá un horario de la lista y vas a ver el mapa con los asientos libres, los mejores lugares para tu grupo y el botón para seguir en la web del cine.</aside>
   <dialog id="sala" aria-labelledby="salaTitle">
   <div class="dlgHead"><h2 id="salaTitle">Sala</h2><button class="ghost" id="salaClose" type="button">Cerrar</button></div>
   <div id="salaBody"></div>
@@ -1424,7 +1432,7 @@
   let enPasos = false;          // ya se buscó pero todavía se están eligiendo sala y pago: la lista espera a «Ver funciones»
   // ---------- Computadora: el panel de la izquierda entra entero en la pantalla ----------
   // (la cartelera de afiches se achica y se desplaza adentro; así Buscar y los filtros siempre se ven sin bajar)
-  const panelIzq = document.querySelector('main > aside');
+  const panelIzq = document.querySelector('main > aside:not(#salaVacia)');
   function altoPanel() {
     const main = panelIzq.parentElement;
     if (mobile.matches) return main.style.removeProperty('--altoAside');
@@ -3517,7 +3525,8 @@
     { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente y se buscan las funciones.' },
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
-    { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba de todo las mejores, marcadas en verde), Por complejo o Por día, de a 15 por página, con los libres, la zona ideal y el mejor lugar para tu grupo. Tocá un horario y se abre su sala: el mapa, la zona ideal en verde y el mejor lugar marcado.' },
+    { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba de todo las mejores, marcadas en verde), Por complejo o Por día, de a 15 por página, con los libres, la zona ideal y el mejor lugar para tu grupo. Los avisos importantes van arriba, en un recuadro.' },
+    { sel: '#salaVacia', t: 'La sala', d: 'Tocá un horario y su sala aparece acá: el mapa con los asientos libres, la zona ideal en verde y el mejor lugar marcado.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
         : `Lo primero: instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón (arriba a la derecha) o Instalar en el cartel de arriba.` },
