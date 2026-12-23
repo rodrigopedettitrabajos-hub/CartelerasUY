@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.36.1 — 2026-12-23
+- Puntajes: se compara también cuánto dura la película. "La casa" (Life) mostraba la nota de otra con el mismo nombre. Además encuentra las de título muy común, como "King".
+- Life: si no se encuentra la duración, se calcula con la hora de fin de sus funciones y dice "aprox.".
+
 ## 2.36.0 — 2026-12-23
 - Puntajes de **IMDb** y **Rotten Tomatoes** en la ficha del afiche, en los resultados y en "¿Qué hay para ver?" (ahí cada nota lleva a su sitio). Si una película no se encuentra con seguridad, no se muestra nada; si se encontró pero nadie la puntuó, dice "Todavía sin nota".
 - Los busca GitHub una vez por día (`puntajes.mjs` y `.github/workflows/puntajes.yml`) y los deja en la rama `datos`: la página solo lee ese archivo y los visitantes no consultan a esos servicios.

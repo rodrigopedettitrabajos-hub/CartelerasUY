@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.36.0">
+<meta name="version" content="2.36.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1201,6 +1201,12 @@
   // la misma película con otra escritura ("DUNA: PARTE TRES" / "Duna: Parte Tres") tiene la misma clave
   const claveTitulo = (n) => String(n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
+  // Life no publica la duración, pero sí a qué hora empieza y termina cada función: sale de ahí (puede variar unos minutos)
+  const minutosLife = (schedules) => {
+    for (const s of Array.isArray(schedules) ? schedules : []) { const min = Math.round((Number(s?.endDate) - Number(s?.startDate)) / 60e3); if (min >= 20 && min <= 600) return min; }
+    return null;
+  };
+
   // 175 → "2 h 55 min (175 min)"; menos de una hora queda solo en minutos. Sin dato (o 0) no se muestra nada
   const duracionTxt = (v) => {
     const min = Math.round(parseFloat(v));
@@ -1209,13 +1215,13 @@
     return h ? `${h} h${m ? ` ${m} min` : ''} (${min} min)` : `${min} min`;
   };
 
-  root.MovieCore = { claveTitulo, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { claveTitulo, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1264,7 +1270,7 @@
     const [movs, cplx] = await Promise.all([get('/api/movie'), get('/api/complex/active')]);
     lifeCache = { at: Date.now(), movies: movs.filter((m) => m && typeof m.name === 'string' && m.name.trim()), complejos: new Map(cplx.filter((c) => c && c.id != null).map((c) => [c.id, 'Life ' + String(c.name || c.id)])) };
     try {
-      const S = ['id', 'complexId', 'startDate', 'roomName', 'filmTypeName', 'hasDinner', 'soldSeats', 'totalSeats'];
+      const S = ['id', 'complexId', 'startDate', 'endDate', 'roomName', 'filmTypeName', 'hasDinner', 'soldSeats', 'totalSeats'];
       localStorage.setItem('movieDD.lifeCartelera', JSON.stringify({ at: lifeCache.at, complejos: [...lifeCache.complejos],
         movies: lifeCache.movies.map((m) => ({ id: m.id, name: m.name, imagePath: m.imagePath, presale: m.presale, premiere: m.premiere, genre: m.genre,
           schedules: (Array.isArray(m.schedules) ? m.schedules : []).filter(Boolean).map((x) => Object.fromEntries(S.map((k) => [k, x[k]]))) })) }));
@@ -1780,7 +1786,7 @@
         if (viejo()) return;
         movies = L.movies.filter((m) => Array.isArray(m.schedules) && m.schedules.some((x) => Number(x?.startDate) > Date.now() - 600e3)).map((m) => ({
           id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true,
-          tag: m.presale ? 'Preventa' : m.premiere ? 'Estreno' : '', genre: m.genre,
+          tag: m.presale ? 'Preventa' : m.premiere ? 'Estreno' : '', genre: m.genre, minAprox: minutosLife(m.schedules),
           cinemas: [...new Set(m.schedules.filter(Boolean).map((x) => x.complexId))].map((id) => ({ id, name: L.complejos.get(id) || 'Life' }))
         }));
       } catch (e) {
@@ -1954,7 +1960,8 @@
   fetch('https://raw.githubusercontent.com/rodrigopedettitrabajos-hub/CartelerasUY/datos/puntajes.json', { signal: AbortSignal.timeout(8000) })
     .then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.pelis && typeof j.pelis === 'object') puntajes = j.pelis; }).catch(() => {});
   const puntajeDe = (m) => { const k = claveTitulo(m.title); return Object.hasOwn(puntajes, k) ? puntajes[k] : null; };
-  const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min);   // Life no publica la duración: sale del mismo archivo
+  // Life no publica la duración: sale del mismo archivo o, si no está, de la hora de fin de sus funciones
+  const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min) || (m.minAprox ? duracionTxt(m.minAprox) + ' aprox.' : '');
   const notaImdb = (p) => (p?.imdb > 0 ? Number(p.imdb).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' / 10' : '');
   const notaRt = (p) => (p?.rt >= 0 && p.rt !== null ? Math.round(p.rt) + ' %' : '');
   // para los resultados: cada nota lleva a su sitio
