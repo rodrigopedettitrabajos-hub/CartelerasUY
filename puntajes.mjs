@@ -4,10 +4,12 @@
 // Uso: OMDB_KEY=... TMDB_KEY=... node puntajes.mjs puntajes.json
 //   1. cartelera de los 3 cines (una consulta por cine)
 //   2. TMDB: del título en español al código de IMDb (y la duración, que Life no publica)
-//   3. OMDb: puntajes de IMDb y Rotten Tomatoes
+//   3. OMDb: puntajes de IMDb y Rotten Tomatoes (con los estrenos demora semanas)
+//   4. lo que OMDb todavía no tiene: IMDb, de su archivo público diario; Rotten Tomatoes, de Wikipedia o Wikidata
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
+import { gunzipSync } from 'node:zlib';
 
 const html = readFileSync(new URL('./movie-buscador.html', import.meta.url), 'utf8');
 const ctx = {}; vm.createContext(ctx); vm.runInContext(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1], ctx);
@@ -54,6 +56,62 @@ export function elegirPelicula(peli, candidatas) {
 export function leerOmdb(j) {
   const imdb = parseFloat(j?.imdbRating), rt = parseInt((Array.isArray(j?.Ratings) ? j.Ratings : []).find((r) => r?.Source === 'Rotten Tomatoes')?.Value, 10);
   return { imdb: imdb > 0 ? imdb : null, rt: rt >= 0 ? rt : null };
+}
+
+// "39% of 370 critics", "approval rating of 96%" o la plantilla {{RT prose|93|...}} en el artículo de la película
+export function rtDeWikipedia(texto) {
+  const t = String(texto || '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/\{\{\s*cite[^{}]*\}\}/gi, '');
+  const m = t.match(/\{\{\s*(?:RT|Rotten Tomatoes) prose\s*\|\s*(\d{1,3})\s*\|/i) || t.match(/\[\[Rotten Tomatoes(?:\|[^\]]*)?\]\][^.\n]{0,160}?\b(\d{1,3})(?:%|\s*percent)/);
+  return m && +m[1] <= 100 ? +m[1] : null;
+}
+// en Wikidata la nota puede estar varias veces: vale la de fecha más nueva
+export function rtDeWikidata(claims) {
+  const l = (claims?.P444 || []).filter((c) => c.qualifiers?.P447?.some((q) => q.datavalue?.value?.id === 'Q105584') && /^\d{1,3}\s*%$/.test(c.mainsnak?.datavalue?.value || ''))
+    .map((c) => ({ rt: parseInt(c.mainsnak.datavalue.value, 10), dia: c.qualifiers.P585?.[0]?.datavalue?.value?.time || '' })).sort((a, b) => b.dia.localeCompare(a.dia));
+  return l.length && l[0].rt <= 100 ? l[0].rt : null;
+}
+
+// Wikimedia pide ir despacio: 3 consultas en total para todas las películas, y si dice "esperá", se espera
+async function wiki(host, q) {
+  const url = `https://${host}/w/api.php?${new URLSearchParams({ ...q, format: 'json', formatversion: '2', maxlag: '5' })}`;
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, { headers: { 'User-Agent': 'movie-scores-script/1.0' }, signal: AbortSignal.timeout(20000) });
+    const j = r.ok ? await r.json() : null;
+    if (j && !j.error) return j;
+    if (i >= 3) throw new Error(`${host}: ${j?.error?.code || 'HTTP ' + r.status}`);
+    await new Promise((s) => setTimeout(s, Math.min(30, (Number(r.headers.get('retry-after')) || 5) + 1) * 1000));
+  }
+}
+// código de IMDb → { rt, pagina } (la página exacta en Rotten Tomatoes, para el enlace)
+async function buscarWiki(ids) {
+  const res = new Map();
+  const s = await wiki('www.wikidata.org', { action: 'query', list: 'search', srlimit: '50', srsearch: 'haswbstatement:' + ids.map((i) => 'P345=' + i).join('|') });
+  const qs = s.query.search.map((x) => x.title);
+  if (!qs.length) return res;
+  const { entities } = await wiki('www.wikidata.org', { action: 'wbgetentities', ids: qs.join('|'), props: 'claims|sitelinks' });
+  const de = (c) => c?.mainsnak?.datavalue?.value, articulos = new Map();
+  for (const e of Object.values(entities)) {
+    const id = (e.claims?.P345 || []).map(de).find((x) => ids.includes(x)), pagina = de(e.claims?.P1258?.[0]);
+    if (!id) continue;
+    res.set(id, { rt: rtDeWikidata(e.claims), pagina: /^m\/[\w-]+$/.test(pagina || '') ? pagina : null });
+    if (e.sitelinks?.enwiki?.title) articulos.set(e.sitelinks.enwiki.title, id);
+  }
+  if (articulos.size) {
+    const w = await wiki('en.wikipedia.org', { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', titles: [...articulos.keys()].join('|') });
+    for (const p of w.query.pages) { const id = articulos.get(p.title), rt = rtDeWikipedia(p.revisions?.[0]?.slots?.main?.content); if (id && rt !== null) res.get(id).rt = rt; }
+  }
+  return res;
+}
+// archivo público de IMDb (uso personal y no comercial), se actualiza todos los días: código, nota, votos
+export function leerNotasImdb(tsv, ids) {
+  const buscados = new Set(ids), res = new Map();
+  for (const l of tsv.split('\n')) { const [id, nota] = l.split('\t', 2); if (buscados.has(id) && parseFloat(nota) > 0) res.set(id, parseFloat(nota)); }
+  return res;
+}
+async function buscarImdb(ids) {
+  const r = await fetch('https://datasets.imdbws.com/title.ratings.tsv.gz', { signal: AbortSignal.timeout(60000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return leerNotasImdb(gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8'), ids);
 }
 
 async function pedir(url, headers = {}) {
@@ -110,10 +168,20 @@ async function main(archivo) {
       const r = await buscar(p, tmdb, omdb);
       if (r) pelis[p.clave] = { ...r, visto: hoy }; else delete pelis[p.clave];
       bien++;
-      console.log(p.titulo, '→', r ? `${r.original} (${r.id || 'sin IMDb'}) IMDb ${r.imdb ?? '-'} RT ${r.rt ?? '-'} ${r.min ?? '-'} min` : 'no encontrada');
+      if (!r) console.log(p.titulo, '→ no encontrada');
     } catch (e) { fallas++; console.log(`::warning::${p.titulo}: ${e.message}`); }
   }
   if (!bien) throw new Error('No se pudo leer ninguna película: queda lo anterior');
+  const deHoy = Object.entries(pelis).filter(([, v]) => v.visto === hoy && v.id), ids = [...new Set(deHoy.map(([, v]) => v.id))];
+  const extra = (nombre, f) => (ids.length ? f(ids) : Promise.resolve(new Map())).catch((e) => { console.log(`::warning::${nombre} no respondió (${e.message})`); return new Map(); });
+  const [notas, wikis] = await Promise.all([extra('El archivo de IMDb', buscarImdb), extra('Wikipedia', buscarWiki)]);
+  for (const [k, v] of deHoy) {
+    const antes = previo[k]?.id === v.id ? previo[k] : {}, w = wikis.get(v.id), omdb = `${v.imdb ?? '-'}/${v.rt ?? '-'}`;
+    v.imdb = notas.get(v.id) ?? v.imdb ?? antes.imdb ?? null;   // el archivo de IMDb está más al día que OMDb
+    v.rt = v.rt ?? w?.rt ?? antes.rt ?? null;
+    v.rtPagina = w?.pagina ?? antes.rtPagina ?? null;
+    console.log(`${k} → ${v.original} (${v.id}) IMDb ${v.imdb ?? '-'} RT ${v.rt ?? '-'} (OMDb decía ${omdb}) ${v.min ?? '-'} min ${v.rtPagina || ''}`);
+  }
   writeFileSync(archivo, JSON.stringify({ at: new Date().toISOString(), pelis }, null, 1) + '\n');
   console.log(`${bien} películas revisadas, ${fallas} con error`);
 }

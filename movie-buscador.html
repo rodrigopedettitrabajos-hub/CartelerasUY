@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.36.2">
+<meta name="version" content="2.36.3">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -810,7 +810,7 @@
   <div class="dlgHead"><h2 id="avisoTitle">Aviso</h2><button class="ghost" type="button" data-cerrar-aviso>Cerrar</button></div>
   <div class="ivBody">
     <p>CartelerasUY es un proyecto personal, sin relación con Movie, Life Cinemas ni Grupocine. Las marcas, afiches y datos son de sus dueños y se muestran tal como los publican sus sitios.</p>
-    <p>Puntajes: información de <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a> y <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">Rotten Tomatoes</a>, leída con <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a> una vez por día. This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
+    <p>Puntajes: información de <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a> y <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">Rotten Tomatoes</a>, leída una vez por día con <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>, los archivos públicos de IMDb, <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> y <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Information courtesy of IMDb (https://www.imdb.com). Used with permission. This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
     <p>No recopila datos personales: tus preferencias quedan solo en tu navegador.</p>
     <p>Los horarios y lugares libres pueden cambiar; confirmá siempre en la web del cine antes de comprar.</p>
     <p>Para contar asientos en Movie, el buscador abre y cancela al instante una compra de 1 entrada, sin pagar nada.</p>
@@ -1977,7 +1977,7 @@
     if (!p) return '';
     const nota = (url, sitio, icono, n) => { const c = `${icono}<span class="sr">${sitio} </span><b>${n}</b>`; return conEnlace && url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="${sitio}">${c}</a>` : `<span>${c}</span>`; };
     const l = [i ? nota(/^tt\d+$/.test(p.id) ? 'https://www.imdb.com/title/' + p.id + '/' : '', 'IMDb', ICONO_IMDB, i) : '',
-      t ? nota('https://www.rottentomatoes.com/search?search=' + encodeURIComponent(p.original || m.title), 'Rotten Tomatoes', iconoRt(p.rt), t) : ''].filter(Boolean);
+      t ? nota('https://www.rottentomatoes.com/' + (/^m\/[\w-]+$/.test(p.rtPagina || '') ? p.rtPagina : 'search?search=' + encodeURIComponent(p.original || m.title)), 'Rotten Tomatoes', iconoRt(p.rt), t) : ''].filter(Boolean);
     return l.length ? `<div class="notas">${l.join('')}</div>` : conEnlace ? '' : '<div class="notas">Todavía sin calificaciones</div>';
   }
 
