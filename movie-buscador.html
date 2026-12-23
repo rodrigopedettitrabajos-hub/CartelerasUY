@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.37.0">
+<meta name="version" content="2.38.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -129,7 +129,7 @@
   .notas a, .notas > span, .notas .par > span, .head .notas a { display: inline-flex; align-items: center; gap: 7px; color: var(--strong); text-decoration: none; padding: 2px 0; }
   .notas a:hover { text-decoration: underline; text-underline-offset: 3px; }
   .notas small { font-size: 12px; color: var(--text-2); margin-left: -3px; }
-  .notas .nImdb { width: 38px; height: 19px; } .notas .nRt { width: 21px; height: 21px; }
+  .notas .nImdb { width: 38px; height: 19px; } .notas .nRt { width: 21px; height: 21px; } .notas .nLb { width: 36px; height: 17px; }
   #ficha .notas { margin: 10px 0 0; }
 
   .row { display: flex; gap: 10px; }
@@ -812,7 +812,7 @@
   <div class="dlgHead"><h2 id="avisoTitle">Aviso</h2><button class="ghost" type="button" data-cerrar-aviso>Cerrar</button></div>
   <div class="ivBody">
     <p>CartelerasUY es un proyecto personal, sin relación con Movie, Life Cinemas ni Grupocine. Las marcas, afiches y datos son de sus dueños y se muestran tal como los publican sus sitios.</p>
-    <p>Puntajes: información de <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a> y <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">Rotten Tomatoes</a>, leída una vez por día con <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>, los archivos públicos de IMDb, <a href="https://mdblist.com" target="_blank" rel="noopener">MDBList</a>, <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> y <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Information courtesy of IMDb (https://www.imdb.com). Used with permission. This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
+    <p>Puntajes: información de <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a>, <a href="https://letterboxd.com" target="_blank" rel="noopener">Letterboxd</a> y <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">Rotten Tomatoes</a>, leída una vez por día con <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a>, los archivos públicos de IMDb, <a href="https://mdblist.com" target="_blank" rel="noopener">MDBList</a>, <a href="https://en.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a> y <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>. Information courtesy of IMDb (https://www.imdb.com). Used with permission. This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
     <p>No recopila datos personales: tus preferencias quedan solo en tu navegador.</p>
     <p>Los horarios y lugares libres pueden cambiar; confirmá siempre en la web del cine antes de comprar.</p>
     <p>Para contar asientos en Movie, el buscador abre y cancela al instante una compra de 1 entrada, sin pagar nada.</p>
@@ -1958,7 +1958,7 @@
     altoLuego();
   }
 
-  // ---------- Puntajes de IMDb y Rotten Tomatoes ----------
+  // ---------- Puntajes de IMDb, Letterboxd y Rotten Tomatoes ----------
   // Los junta GitHub una vez por día (puntajes.mjs); acá solo se lee ese archivo. Si no está, la página sigue igual, sin puntajes.
   let puntajes = {};
   fetch('https://raw.githubusercontent.com/rodrigopedettitrabajos-hub/CartelerasUY/datos/puntajes.json', { signal: AbortSignal.timeout(8000) })
@@ -1966,22 +1966,26 @@
   const puntajeDe = (m) => { const k = claveTitulo(m.title); return Object.hasOwn(puntajes, k) ? puntajes[k] : null; };
   // Life no publica la duración: sale del mismo archivo o, si no está, de la hora de fin de sus funciones
   const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min) || (m.minAprox ? duracionTxt(m.minAprox) + ' aprox.' : '');
-  const notaImdb = (p) => (p?.imdb > 0 ? Number(p.imdb).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' / 10' : '');
+  const decimal = (n) => Number(n).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const notaImdb = (p) => (p?.imdb > 0 ? decimal(p.imdb) + ' / 10' : '');
+  const notaLb = (p) => (p?.lb > 0 ? decimal(p.lb) + ' / 5' : '');
   const notaRt = (p) => (p?.rt >= 0 && p.rt !== null ? Math.round(p.rt) + ' %' : '');
-  // dibujos propios: cartel amarillo para IMDb; tomate rojo (60 % o más) o mancha verde (menos) para Rotten Tomatoes
+  // dibujos propios: tres círculos para Letterboxd; cartel amarillo para IMDb; tomate rojo (60 % o más) o mancha verde (menos) para Rotten Tomatoes
   const ICONO_IMDB = '<svg class="nImdb" viewBox="0 0 40 20" aria-hidden="true"><rect width="40" height="20" rx="4" fill="#f5c518"/><text x="20" y="14.6" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#111">IMDb</text></svg>';
   const iconoRt = (n) => `<svg class="nRt" viewBox="0 0 24 24" aria-hidden="true">${n >= 60
     ? '<ellipse cx="12" cy="14" rx="10" ry="8.8" fill="#e8341c"/><path d="M12 9.5 8.6 12l.3-3.4-4.4-.3 3.8-2-1.6-3 4 1.6L12.6 1l1 3.9 4-1.2-1.8 2.9 3.7 1.9-4.4.2.2 3.3z" fill="#2f9e44"/>'
     : '<g fill="#5aa02c"><circle cx="11.5" cy="12.5" r="6"/><circle cx="4.5" cy="9" r="2.6"/><circle cx="18.5" cy="8" r="3"/><circle cx="5.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="18" r="3.2"/><circle cx="11" cy="4.5" r="2.4"/><circle cx="11.5" cy="21" r="1.9"/><path d="M4.5 9 11 4.5 18.5 8l-1 10-6 3-6-3.5z"/><circle cx="21.8" cy="13" r="1.3"/></g><circle cx="9.5" cy="11" r="1.5" fill="#c62f1a"/><circle cx="14" cy="14.5" r="1.8" fill="#c62f1a"/>'}</svg>`;
   // el público: balde de pop parado (60 % o más) o volcado (menos)
   const iconoPublico = (n) => `<svg class="nRt" viewBox="0 0 24 24" aria-hidden="true"><g${n >= 60 ? '' : ' transform="rotate(-100 12 13)"'}><g fill="#fff3cf" stroke="#d9a63a" stroke-width=".8"><circle cx="7.5" cy="7.5" r="3.2"/><circle cx="16.5" cy="7.5" r="3.2"/><circle cx="12" cy="5" r="3.6"/><circle cx="12" cy="8.5" r="3"/></g><path d="M4 9.5h16L17.8 22H6.2z" fill="#fff"/><path d="M4 9.5h3.4l1 12.5H6.2zM10.4 9.5h3.2L13.2 22h-2.4zM16.6 9.5H20L17.8 22h-2.2z" fill="#d92b2b"/><path d="M4 9.5h16L17.8 22H6.2z" fill="none" stroke="#a61e1e" stroke-width=".8"/></g></svg>`;
+  const ICONO_LB = '<svg class="nLb" viewBox="0 0 34 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#ff8000"/><circle cx="26" cy="8" r="7" fill="#40bcf4"/><circle cx="17" cy="8" r="7" fill="#00c030"/><path d="M12.5 2.6a7 7 0 0 1 0 10.8 7 7 0 0 1 0-10.8zM21.5 2.6a7 7 0 0 1 0 10.8 7 7 0 0 1 0-10.8z" fill="#fff"/></svg>';
   // las notas con su ícono; en los resultados cada una lleva a su sitio (la ficha no se puede tocar: van sin enlace)
   function notasHtml(m, conEnlace = true) {
-    const p = puntajeDe(m), i = notaImdb(p), t = notaRt(p), u = p?.publico > 0 ? Math.round(p.publico) + ' %' : '';
+    const p = puntajeDe(m), i = notaImdb(p), b = notaLb(p), t = notaRt(p), u = p?.publico > 0 ? Math.round(p.publico) + ' %' : '';
     if (!p) return '';
     const rtUrl = p.rtPagina && /^m\/[\w-]+$/.test(p.rtPagina) ? p.rtPagina : 'search?search=' + encodeURIComponent(p.original || m.title);
     const nota = (url, sitio, icono, n, de = '') => { const c = `${icono}<span class="sr">${sitio} </span><b>${n}</b>${de ? `<small>${de}</small>` : ''}`; return conEnlace && url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="${sitio}">${c}</a>` : `<span>${c}</span>`; };
     const l = [i ? nota(/^tt\d+$/.test(p.id) ? 'https://www.imdb.com/title/' + p.id + '/' : '', 'IMDb', ICONO_IMDB, i) : '',
+      b ? nota('https://letterboxd.com' + (/^\/film\/[\w-]+\/$/.test(p.lbPagina || '') ? p.lbPagina : '/search/' + encodeURIComponent(p.original || m.title) + '/'), 'Letterboxd', ICONO_LB, b) : '',
       // las dos de Rotten Tomatoes van juntas: si no entran en el renglón, bajan las dos
       t || u ? `<div class="par">${t ? nota('https://www.rottentomatoes.com/' + rtUrl, 'Rotten Tomatoes', iconoRt(p.rt), t, 'críticas') : ''}${u ? nota('https://www.rottentomatoes.com/' + rtUrl, 'Rotten Tomatoes', iconoPublico(p.publico), u, 'público') : ''}</div>` : ''].filter(Boolean);
     return l.length ? `<div class="notas">${l.join('')}</div>` : conEnlace ? '' : '<div class="notas">Todavía sin calificaciones</div>';

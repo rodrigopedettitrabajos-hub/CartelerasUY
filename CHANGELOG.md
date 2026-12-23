@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.38.0 — 2026-12-23
+- Puntaje de **Letterboxd** (sobre 5) junto a los otros, con su ícono y enlace a la película. Sale de MDBList, con la misma clave.
+
 ## 2.37.0 — 2026-12-23
 - Rotten Tomatoes: se muestran las dos notas, la de **críticas** (tomate o mancha) y la del **público** (balde de pop, parado desde 60 % o volcado si es menos). La del público sale de MDBList, con la clave `MDBLIST_KEY`; sin ella se ve solo la de críticas.
 
