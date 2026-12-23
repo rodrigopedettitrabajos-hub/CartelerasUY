@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.36.1">
+<meta name="version" content="2.36.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -124,9 +124,11 @@
   #ficha p { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
 
   /* puntajes en los resultados y en "¿Qué hay para ver?" */
-  .notas { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; font-size: 13px; }
-  .notas a, .head .notas a { color: var(--text-2); text-decoration: none; padding: 2px 0; } .notas b { color: var(--strong); }
+  .notas { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 4px 0; font-size: 14px; color: var(--text-2); }
+  .notas > a, .notas > span, .head .notas a { display: inline-flex; align-items: center; gap: 7px; color: var(--strong); text-decoration: none; padding: 2px 0; }
   .notas a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .notas .nImdb { width: 38px; height: 19px; } .notas .nRt { width: 21px; height: 21px; }
+  #ficha .notas { margin: 10px 0 0; }
 
   .row { display: flex; gap: 10px; }
   .row > :first-child { flex: 1; }
@@ -1964,17 +1966,23 @@
   const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min) || (m.minAprox ? duracionTxt(m.minAprox) + ' aprox.' : '');
   const notaImdb = (p) => (p?.imdb > 0 ? Number(p.imdb).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' / 10' : '');
   const notaRt = (p) => (p?.rt >= 0 && p.rt !== null ? Math.round(p.rt) + ' %' : '');
-  // para los resultados: cada nota lleva a su sitio
-  function notasHtml(m) {
+  // dibujos propios: cartel amarillo para IMDb; tomate rojo (60 % o más) o mancha verde (menos) para Rotten Tomatoes
+  const ICONO_IMDB = '<svg class="nImdb" viewBox="0 0 40 20" aria-hidden="true"><rect width="40" height="20" rx="4" fill="#f5c518"/><text x="20" y="14.6" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#111">IMDb</text></svg>';
+  const iconoRt = (n) => `<svg class="nRt" viewBox="0 0 24 24" aria-hidden="true">${n >= 60
+    ? '<ellipse cx="12" cy="14" rx="10" ry="8.8" fill="#e8341c"/><path d="M12 9.5 8.6 12l.3-3.4-4.4-.3 3.8-2-1.6-3 4 1.6L12.6 1l1 3.9 4-1.2-1.8 2.9 3.7 1.9-4.4.2.2 3.3z" fill="#2f9e44"/>'
+    : '<g fill="#5aa02c"><circle cx="11.5" cy="12.5" r="6"/><circle cx="4.5" cy="9" r="2.6"/><circle cx="18.5" cy="8" r="3"/><circle cx="5.5" cy="17.5" r="2.8"/><circle cx="17.5" cy="18" r="3.2"/><circle cx="11" cy="4.5" r="2.4"/><circle cx="11.5" cy="21" r="1.9"/><path d="M4.5 9 11 4.5 18.5 8l-1 10-6 3-6-3.5z"/><circle cx="21.8" cy="13" r="1.3"/></g><circle cx="9.5" cy="11" r="1.5" fill="#c62f1a"/><circle cx="14" cy="14.5" r="1.8" fill="#c62f1a"/>'}</svg>`;
+  // las notas con su ícono; en los resultados cada una lleva a su sitio (la ficha no se puede tocar: van sin enlace)
+  function notasHtml(m, conEnlace = true) {
     const p = puntajeDe(m), i = notaImdb(p), t = notaRt(p);
-    const enlace = (url, sitio, nota) => `<a href="${esc(url)}" target="_blank" rel="noopener">${sitio} <b>${nota}</b></a>`;
-    const l = [i && /^tt\d+$/.test(p.id) ? enlace('https://www.imdb.com/title/' + p.id + '/', 'IMDb', i) : '',
-      t ? enlace('https://www.rottentomatoes.com/search?search=' + encodeURIComponent(p.original || m.title), 'Rotten Tomatoes', t) : ''].filter(Boolean);
-    return l.length ? `<div class="notas">${l.join('')}</div>` : '';
+    if (!p) return '';
+    const nota = (url, sitio, icono, n) => { const c = `${icono}<span class="sr">${sitio} </span><b>${n}</b>`; return conEnlace && url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="${sitio}">${c}</a>` : `<span>${c}</span>`; };
+    const l = [i ? nota(/^tt\d+$/.test(p.id) ? 'https://www.imdb.com/title/' + p.id + '/' : '', 'IMDb', ICONO_IMDB, i) : '',
+      t ? nota('https://www.rottentomatoes.com/search?search=' + encodeURIComponent(p.original || m.title), 'Rotten Tomatoes', iconoRt(p.rt), t) : ''].filter(Boolean);
+    return l.length ? `<div class="notas">${l.join('')}</div>` : conEnlace ? '' : '<div class="notas">Todavía sin calificaciones</div>';
   }
 
   // ---------- Ficha al pasar el mouse (o el foco del teclado) por un afiche del panel ----------
-  let fichaDe = null, fichaPend = 0;
+  let fichaDe = null, fichaPend = 0, fichaTocada = null;
   function ocultarFicha() {
     clearTimeout(fichaPend); fichaPend = 0;
     fichaDe?.removeAttribute('aria-describedby'); fichaDe = null;
@@ -1991,9 +1999,9 @@
     if (!m || !b.isConnected) return;
     ocultarFicha();
     const dato = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
-    const f = $('ficha'), sinopsis = textoPlano(m.sinopsis), p = puntajeDe(m);
+    const f = $('ficha'), sinopsis = textoPlano(m.sinopsis);
     f.innerHTML = `${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}<b class="fT">${esc(m.title)}</b>
-      <dl>${dato('IMDb', notaImdb(p))}${dato('Rotten Tomatoes', notaRt(p))}${p && !notaImdb(p) && !notaRt(p) ? dato('Puntaje', 'Todavía sin nota') : ''}${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
+      <dl>${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${notasHtml(m, false)}${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
     f.hidden = false; fichaDe = b; b.setAttribute('aria-describedby', 'ficha');
     ubicarFicha();
   }
@@ -2004,17 +2012,20 @@
     f.style.left = Math.max(8, Math.min(x, innerWidth - f.offsetWidth - 8)) + 'px';
     f.style.top = Math.max(8, Math.min(y, innerHeight - f.offsetHeight - 8)) + 'px';
   }
-  $('movies').addEventListener('pointerover', (e) => {
+  // pointermove además de pointerover: después de desplazar, la ficha vuelve con solo mover el mouse en el mismo afiche
+  let fichaPara = null;
+  const alPasar = (e) => {
     if (e.pointerType !== 'mouse') return;   // con el dedo no hay "pasar por arriba": tocar elige la película
     const b = e.target.closest('.mv');
-    if (!b || b === fichaDe) return;
+    if (!b || b === fichaDe || (fichaPend && b === fichaPara) || (e.type === 'pointermove' && b === fichaTocada)) return;
     const espera = fichaDe ? 0 : 200;   // la primera espera un poco; de un afiche a otro cambia al toque
-    clearTimeout(fichaPend); fichaPend = setTimeout(() => mostrarFicha(b), espera);
-  });
-  $('movies').addEventListener('pointerleave', ocultarFicha);
+    fichaPara = b; clearTimeout(fichaPend); fichaPend = setTimeout(() => mostrarFicha(b), espera);
+  };
+  $('movies').addEventListener('pointerover', alPasar); $('movies').addEventListener('pointermove', alPasar);
+  $('movies').addEventListener('pointerleave', () => { fichaTocada = null; ocultarFicha(); });
   $('movies').addEventListener('focusin', (e) => { const b = e.target.closest('.mv'); if (b?.matches(':focus-visible')) mostrarFicha(b); });
   $('movies').addEventListener('focusout', ocultarFicha);
-  $('movies').addEventListener('click', ocultarFicha);
+  $('movies').addEventListener('click', (e) => { ocultarFicha(); fichaTocada = e.target.closest('.mv'); });   // ya la eligió: no vuelve a taparle los resultados hasta que salga
   // al desplazar se va; con el teclado se queda y acompaña (el navegador desplaza solo hasta el afiche con foco)
   addEventListener('scroll', () => { if (fichaDe?.matches(':focus-visible')) ubicarFicha(); else ocultarFicha(); }, { passive: true, capture: true });
   addEventListener('resize', ocultarFicha);

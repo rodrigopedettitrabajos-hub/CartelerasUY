@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.36.2 — 2026-12-23
+- Ficha: las calificaciones van abajo de los complejos, cada una con su ícono (cartel de IMDb; tomate rojo desde 60 % o mancha verde si es menos, para Rotten Tomatoes). Los mismos íconos en los resultados y en "¿Qué hay para ver?".
+- Ficha: después de desplazar los afiches vuelve a aparecer con solo mover el mouse.
+
 ## 2.36.1 — 2026-12-23
 - Puntajes: se compara también cuánto dura la película. "La casa" (Life) mostraba la nota de otra con el mismo nombre. Además encuentra las de título muy común, como "King".
 - Life: si no se encuentra la duración, se calcula con la hora de fin de sus funciones y dice "aprox.".
