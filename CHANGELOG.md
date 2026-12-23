@@ -7,6 +7,9 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.37.0 — 2026-12-23
+- Rotten Tomatoes: se muestran las dos notas, la de **críticas** (tomate o mancha) y la del **público** (balde de pop, parado desde 60 % o volcado si es menos). La del público sale de MDBList, con la clave `MDBLIST_KEY`; sin ella se ve solo la de críticas.
+
 ## 2.36.3 — 2026-12-23
 - Puntajes: los estrenos ya muestran su nota. OMDb demora en cargarlas, así que lo que le falta se toma del archivo diario de IMDb y, para Rotten Tomatoes, de Wikipedia o Wikidata.
 - La nota de Rotten Tomatoes abre la página de la película (antes, el buscador del sitio).

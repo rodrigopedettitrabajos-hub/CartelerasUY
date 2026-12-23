@@ -419,7 +419,7 @@ console.log('OK: duración (v2.35)');
 
 // Puntajes: ante la duda, ninguno (v2.36)
 {
-  const { claveTitulo, juntarCartelera, elegirPelicula, leerOmdb, rtDeWikipedia, rtDeWikidata, leerNotasImdb } = await import('./puntajes.mjs');
+  const { claveTitulo, juntarCartelera, elegirPelicula, leerOmdb, rtDeWikipedia, rtDeWikidata, leerNotasImdb, leerMdblist } = await import('./puntajes.mjs');
   assert.equal(claveTitulo('¡DUNA: Parte Tres!'), claveTitulo('Duna - parte tres'));
   assert.equal(claveTitulo('La Sirvienta'), 'la sirvienta');
   const l = juntarCartelera({
@@ -449,6 +449,9 @@ console.log('OK: duración (v2.35)');
   const rt = (v, dia, quien = 'Q105584') => ({ mainsnak: { datavalue: { value: v } }, qualifiers: { P447: [{ datavalue: { value: { id: quien } } }], P585: [{ datavalue: { value: { time: dia } } }] } });
   assert.equal(rtDeWikidata({ P444: [rt('45%', '+2026-12-17'), rt('39%', '+2026-12-21'), rt('5.0/10', '+2026-12-22'), rt('38/100', '+2026-12-22', 'Q150248')] }), 39, 'la más nueva, y solo la de Rotten Tomatoes');
   assert.equal(rtDeWikidata({}), null);
+  assert.deepEqual(leerMdblist({ ratings: [{ source: 'imdb', value: 6.7 }, { source: 'tomatoes', value: 39 }, { source: 'popcorn', value: 84 }] }), { rt: 39, publico: 84 });
+  assert.deepEqual(leerMdblist({ ratings: [{ source: 'tomatoes', value: null }, { source: 'popcorn', value: 0 }] }), { rt: null, publico: null }, 'vacío o 0 es "sin nota"');
+  assert.deepEqual(leerMdblist({}), { rt: null, publico: null });
   assert.deepEqual([...leerNotasImdb('tconst\taverageRating\tnumVotes\ntt1\t7.5\t100\ntt2\t5.0\t9\n', ['tt1', 'tt3'])], [['tt1', 7.5]]);
 }
 console.log('OK: puntajes (v2.36)');
