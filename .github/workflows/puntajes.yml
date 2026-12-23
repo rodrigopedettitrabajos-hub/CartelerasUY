@@ -24,6 +24,7 @@ jobs:
         env:
           OMDB_KEY: ${{ secrets.OMDB_KEY }}
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          MDBLIST_KEY: ${{ secrets.MDBLIST_KEY }}
         run: node puntajes.mjs /tmp/datos/puntajes.json
       - name: guardar en la rama datos
         run: |
