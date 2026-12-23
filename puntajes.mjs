@@ -5,7 +5,7 @@
 //   1. cartelera de los 3 cines (una consulta por cine)
 //   2. TMDB: del título en español al código de IMDb (y la duración, que Life no publica)
 //   3. OMDb: puntajes de IMDb y Rotten Tomatoes (con los estrenos demora semanas)
-//   4. MDBList (opcional, MDBLIST_KEY): Rotten Tomatoes de críticas y de público
+//   4. MDBList (opcional, MDBLIST_KEY): Rotten Tomatoes de críticas y de público, y Letterboxd
 //   5. lo que OMDb todavía no tiene: IMDb, de su archivo público diario; Rotten Tomatoes, de Wikipedia o Wikidata
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -106,11 +106,12 @@ async function buscarWiki(ids) {
 // MDBList: una consulta por película, de a una por segundo. Es el único que trae el puntaje del público
 export function leerMdblist(j) {
   const de = (...n) => { const v = Number((Array.isArray(j?.ratings) ? j.ratings : []).find((r) => n.includes(r?.source) && r.value !== null && r.value !== '')?.value ?? NaN); return v > 0 && v <= 100 ? Math.round(v) : null; };
-  return { rt: de('tomatoes'), publico: de('popcorn', 'tomatoesaudience') };
+  const lb = (Array.isArray(j?.ratings) ? j.ratings : []).find((r) => r?.source === 'letterboxd'), nota = Number(lb?.value ?? NaN);
+  return { rt: de('tomatoes'), publico: de('popcorn', 'tomatoesaudience'), lb: nota > 0 && nota <= 5 ? nota : null, lbPagina: /^\/film\/[\w-]+\/$/.test(lb?.url || '') ? lb.url : null };
 }
 async function buscarMdblist(ids) {
   const res = new Map(), clave = process.env.MDBLIST_KEY;
-  if (!clave) { console.log('::warning::Falta la clave MDBLIST_KEY: no se actualiza el puntaje del público'); return res; }
+  if (!clave) { console.log('::warning::Falta la clave MDBLIST_KEY: no se actualizan el puntaje del público ni Letterboxd'); return res; }
   for (const id of ids) {
     try { res.set(id, leerMdblist(await pedir(`https://api.mdblist.com/imdb/movie/${id}/?${new URLSearchParams({ apikey: clave })}`))); }
     catch (e) { console.log(`::warning::${id}: ${e.message}`); }
@@ -196,8 +197,10 @@ async function main(archivo) {
     v.imdb = notas.get(v.id) ?? v.imdb ?? antes.imdb ?? null;   // el archivo de IMDb está más al día que OMDb
     v.rt = l?.rt ?? v.rt ?? w?.rt ?? antes.rt ?? null;
     v.publico = l?.publico ?? antes.publico ?? null;
+    v.lb = l?.lb ?? antes.lb ?? null;
+    v.lbPagina = l?.lbPagina ?? antes.lbPagina ?? null;
     v.rtPagina = w?.pagina ?? antes.rtPagina ?? null;
-    console.log(`${k} → ${v.original} (${v.id}) IMDb ${v.imdb ?? '-'} RT ${v.rt ?? '-'} público ${v.publico ?? '-'} (OMDb decía ${omdb}) ${v.min ?? '-'} min ${v.rtPagina || ''}`);
+    console.log(`${k} → ${v.original} (${v.id}) IMDb ${v.imdb ?? '-'} RT ${v.rt ?? '-'} público ${v.publico ?? '-'} Letterboxd ${v.lb ?? '-'} (OMDb decía ${omdb}) ${v.min ?? '-'} min ${v.rtPagina || ''}`);
   }
   writeFileSync(archivo, JSON.stringify({ at: new Date().toISOString(), pelis }, null, 1) + '\n');
   console.log(`${bien} películas revisadas, ${fallas} con error`);

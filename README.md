@@ -40,7 +40,7 @@ El conteo hace lo mismo que la web cuando tocás "Siguiente": abre una compra de
 | `movie-buscador.html` | El buscador completo, en un solo archivo, sin dependencias. |
 | `index.html` | Redirige al buscador (para la dirección corta de GitHub Pages). |
 | `test-core.mjs` | Tests de la lógica (filtros, zonas de la sala, mejor bloque, tipos de sala, mapa de Life y la regla de una sola compra abierta en Movie). Corren solos en GitHub con cada cambio. |
-| `puntajes.mjs` | Busca los puntajes de IMDb y Rotten Tomatoes. Lo corre GitHub una vez por día y guarda el resultado en la rama `datos`. |
+| `puntajes.mjs` | Busca los puntajes de IMDb, Letterboxd y Rotten Tomatoes. Lo corre GitHub una vez por día y guarda el resultado en la rama `datos`. |
 | `fixtures/` | Datos reales de prueba (un mapa de sala de Life). |
 | `intermediario-life/worker.js` | Código del intermediario de Life en Cloudflare. |
 | `CHANGELOG.md` | Historial de versiones. |
@@ -74,7 +74,7 @@ Tercera cadena. Su API (`grupocine.com.uy/api`) deja leer desde otras páginas, 
 
 
 ## Puntajes
-`.github/workflows/puntajes.yml` corre todos los días a las 6:20 y también a mano (Actions → puntajes → *Run workflow*). Necesita dos claves gratuitas guardadas como *secrets* del repo: `OMDB_KEY` (omdbapi.com) y `TMDB_KEY` (themoviedb.org). Con una tercera, `MDBLIST_KEY` (mdblist.com, 1.000 consultas por día), se suma el puntaje del público de Rotten Tomatoes. Los estrenos que OMDb todavía no tiene se completan con el archivo diario de IMDb y con Wikipedia/Wikidata, que no piden clave. Sin las claves no falla: la página se ve sin puntajes. Es para uso personal y no comercial; para otro uso hay que pedir permiso a IMDb y Rotten Tomatoes.
+`.github/workflows/puntajes.yml` corre todos los días a las 6:20 y también a mano (Actions → puntajes → *Run workflow*). Necesita dos claves gratuitas guardadas como *secrets* del repo: `OMDB_KEY` (omdbapi.com) y `TMDB_KEY` (themoviedb.org). Con una tercera, `MDBLIST_KEY` (mdblist.com, 1.000 consultas por día), se suman el puntaje del público de Rotten Tomatoes y el de Letterboxd. Los estrenos que OMDb todavía no tiene se completan con el archivo diario de IMDb y con Wikipedia/Wikidata, que no piden clave. Sin las claves no falla: la página se ve sin puntajes. Es para uso personal y no comercial; para otro uso hay que pedir permiso a IMDb y Rotten Tomatoes.
 
 ## Instalarlo como app
 En Android, abrí la página en Chrome y tocá **Instalar app** (arriba) o ⋮ → *Instalar app*. Queda con ícono propio y se abre a pantalla completa.
