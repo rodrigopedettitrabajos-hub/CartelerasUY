@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.36.0 — 2026-12-23
+- Puntajes de **IMDb** y **Rotten Tomatoes** en la ficha del afiche, en los resultados y en "¿Qué hay para ver?" (ahí cada nota lleva a su sitio). Si una película no se encuentra con seguridad, no se muestra nada; si se encontró pero nadie la puntuó, dice "Todavía sin nota".
+- Los busca GitHub una vez por día (`puntajes.mjs` y `.github/workflows/puntajes.yml`) y los deja en la rama `datos`: la página solo lee ese archivo y los visitantes no consultan a esos servicios.
+- Life: cuando la película se encuentra, también se muestra la duración, que Life no publica.
+- Aviso, privacidad y README al día. Pruebas nuevas en `test-core.mjs`.
+
 ## 2.35.0 — 2026-12-23
 - Panel de la izquierda: al dejar el mouse sobre un afiche (o llegar con el teclado) aparece una ficha con duración, género, calificación, dirección, complejos y de qué trata. Life solo publica género y complejos: ahí se avisa que no da la duración. No hace consultas nuevas a los cines.
 - La duración se ve en horas y minutos, y también en minutos: "2 h 55 min (175 min)". Igual en los resultados y en "¿Qué hay para ver?".

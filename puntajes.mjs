@@ -1,0 +1,117 @@
+// Busca los puntajes (IMDb y Rotten Tomatoes) y la duración de las películas en cartelera y los deja en puntajes.json.
+// Lo corre GitHub una vez por día (.github/workflows/puntajes.yml): la página solo lee el resultado, así las claves no se ven
+// y ningún visitante hace consultas a estos servicios.
+// Uso: OMDB_KEY=... TMDB_KEY=... node puntajes.mjs puntajes.json
+//   1. cartelera de los 3 cines (una consulta por cine)
+//   2. TMDB: del título en español al código de IMDb (y la duración, que Life no publica)
+//   3. OMDb: puntajes de IMDb y Rotten Tomatoes
+import { readFileSync, writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import vm from 'node:vm';
+
+const html = readFileSync(new URL('./movie-buscador.html', import.meta.url), 'utf8');
+const ctx = {}; vm.createContext(ctx); vm.runInContext(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1], ctx);
+export const { claveTitulo } = ctx.MovieCore;   // la misma que usa la página para encontrar cada película
+const GUARDAR_DIAS = 10;   // si un cine o un servicio falla, se mantiene lo último que se supo durante este tiempo
+
+const anio = (f) => { const a = new Date(f).getFullYear(); return a > 1900 ? a : null; };
+const lista = (x) => (Array.isArray(x) ? x : String(x || '').split(',')).map((n) => String(n).trim()).filter(Boolean);
+const ESCENARIO = /ballet|[oó]pera/i;   // funciones filmadas de teatro: no tienen puntaje y se confunden con películas
+
+// las tres carteleras → [{ titulo, anio, directores }], sin repetir
+export function juntarCartelera({ movie, life, grupo }) {
+  const t = new Map();
+  const sumar = (titulo, genero, fecha, directores) => {
+    if (typeof titulo !== 'string' || !claveTitulo(titulo) || ESCENARIO.test(genero || '') || /^royal (ballet|opera)/i.test(titulo)) return;
+    const k = claveTitulo(titulo), v = t.get(k) || { clave: k, titulo: titulo.trim(), anio: null, directores: [] };
+    v.anio ??= anio(fecha);
+    v.directores = [...new Set([...v.directores, ...directores])];
+    t.set(k, v);
+  };
+  for (const c of (movie?.items || []).map((x) => x?.content)) if (c && !/mas cultura/i.test(c.stripe || '')) sumar(c.title, c.genre, c.releaseDate, lista(c.director));
+  for (const p of Array.isArray(grupo) ? grupo : []) if (p) sumar(p.nombre, p.genero, p.fecha_estreno, lista(p.director));
+  for (const m of life?.data || []) if (m?.schedules?.length) sumar(m.name, m.genre, m.releaseDate, []);
+  return [...t.values()];
+}
+
+// Cuál de los resultados de TMDB es la película del cine. Ante la duda, ninguna: mejor sin puntaje que con el de otra.
+export function elegirPelicula(peli, candidatas) {
+  const dirs = new Set(peli.directores.map(claveTitulo));
+  const c = candidatas.map((x) => ({
+    x,
+    titulo: x.titulos.some((n) => claveTitulo(n) === peli.clave),
+    dir: x.directores.some((n) => dirs.has(claveTitulo(n))),
+    lejos: peli.anio && x.anio ? Math.abs(peli.anio - x.anio) : 99,
+  }));
+  const conDir = c.filter((o) => o.dir && (o.titulo || o.lejos <= 1)).sort((a, b) => b.titulo - a.titulo || a.lejos - b.lejos);
+  if (conDir.length) return conDir[0].x;
+  // sin director para comparar (Life) alcanza el título si es la única de esos años; si el director no coincide, tiene que ser del mismo año
+  const porTitulo = c.filter((o) => o.titulo && o.lejos <= (dirs.size ? 1 : 3));
+  return porTitulo.length === 1 ? porTitulo[0].x : null;
+}
+
+export function leerOmdb(j) {
+  const imdb = parseFloat(j?.imdbRating), rt = parseInt((Array.isArray(j?.Ratings) ? j.Ratings : []).find((r) => r?.Source === 'Rotten Tomatoes')?.Value, 10);
+  return { imdb: imdb > 0 ? imdb : null, rt: rt >= 0 ? rt : null };
+}
+
+async function pedir(url, headers = {}) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, { headers: { Accept: 'application/json', 'User-Agent': 'CartelerasUY/1.0', ...headers }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) { if (i >= 1) throw new Error(new URL(url).host + ': ' + e.message); await new Promise((s) => setTimeout(s, 2000)); }   // sin la dirección completa: lleva la clave
+  }
+}
+
+async function buscar(peli, tmdb, omdb) {
+  const ids = new Map();
+  for (const idioma of ['es-MX', 'es-ES']) for (const r of ((await tmdb('search/movie', { query: peli.titulo, language: idioma })).results || []).slice(0, 8)) {
+    if (!ids.has(r.id)) ids.set(r.id, { id: r.id, anio: anio(r.release_date), titulos: [] });
+    ids.get(r.id).titulos.push(r.title, r.original_title);
+  }
+  const cerca = (x) => (peli.anio && x.anio ? Math.abs(peli.anio - x.anio) : 99);
+  const candidatas = [...ids.values()].sort((a, b) => cerca(a) - cerca(b)).slice(0, 6);
+  for (const x of candidatas) {
+    const d = await tmdb('movie/' + x.id, { append_to_response: 'credits' });
+    x.directores = (d.credits?.crew || []).filter((p) => p.job === 'Director').map((p) => p.name);
+    x.min = d.runtime > 0 ? d.runtime : null; x.imdbId = /^tt\d+$/.test(d.imdb_id || '') ? d.imdb_id : null; x.original = d.original_title;
+  }
+  const x = elegirPelicula(peli, candidatas);
+  if (!x) return null;
+  return { id: x.imdbId, original: x.original, min: x.min, ...(x.imdbId ? leerOmdb(await omdb(x.imdbId)) : { imdb: null, rt: null }) };
+}
+
+async function main(archivo) {
+  const { OMDB_KEY, TMDB_KEY } = process.env;
+  if (!OMDB_KEY || !TMDB_KEY) { console.log('::warning::Faltan las claves OMDB_KEY y TMDB_KEY: no se actualizan los puntajes'); return; }
+  // TMDB da dos claves: la corta va en la dirección y la larga ("token de lectura") en el encabezado
+  const token = TMDB_KEY.startsWith('eyJ');
+  const tmdb = (ruta, q) => pedir(`https://api.themoviedb.org/3/${ruta}?${new URLSearchParams(token ? q : { ...q, api_key: TMDB_KEY })}`, token ? { Authorization: 'Bearer ' + TMDB_KEY } : {});
+  const omdb = async (id) => { const j = await pedir(`https://www.omdbapi.com/?${new URLSearchParams({ i: id, apikey: OMDB_KEY })}`); if (j.Response === 'False' && !/not found|incorrect imdb/i.test(j.Error || '')) throw new Error('OMDb: ' + j.Error); return j; };
+
+  let previo = {};
+  try { previo = JSON.parse(readFileSync(archivo, 'utf8')).pelis || {}; } catch {}
+  const cine = (nombre, url) => pedir(url).catch((e) => { console.log(`::warning::${nombre} no respondió (${e.message})`); return null; });
+  const [movie, life, grupo] = await Promise.all([
+    cine('Movie', 'https://api.movie.com.uy/api/billboard/cinema/weekly'),
+    cine('Life', 'https://life-buscador.aukan3d.workers.dev/api/movie'),
+    cine('Grupocine', 'https://grupocine.com.uy/api/peliculas'),
+  ]);
+  const hoy = new Date().toISOString().slice(0, 10), limite = new Date(Date.now() - GUARDAR_DIAS * 864e5).toISOString().slice(0, 10);
+  const pelis = Object.fromEntries(Object.entries(previo).filter(([, v]) => v.visto >= limite));
+  let bien = 0, fallas = 0;
+  for (const p of juntarCartelera({ movie, life, grupo })) {
+    try {
+      const r = await buscar(p, tmdb, omdb);
+      if (r) pelis[p.clave] = { ...r, visto: hoy }; else delete pelis[p.clave];
+      bien++;
+      console.log(p.titulo, '→', r ? `${r.original} (${r.id || 'sin IMDb'}) IMDb ${r.imdb ?? '-'} RT ${r.rt ?? '-'} ${r.min ?? '-'} min` : 'no encontrada');
+    } catch (e) { fallas++; console.log(`::warning::${p.titulo}: ${e.message}`); }
+  }
+  if (!bien) throw new Error('No se pudo leer ninguna película: queda lo anterior');
+  writeFileSync(archivo, JSON.stringify({ at: new Date().toISOString(), pelis }, null, 1) + '\n');
+  console.log(`${bien} películas revisadas, ${fallas} con error`);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv[2] || 'puntajes.json');

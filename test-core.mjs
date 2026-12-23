@@ -416,3 +416,25 @@ console.log('OK: complejos sin respuesta (v2.34)');
   for (const v of [0, null, undefined, '', 'sin dato', -5]) assert.equal(duracionTxt(v), '', 'sin dato no se muestra');
 }
 console.log('OK: duración (v2.35)');
+
+// Puntajes: ante la duda, ninguno (v2.36)
+{
+  const { claveTitulo, juntarCartelera, elegirPelicula, leerOmdb } = await import('./puntajes.mjs');
+  assert.equal(claveTitulo('¡DUNA: Parte Tres!'), claveTitulo('Duna - parte tres'));
+  assert.equal(claveTitulo('La Sirvienta'), 'la sirvienta');
+  const l = juntarCartelera({
+    movie: { items: [{ content: { title: 'Duna: Parte Tres', genre: 'Acción', releaseDate: '2026-12-16T00:00:00', director: ['Denis Villeneuve'] } }, { content: { title: 'Royal Opera: Tosca', genre: 'Opera' } }, { content: { title: 'Muestra', stripe: 'Mas Cultura' } }] },
+    life: { data: [{ name: 'DUNA: PARTE TRES', genre: 'Acción', schedules: [{}] }, { name: 'Sin funciones', schedules: [] }] },
+    grupo: null,
+  });
+  assert.deepEqual(plain(l), [{ clave: 'duna parte tres', titulo: 'Duna: Parte Tres', anio: 2026, directores: ['Denis Villeneuve'] }], 'una sola vez, sin óperas ni Más Cultura, aunque falte un cine');
+  const peli = (directores, anio = 2026) => ({ clave: 'la casa', anio, directores }), x = (id, anio, dir, titulo = 'La casa') => ({ id, anio, directores: [dir], titulos: [titulo] });
+  assert.equal(elegirPelicula(peli(['Álex Montoya']), [x(1, 2026, 'Otra Persona'), x(2, 2024, 'Alex Montoya')]).id, 2, 'manda el director');
+  assert.equal(elegirPelicula(peli([]), [x(1, 2025, 'A'), x(2, 2024, 'B')]), null, 'dos iguales y sin director: ninguna');
+  assert.equal(elegirPelicula(peli([]), [x(1, 1990, 'A'), x(2, 2024, 'B')]).id, 2);
+  assert.equal(elegirPelicula(peli([]), [x(1, 2026, 'A', 'La casa del terror')]), null, 'título parecido no alcanza');
+  assert.equal(elegirPelicula(peli(['A']), [x(1, 2026, 'A', 'The House')]).id, 1, 'mismo director y año con otro título');
+  assert.deepEqual(leerOmdb({ imdbRating: '7.5', Ratings: [{ Source: 'Rotten Tomatoes', Value: '0%' }] }), { imdb: 7.5, rt: 0 });
+  assert.deepEqual(leerOmdb({ imdbRating: 'N/A', Ratings: [] }), { imdb: null, rt: null });
+}
+console.log('OK: puntajes (v2.36)');

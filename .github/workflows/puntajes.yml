@@ -1,0 +1,33 @@
+name: puntajes
+# Una vez por día busca los puntajes de IMDb y Rotten Tomatoes y los deja en la rama "datos" (un solo archivo, sin historial).
+on:
+  schedule:
+    - cron: '20 9 * * *'   # 6:20 en Uruguay
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [puntajes.mjs, .github/workflows/puntajes.yml]
+permissions:
+  contents: write   # solo para guardar la rama "datos"
+concurrency: puntajes
+jobs:
+  puntajes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: lo que había
+        run: mkdir -p /tmp/datos && (git fetch --depth=1 origin datos && git show FETCH_HEAD:puntajes.json > /tmp/datos/puntajes.json || rm -f /tmp/datos/puntajes.json)
+      - name: buscar puntajes
+        env:
+          OMDB_KEY: ${{ secrets.OMDB_KEY }}
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: node puntajes.mjs /tmp/datos/puntajes.json
+      - name: guardar en la rama datos
+        run: |
+          [ -f /tmp/datos/puntajes.json ] || exit 0
+          cd /tmp/datos && git init -q -b datos . && git add puntajes.json
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Puntajes al día"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos

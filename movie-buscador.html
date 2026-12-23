@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.35.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="version" content="2.36.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <script>if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location.replace(location.href); } catch {} }   // no se deja meter adentro de otro sitio (GitHub Pages no permite poner frame-ancestors)</script>
@@ -122,6 +122,11 @@
   #ficha dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; font-size: 13px; }
   #ficha dt { color: var(--text-2); } #ficha dd { margin: 0; }
   #ficha p { display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+
+  /* puntajes en los resultados y en "¿Qué hay para ver?" */
+  .notas { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 4px 0; font-size: 13px; }
+  .notas a, .head .notas a { color: var(--text-2); text-decoration: none; padding: 2px 0; } .notas b { color: var(--strong); }
+  .notas a:hover { text-decoration: underline; text-underline-offset: 3px; }
 
   .row { display: flex; gap: 10px; }
   .row > :first-child { flex: 1; }
@@ -329,10 +334,11 @@
     .qv { grid-template-columns: 48px minmax(0, 1fr); gap: 2px 12px; padding: 14px 12px; }
     .qv img { width: 48px; }
     .qv > div { display: contents; }   /* afiche + título arriba; horarios a todo el ancho debajo */
-    .qv h3, .qv .sub { grid-column: 2; }
+    .qv h3, .qv .sub, .qv .notas { grid-column: 2; }
     .qv h3 { align-self: end; }
     .qv .sub { align-self: start; }
     .qv img { grid-row: 1 / span 2; }
+    .qv:has(.notas) img { grid-row: 1 / span 3; }
     .qvCines { grid-column: 1 / -1; margin-top: 12px; }
     .horas { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   }
@@ -802,6 +808,7 @@
   <div class="dlgHead"><h2 id="avisoTitle">Aviso</h2><button class="ghost" type="button" data-cerrar-aviso>Cerrar</button></div>
   <div class="ivBody">
     <p>CartelerasUY es un proyecto personal, sin relación con Movie, Life Cinemas ni Grupocine. Las marcas, afiches y datos son de sus dueños y se muestran tal como los publican sus sitios.</p>
+    <p>Puntajes: información de <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a> y <a href="https://www.rottentomatoes.com" target="_blank" rel="noopener">Rotten Tomatoes</a>, leída con <a href="https://www.omdbapi.com" target="_blank" rel="noopener">OMDb</a> una vez por día. This product uses the <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a> API but is not endorsed or certified by TMDB.</p>
     <p>No recopila datos personales: tus preferencias quedan solo en tu navegador.</p>
     <p>Los horarios y lugares libres pueden cambiar; confirmá siempre en la web del cine antes de comprar.</p>
     <p>Para contar asientos en Movie, el buscador abre y cancela al instante una compra de 1 entrada, sin pagar nada.</p>
@@ -1191,6 +1198,9 @@
   // Qué salas se cuentan. Movie: solo las de la página que se ve (cada una abre y cancela una compra, ~1 s: cientos
   // tardarían minutos). Life y Grupocine leen el mapa sin abrir compras, así que cuentan todo lo filtrado.
   const aContarDe = (movie, visibles, deLaPagina) => (movie?.grupo || movie?.life ? visibles : deLaPagina.filter((k) => visibles.includes(k)));
+  // la misma película con otra escritura ("DUNA: PARTE TRES" / "Duna: Parte Tres") tiene la misma clave
+  const claveTitulo = (n) => String(n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
   // 175 → "2 h 55 min (175 min)"; menos de una hora queda solo en minutos. Sin dato (o 0) no se muestra nada
   const duracionTxt = (v) => {
     const min = Math.round(parseFloat(v));
@@ -1199,13 +1209,13 @@
     return h ? `${h} h${m ? ` ${m} min` : ''} (${min} min)` : `${min} min`;
   };
 
-  root.MovieCore = { duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { claveTitulo, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { claveTitulo, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1938,6 +1948,24 @@
     altoLuego();
   }
 
+  // ---------- Puntajes de IMDb y Rotten Tomatoes ----------
+  // Los junta GitHub una vez por día (puntajes.mjs); acá solo se lee ese archivo. Si no está, la página sigue igual, sin puntajes.
+  let puntajes = {};
+  fetch('https://raw.githubusercontent.com/rodrigopedettitrabajos-hub/CartelerasUY/datos/puntajes.json', { signal: AbortSignal.timeout(8000) })
+    .then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.pelis && typeof j.pelis === 'object') puntajes = j.pelis; }).catch(() => {});
+  const puntajeDe = (m) => { const k = claveTitulo(m.title); return Object.hasOwn(puntajes, k) ? puntajes[k] : null; };
+  const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min);   // Life no publica la duración: sale del mismo archivo
+  const notaImdb = (p) => (p?.imdb > 0 ? Number(p.imdb).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' / 10' : '');
+  const notaRt = (p) => (p?.rt >= 0 && p.rt !== null ? Math.round(p.rt) + ' %' : '');
+  // para los resultados: cada nota lleva a su sitio
+  function notasHtml(m) {
+    const p = puntajeDe(m), i = notaImdb(p), t = notaRt(p);
+    const enlace = (url, sitio, nota) => `<a href="${esc(url)}" target="_blank" rel="noopener">${sitio} <b>${nota}</b></a>`;
+    const l = [i && /^tt\d+$/.test(p.id) ? enlace('https://www.imdb.com/title/' + p.id + '/', 'IMDb', i) : '',
+      t ? enlace('https://www.rottentomatoes.com/search?search=' + encodeURIComponent(p.original || m.title), 'Rotten Tomatoes', t) : ''].filter(Boolean);
+    return l.length ? `<div class="notas">${l.join('')}</div>` : '';
+  }
+
   // ---------- Ficha al pasar el mouse (o el foco del teclado) por un afiche del panel ----------
   let fichaDe = null, fichaPend = 0;
   function ocultarFicha() {
@@ -1956,9 +1984,9 @@
     if (!m || !b.isConnected) return;
     ocultarFicha();
     const dato = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
-    const f = $('ficha'), sinopsis = textoPlano(m.sinopsis);
+    const f = $('ficha'), sinopsis = textoPlano(m.sinopsis), p = puntajeDe(m);
     f.innerHTML = `${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}<b class="fT">${esc(m.title)}</b>
-      <dl>${dato('Duración', duracionTxt(m.duration) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
+      <dl>${dato('IMDb', notaImdb(p))}${dato('Rotten Tomatoes', notaRt(p))}${p && !notaImdb(p) && !notaRt(p) ? dato('Puntaje', 'Todavía sin nota') : ''}${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
     f.hidden = false; fichaDe = b; b.setAttribute('aria-describedby', 'ficha');
     ubicarFicha();
   }
@@ -2115,7 +2143,7 @@
       const cinesHtml = [...porCine].sort((a, b) => a[0].localeCompare(b[0], 'es')).map(([n, xs]) => `<div class="qvCine"><span class="qvNom"><svg aria-hidden="true"><use href="#i-pin"/></svg><b>${esc(n)}</b><small>${plural(xs.length, 'función', 'funciones')}</small></span><div class="horas">${xs.map((x) => chip(m, x)).join('')}</div></div>`).join('');
       return `<article class="qv">
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src')">
-        <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, duracionTxt(m.duration)].filter(Boolean).map(esc).join(' · ')}</div>
+        <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, duracionDe(m)].filter(Boolean).map(esc).join(' · ')}</div>${notasHtml(m)}
         <div class="qvCines${explora.cine ? ' solo' : ''}">${cinesHtml}</div></div></article>`;
     }).join('');
     $('out').innerHTML = head + avisoFalta(items.falta) + (explora.salto && explora.dia === manana ? aviso([`<b>Hoy ya no quedan funciones${enCine}.</b> Te muestro las de mañana.`]) : '') + (lista
@@ -2867,7 +2895,7 @@
     const head = `<div class="head">
         ${m.poster ? `<img src="${esc(m.poster)}" alt="">` : ''}
         <div><h2 tabindex="-1">${esc(m.title)}</h2>
-        <div class="sub">${[m.genre, m.rating, duracionTxt(m.duration)].filter(Boolean).map(esc).join(' · ')}</div>
+        <div class="sub">${[m.genre, m.rating, duracionDe(m)].filter(Boolean).map(esc).join(' · ')}</div>${notasHtml(m)}
         <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div>
         ${notes ? `<div class="headAvisos">${notes}</div>` : ''}</div>`;   // avisos a la derecha del título (abajo en pantallas angostas)
 
@@ -3585,7 +3613,7 @@
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Te muestro cómo se usa en un minuto.` },
     { sel: 'main > aside .seg.cadena', t: 'Elegí la cadena', d: 'Movie, Life o Grupocine. Cada una tiene su color, y la página recuerda lo que elegiste en cada una.' },
     { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala. Si hoy ya no quedan funciones, te muestra las de mañana.' },
-    { sel: '#movies', t: 'O elegí la película', d: () => 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' + (matchMedia('(hover: hover)').matches ? ' Si dejás el mouse sobre un afiche, ves cuánto dura, de qué trata y en qué complejos está.' : '') },
+    { sel: '#movies', t: 'O elegí la película', d: () => 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' + (matchMedia('(hover: hover)').matches ? ' Si dejás el mouse sobre un afiche, ves su puntaje, cuánto dura, de qué trata y en qué complejos está.' : '') },
     { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente: buscar funciones y pasás al paso 2.' },
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
     { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
