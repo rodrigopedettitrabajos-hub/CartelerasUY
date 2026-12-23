@@ -74,7 +74,7 @@ Tercera cadena. Su API (`grupocine.com.uy/api`) deja leer desde otras páginas, 
 
 
 ## Puntajes
-`.github/workflows/puntajes.yml` corre todos los días a las 6:20 y también a mano (Actions → puntajes → *Run workflow*). Necesita dos claves gratuitas guardadas como *secrets* del repo: `OMDB_KEY` (omdbapi.com) y `TMDB_KEY` (themoviedb.org). Sin ellas no falla: la página se ve sin puntajes. Es para uso personal y no comercial; para otro uso hay que pedir permiso a IMDb y Rotten Tomatoes.
+`.github/workflows/puntajes.yml` corre todos los días a las 6:20 y también a mano (Actions → puntajes → *Run workflow*). Necesita dos claves gratuitas guardadas como *secrets* del repo: `OMDB_KEY` (omdbapi.com) y `TMDB_KEY` (themoviedb.org). Los estrenos que OMDb todavía no tiene se completan con el archivo diario de IMDb y con Wikipedia/Wikidata, que no piden clave. Sin las claves no falla: la página se ve sin puntajes. Es para uso personal y no comercial; para otro uso hay que pedir permiso a IMDb y Rotten Tomatoes.
 
 ## Instalarlo como app
 En Android, abrí la página en Chrome y tocá **Instalar app** (arriba) o ⋮ → *Instalar app*. Queda con ícono propio y se abre a pantalla completa.

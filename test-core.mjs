@@ -419,7 +419,7 @@ console.log('OK: duración (v2.35)');
 
 // Puntajes: ante la duda, ninguno (v2.36)
 {
-  const { claveTitulo, juntarCartelera, elegirPelicula, leerOmdb } = await import('./puntajes.mjs');
+  const { claveTitulo, juntarCartelera, elegirPelicula, leerOmdb, rtDeWikipedia, rtDeWikidata, leerNotasImdb } = await import('./puntajes.mjs');
   assert.equal(claveTitulo('¡DUNA: Parte Tres!'), claveTitulo('Duna - parte tres'));
   assert.equal(claveTitulo('La Sirvienta'), 'la sirvienta');
   const l = juntarCartelera({
@@ -440,5 +440,15 @@ console.log('OK: duración (v2.35)');
   assert.equal(ctx.MovieCore.minutosLife([{ startDate: 1e12 }, { startDate: 1e12, endDate: 1e12 + 107 * 60e3 }]), 107); assert.equal(ctx.MovieCore.minutosLife(null), null);
   assert.deepEqual(leerOmdb({ imdbRating: '7.5', Ratings: [{ Source: 'Rotten Tomatoes', Value: '0%' }] }), { imdb: 7.5, rt: 0 });
   assert.deepEqual(leerOmdb({ imdbRating: 'N/A', Ratings: [] }), { imdb: null, rt: null });
+  // Rotten Tomatoes desde Wikipedia: textos reales
+  assert.equal(rtDeWikipedia('On review aggregator [[Rotten Tomatoes]], 39% of 370 critics gave the film a positive review'), 39);
+  assert.equal(rtDeWikipedia('website [[Rotten Tomatoes]], the film holds an approval rating of 96% based on 25 reviews'), 96);
+  assert.equal(rtDeWikipedia('===Critical response===\n{{RT prose|93|8.2|288|John Malkovich'), 93);
+  assert.equal(rtDeWikipedia("<ref>{{cite web|title=Sinks to MCU's Lowest [[Rotten Tomatoes]] Score at 45%}}</ref> Sin nota."), null, 'los títulos de las citas no cuentan');
+  assert.equal(rtDeWikipedia(undefined), null);
+  const rt = (v, dia, quien = 'Q105584') => ({ mainsnak: { datavalue: { value: v } }, qualifiers: { P447: [{ datavalue: { value: { id: quien } } }], P585: [{ datavalue: { value: { time: dia } } }] } });
+  assert.equal(rtDeWikidata({ P444: [rt('45%', '+2026-12-17'), rt('39%', '+2026-12-21'), rt('5.0/10', '+2026-12-22'), rt('38/100', '+2026-12-22', 'Q150248')] }), 39, 'la más nueva, y solo la de Rotten Tomatoes');
+  assert.equal(rtDeWikidata({}), null);
+  assert.deepEqual([...leerNotasImdb('tconst\taverageRating\tnumVotes\ntt1\t7.5\t100\ntt2\t5.0\t9\n', ['tt1', 'tt3'])], [['tt1', 7.5]]);
 }
 console.log('OK: puntajes (v2.36)');
