@@ -11,26 +11,26 @@ import vm from 'node:vm';
 
 const html = readFileSync(new URL('./movie-buscador.html', import.meta.url), 'utf8');
 const ctx = {}; vm.createContext(ctx); vm.runInContext(html.match(/<script id="core">([\s\S]*?)<\/script>/)[1], ctx);
-export const { claveTitulo } = ctx.MovieCore;   // la misma que usa la página para encontrar cada película
+export const { claveTitulo, minutosLife } = ctx.MovieCore;   // la misma que usa la página para encontrar cada película
 const GUARDAR_DIAS = 10;   // si un cine o un servicio falla, se mantiene lo último que se supo durante este tiempo
 
 const anio = (f) => { const a = new Date(f).getFullYear(); return a > 1900 ? a : null; };
 const lista = (x) => (Array.isArray(x) ? x : String(x || '').split(',')).map((n) => String(n).trim()).filter(Boolean);
 const ESCENARIO = /ballet|[oó]pera/i;   // funciones filmadas de teatro: no tienen puntaje y se confunden con películas
 
-// las tres carteleras → [{ titulo, anio, directores }], sin repetir
+// las tres carteleras → [{ titulo, anio, directores, min }], sin repetir
 export function juntarCartelera({ movie, life, grupo }) {
   const t = new Map();
-  const sumar = (titulo, genero, fecha, directores) => {
+  const sumar = (titulo, genero, fecha, directores, min) => {
     if (typeof titulo !== 'string' || !claveTitulo(titulo) || ESCENARIO.test(genero || '') || /^royal (ballet|opera)/i.test(titulo)) return;
-    const k = claveTitulo(titulo), v = t.get(k) || { clave: k, titulo: titulo.trim(), anio: null, directores: [] };
-    v.anio ??= anio(fecha);
+    const k = claveTitulo(titulo), v = t.get(k) || { clave: k, titulo: titulo.trim(), anio: null, directores: [], min: null };
+    v.anio ??= anio(fecha); v.min ??= min || null;
     v.directores = [...new Set([...v.directores, ...directores])];
     t.set(k, v);
   };
-  for (const c of (movie?.items || []).map((x) => x?.content)) if (c && !/mas cultura/i.test(c.stripe || '')) sumar(c.title, c.genre, c.releaseDate, lista(c.director));
-  for (const p of Array.isArray(grupo) ? grupo : []) if (p) sumar(p.nombre, p.genero, p.fecha_estreno, lista(p.director));
-  for (const m of life?.data || []) if (m?.schedules?.length) sumar(m.name, m.genre, m.releaseDate, []);
+  for (const c of (movie?.items || []).map((x) => x?.content)) if (c && !/mas cultura/i.test(c.stripe || '')) sumar(c.title, c.genre, c.releaseDate, lista(c.director), c.duration);
+  for (const p of Array.isArray(grupo) ? grupo : []) if (p) sumar(p.nombre, p.genero, p.fecha_estreno, lista(p.director), p.duracion);
+  for (const m of life?.data || []) if (m?.schedules?.length) sumar(m.name, m.genre, m.releaseDate, [], minutosLife(m.schedules));
   return [...t.values()];
 }
 
@@ -45,8 +45,9 @@ export function elegirPelicula(peli, candidatas) {
   }));
   const conDir = c.filter((o) => o.dir && (o.titulo || o.lejos <= 1)).sort((a, b) => b.titulo - a.titulo || a.lejos - b.lejos);
   if (conDir.length) return conDir[0].x;
-  // sin director para comparar (Life) alcanza el título si es la única de esos años; si el director no coincide, tiene que ser del mismo año
-  const porTitulo = c.filter((o) => o.titulo && o.lejos <= (dirs.size ? 1 : 3));
+  // sin director para comparar (Life) alcanza el título si es la única de esos años y dura parecido; si el director no coincide, tiene que ser del mismo año
+  const dura = (o) => !peli.min || !o.x.min || Math.abs(peli.min - o.x.min) <= 12;
+  const porTitulo = c.filter((o) => o.titulo && o.lejos <= (dirs.size ? 1 : 3) && dura(o));
   return porTitulo.length === 1 ? porTitulo[0].x : null;
 }
 
@@ -67,7 +68,9 @@ async function pedir(url, headers = {}) {
 
 async function buscar(peli, tmdb, omdb) {
   const ids = new Map();
-  for (const idioma of ['es-MX', 'es-ES']) for (const r of ((await tmdb('search/movie', { query: peli.titulo, language: idioma })).results || []).slice(0, 8)) {
+  // la búsqueda por año encuentra las de título muy común ("King"), que si no quedan tapadas por otras más conocidas
+  const consultas = [{ language: 'es-MX' }, { language: 'es-ES' }, ...(peli.anio ? [{ language: 'es-MX', year: peli.anio }] : [])];
+  for (const q of consultas) for (const r of ((await tmdb('search/movie', { query: peli.titulo, ...q })).results || []).slice(0, 8)) {
     if (!ids.has(r.id)) ids.set(r.id, { id: r.id, anio: anio(r.release_date), titulos: [] });
     ids.get(r.id).titulos.push(r.title, r.original_title);
   }

@@ -427,13 +427,17 @@ console.log('OK: duración (v2.35)');
     life: { data: [{ name: 'DUNA: PARTE TRES', genre: 'Acción', schedules: [{}] }, { name: 'Sin funciones', schedules: [] }] },
     grupo: null,
   });
-  assert.deepEqual(plain(l), [{ clave: 'duna parte tres', titulo: 'Duna: Parte Tres', anio: 2026, directores: ['Denis Villeneuve'] }], 'una sola vez, sin óperas ni Más Cultura, aunque falte un cine');
+  assert.deepEqual(plain(l), [{ clave: 'duna parte tres', titulo: 'Duna: Parte Tres', anio: 2026, directores: ['Denis Villeneuve'], min: null }], 'una sola vez, sin óperas ni Más Cultura, aunque falte un cine');
   const peli = (directores, anio = 2026) => ({ clave: 'la casa', anio, directores }), x = (id, anio, dir, titulo = 'La casa') => ({ id, anio, directores: [dir], titulos: [titulo] });
   assert.equal(elegirPelicula(peli(['Álex Montoya']), [x(1, 2026, 'Otra Persona'), x(2, 2024, 'Alex Montoya')]).id, 2, 'manda el director');
   assert.equal(elegirPelicula(peli([]), [x(1, 2025, 'A'), x(2, 2024, 'B')]), null, 'dos iguales y sin director: ninguna');
   assert.equal(elegirPelicula(peli([]), [x(1, 1990, 'A'), x(2, 2024, 'B')]).id, 2);
   assert.equal(elegirPelicula(peli([]), [x(1, 2026, 'A', 'La casa del terror')]), null, 'título parecido no alcanza');
   assert.equal(elegirPelicula(peli(['A']), [x(1, 2026, 'A', 'The House')]).id, 1, 'mismo director y año con otro título');
+  // caso real: "La casa" en Life (107 min) no es la española de 2024 (81 min)
+  assert.equal(elegirPelicula({ ...peli([]), min: 107 }, [{ ...x(1, 2024, 'A'), min: 81 }]), null, 'mismo título pero dura otra cosa');
+  assert.equal(elegirPelicula({ ...peli([]), min: 107 }, [{ ...x(1, 2024, 'A'), min: 81 }, { ...x(2, 2025, 'B'), min: 98 }]).id, 2);
+  assert.equal(ctx.MovieCore.minutosLife([{ startDate: 1e12 }, { startDate: 1e12, endDate: 1e12 + 107 * 60e3 }]), 107); assert.equal(ctx.MovieCore.minutosLife(null), null);
   assert.deepEqual(leerOmdb({ imdbRating: '7.5', Ratings: [{ Source: 'Rotten Tomatoes', Value: '0%' }] }), { imdb: 7.5, rt: 0 });
   assert.deepEqual(leerOmdb({ imdbRating: 'N/A', Ratings: [] }), { imdb: null, rt: null });
 }
