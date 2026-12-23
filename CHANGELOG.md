@@ -7,6 +7,11 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.35.0 — 2026-12-23
+- Panel de la izquierda: al dejar el mouse sobre un afiche (o llegar con el teclado) aparece una ficha con duración, género, calificación, dirección, complejos y de qué trata. Life solo publica género y complejos: ahí se avisa que no da la duración. No hace consultas nuevas a los cines.
+- La duración se ve en horas y minutos, y también en minutos: "2 h 55 min (175 min)". Igual en los resultados y en "¿Qué hay para ver?".
+- El tutorial lo cuenta.
+
 ## 2.34.2 — 2026-12-21
 - Tutorial al día: explica qué son los "ideales", el botón **Reintentar** cuando un cine no responde, el botón **Continuar** de la sala, que "¿Qué hay para ver?" pasa a mañana si hoy ya no quedan funciones y que la extensión también se instala desde la sala. El paso "La sala" ahora también sale en el celular.
 - README: cómo se abren hoy el tutorial y el asistente.

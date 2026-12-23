@@ -406,3 +406,13 @@ console.log('OK: pagos, fechas y asientos recordados (v2.32)');
   assert.deepEqual(plain(sinRespuesta([])), { caidos: [], parciales: [] });
 }
 console.log('OK: complejos sin respuesta (v2.34)');
+
+// Duración en horas y minutos (v2.35)
+{
+  const { duracionTxt } = ctx.MovieCore;
+  assert.equal(duracionTxt(175), '2 h 55 min (175 min)');
+  assert.equal(duracionTxt('120'), '2 h (120 min)');
+  assert.equal(duracionTxt(45), '45 min');
+  for (const v of [0, null, undefined, '', 'sin dato', -5]) assert.equal(duracionTxt(v), '', 'sin dato no se muestra');
+}
+console.log('OK: duración (v2.35)');
