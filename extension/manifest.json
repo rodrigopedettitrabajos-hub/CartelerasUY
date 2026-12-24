@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CartelerasUY – Completar",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Abre la web del cine con la función que elegiste en CartelerasUY (Movie, Life y Grupocine). Nunca compra ni paga.",
   "icons": {
     "16": "icon16.png",
@@ -44,7 +44,6 @@
     {
       "matches": [
         "https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/*",
-        "https://rodrigopedettitrabajos-hub.github.io/buscamoviecine/*",
         "file:///*movie-buscador*.html"
       ],
       "js": [

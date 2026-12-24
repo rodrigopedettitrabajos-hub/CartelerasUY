@@ -7,6 +7,60 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.40.0 — 2026-12-24
+Auditoría completa (código, seguridad y diseño) y pruebas "a romper" con varios agentes sobre cines falsos. Todo lo encontrado, arreglado:
+
+**Movie: nunca dos compras de prueba**
+- La compra de prueba se anota **al abrirla** (antes, recién si fallaba la cancelación): si la pestaña se cierra o se cuelga con una abierta, la siguiente la cancela antes de abrir otra.
+- Navegadores sin candado entre pestañas (iPhone viejo): ahora hay uno propio, guardado en el navegador. Y si el candado del navegador falla, se sigue con la cola de la pestaña.
+- Una respuesta "200" de Movie que no confirma la cancelación ya no cuenta como cancelada.
+- La búsqueda de Movie ya no lista (ni cuenta) funciones que empezaron hace más de 10 minutos, igual que Life y Grupocine.
+- Si Movie no contesta las formas de pago, se corta a las 8 fallas seguidas en vez de pedir una por función (eran más de 200 consultas).
+
+**Datos guardados y datos raros**
+- Lo guardado en el navegador (funciones, asientos, formas de pago, carteleras, compra abierta) se usa solo si tiene la forma esperada y su hora no está en el futuro. Un dato roto o cambiado a mano ya no se dibuja tal cual ni traba la página.
+- Un dato roto de un cine (fecha imposible, horario sin forma, texto donde va un número, 400.000 columnas en una sala) descarta solo esa función o esa sala, no toda la lista.
+- Los errores se muestran con palabras propias ("no respondió a tiempo", "el cine está con problemas"): nunca el error técnico del navegador ni lo que mande el servidor.
+- Palabras larguísimas sin espacios se cortan dentro de su caja.
+
+**Fechas y hora**
+- "Hoy" es el día de Uruguay aunque el aparato tenga otra zona horaria.
+- Con la página abierta, cada 30 segundos salen de la lista las funciones que ya empezaron; al pasar la medianoche se corren solos "Hoy", los 7 días y "Faltan N días".
+
+**Asistente**
+- Se abre a los 1,5 segundos aunque el cine tarde en contestar, y dice "Cargando" (no "No pude leer") mientras espera.
+- Grupocine: si la película elegida sale de la cartelera mientras el asistente está abierto, avisa y pide elegir otra (antes buscaba **otra película** sin decir nada).
+- Ya no trae las funciones de la última película por abrirse solo: recién al elegirla.
+- Si el cine no respondió, lo dice (antes: "Ninguna película coincide con eso"). El buscador de películas ignora tildes.
+- El avance "Cargando datos… 112 de 112" ya no queda escrito sobre otra película.
+
+**Avisos con fuerza**
+- Salas que no se pudieron leer: recuadro rojo con **Reintentar** (antes, "15 sin datos" en gris).
+- "Frené el conteo" se ve siempre, también con una mejor opción a la vista.
+- Cartelera caída o cargando: el aviso va donde van los afiches (en el celular antes no se veía).
+- "¿Qué hay para ver?": si falla, recuadro con Reintentar; con la cartelera de emergencia de Movie ya no dice "No hay funciones".
+- Sala de una función que no se vende por la web: lo dice. Sala que tarda: explica la espera.
+- Life: una mala racha de mapas ya no los apaga hasta recargar; con 429 o errores seguidos espera 30 segundos en vez de insistir.
+
+**Diseño (auditoría: 15/20)**
+- Bordes de los campos con contraste 3:1; foco visible en + y − de Life; pestaña elegida visible en Life claro; asiento ocupado, acompañante, barra de ideales y texto de ayuda con el contraste mínimo en modo claro.
+- Celular: todo lo que se toca mide al menos 44 px; los filtros ya no saltan cuando llegan los afiches.
+- Notebook: al escribir, el buscador de películas usa todo el renglón.
+- Life en lista angosta: "107 libres de 177" en un mismo renglón. Al buscar con Enter el foco sigue a la pestaña nueva.
+- Tutorial: Escape y las flechas andan después de un clic afuera; al cerrarlo quedás donde estabas (pestaña y paso); si se achica la ventana vuelve a marcar algo que se ve.
+
+**Extensión 1.2.1** (hay que subirla a la Chrome Web Store)
+- Elige la función del formato exacto ("2D Esp" no es "2D Esp VIP") y, si a esa hora quedó otra sala, lo avisa en vez de decir "Listo".
+- La cantidad de entradas espera a que el número cambie y avisa si quedó de más o de menos.
+- Recargar la página de Movie no vuelve a completar todo; una elección de un día que ya pasó no se completa.
+- Life pregunta antes de marcar si no se llegó desde CartelerasUY, y vuelve a marcar si Life redibuja los horarios.
+- Grupocine: aviso "Buscando tu función…", límite de 8 segundos y más cuidado con el carrito. Se saca la dirección vieja `/buscamoviecine/`.
+
+**Puntajes y app instalada**
+- `puntajes.mjs`: los títulos no pueden colarse como órdenes en el registro de GitHub; topes de tamaño y de cantidad; si TMDB no encuentra ninguna película no se borran los puntajes que había; MDBList caído ya no agota los 10 minutos; sin fecha de estreno ya no es "1970".
+- `sw.js`: sin conexión, la página de privacidad ya no muestra el buscador; al actualizarse borra solo sus propias versiones guardadas.
+- Pruebas nuevas en `test-core.mjs` para todo lo anterior que es regla.
+
 ## 2.39.0 — 2026-12-23
 - Pestaña **Próximos estrenos** al lado de "En cartelera": lo que anuncia cada cine, ordenado por fecha de estreno, con cuántos días faltan, de qué trata y enlace a la web del cine. Si un estreno ya tiene funciones publicadas, un botón lleva a buscarlas.
 - El asistente suma la opción **Próximos estrenos** en la primera pregunta, y el tutorial la explica.

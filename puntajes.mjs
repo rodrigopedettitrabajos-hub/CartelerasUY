@@ -17,7 +17,11 @@ const ctx = {}; vm.createContext(ctx); vm.runInContext(html.match(/<script id="c
 export const { claveTitulo, minutosLife } = ctx.MovieCore;   // la misma que usa la página para encontrar cada película
 const GUARDAR_DIAS = 10;   // si un cine o un servicio falla, se mantiene lo último que se supo durante este tiempo
 
-const anio = (f) => { const a = new Date(f).getFullYear(); return a > 1900 ? a : null; };
+const anio = (f) => { if (f == null || f === '' || f === 0) return null; const a = new Date(f).getFullYear(); return a > 1900 ? a : null; };   // sin fecha no es 1970
+// Lo que viene de afuera (títulos, mensajes de error) se escribe en el registro de GitHub en una sola línea y sin "::",
+// que es como GitHub reconoce sus órdenes: un título raro no puede hacerse pasar por una.
+export const limpio = (s) => String(s ?? '').replace(/[\r\n\u2028\u2029]+/g, ' ').replace(/::/g, ': :').slice(0, 200);
+const MAX_PELIS = 150;   // las tres carteleras juntas son unas 40: más que esto es un dato roto, y no se le piden cientos de consultas a nadie
 const lista = (x) => (Array.isArray(x) ? x : String(x || '').split(',')).map((n) => String(n).trim()).filter(Boolean);
 const ESCENARIO = /ballet|[oó]pera/i;   // funciones filmadas de teatro: no tienen puntaje y se confunden con películas
 
@@ -31,10 +35,11 @@ export function juntarCartelera({ movie, life, grupo }) {
     v.directores = [...new Set([...v.directores, ...directores])];
     t.set(k, v);
   };
-  for (const c of (movie?.items || []).map((x) => x?.content)) if (c && !/mas cultura/i.test(c.stripe || '')) sumar(c.title, c.genre, c.releaseDate, lista(c.director), c.duration);
-  for (const p of Array.isArray(grupo) ? grupo : []) if (p) sumar(p.nombre, p.genero, p.fecha_estreno, lista(p.director), p.duracion);
-  for (const m of life?.data || []) if (m?.schedules?.length) sumar(m.name, m.genre, m.releaseDate, [], minutosLife(m.schedules));
-  return [...t.values()];
+  const minutos = (v) => (Number(v) > 1 ? Number(v) : null);   // Movie pone 1 cuando todavía no sabe la duración
+  for (const c of (Array.isArray(movie?.items) ? movie.items : []).map((x) => x?.content)) if (c && !/mas cultura/i.test(c.stripe || '')) sumar(c.title, c.genre, c.releaseDate, lista(c.director), minutos(c.duration));
+  for (const p of Array.isArray(grupo) ? grupo : []) if (p) sumar(p.nombre, p.genero, p.fecha_estreno, lista(p.director), minutos(p.duracion));
+  for (const m of Array.isArray(life?.data) ? life.data : []) if (m?.schedules?.length) sumar(m.name, m.genre, m.releaseDate, [], minutosLife(m.schedules));
+  return [...t.values()].slice(0, MAX_PELIS);
 }
 
 // Cuál de los resultados de TMDB es la película del cine. Ante la duda, ninguna: mejor sin puntaje que con el de otra.
@@ -60,8 +65,20 @@ export function leerOmdb(j) {
 }
 
 // "39% of 370 critics", "approval rating of 96%" o la plantilla {{RT prose|93|...}} en el artículo de la película
+// saca las notas al pie (<ref…/> y <ref…>…</ref>) recorriendo el texto una sola vez: con una expresión regular, un artículo
+// con miles de "<ref" sin cerrar tardaba minutos
+function sinNotas(texto) {
+  const partes = texto.split('<ref');
+  return partes[0] + partes.slice(1).map((p) => {
+    const tag = p.indexOf('>');
+    if (tag < 0) return '';
+    if (p[tag - 1] === '/') return p.slice(tag + 1);
+    const fin = p.indexOf('</ref>');
+    return fin < 0 ? p.slice(tag + 1) : p.slice(fin + 6);
+  }).join('');
+}
 export function rtDeWikipedia(texto) {
-  const t = String(texto || '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '').replace(/\{\{\s*cite[^{}]*\}\}/gi, '');
+  const t = sinNotas(String(texto || '').slice(0, 600000)).replace(/\{\{\s*cite[^{}]*\}\}/gi, '');
   const m = t.match(/\{\{\s*(?:RT|Rotten Tomatoes) prose\s*\|\s*(\d{1,3})\s*\|/i) || t.match(/\[\[Rotten Tomatoes(?:\|[^\]]*)?\]\][^.\n]{0,160}?\b(\d{1,3})(?:%|\s*percent)/);
   return m && +m[1] <= 100 ? +m[1] : null;
 }
@@ -84,7 +101,12 @@ async function wiki(host, q) {
   }
 }
 // código de IMDb → { rt, pagina } (la página exacta en Rotten Tomatoes, para el enlace)
-async function buscarWiki(ids) {
+async function buscarWiki(todos) {
+  const res = new Map();
+  for (let i = 0; i < todos.length; i += 40) for (const [k, v] of await buscarWikiParte(todos.slice(i, i + 40))) res.set(k, v);   // Wikidata acepta hasta 50 por consulta
+  return res;
+}
+async function buscarWikiParte(ids) {
   const res = new Map();
   const s = await wiki('www.wikidata.org', { action: 'query', list: 'search', srlimit: '50', srsearch: 'haswbstatement:' + ids.map((i) => 'P345=' + i).join('|') });
   const qs = s.query.search.map((x) => x.title);
@@ -112,9 +134,13 @@ export function leerMdblist(j) {
 async function buscarMdblist(ids) {
   const res = new Map(), clave = process.env.MDBLIST_KEY;
   if (!clave) { console.log('::warning::Falta la clave MDBLIST_KEY: no se actualizan el puntaje del público ni Letterboxd'); return res; }
+  // si MDBList está caído no se le insiste: 3 fallas seguidas o 4 minutos en total, y se sigue con lo que haya (la corrida tiene 10 minutos)
+  const fin = Date.now() + 4 * 60e3;
+  let seguidas = 0;
   for (const id of ids) {
-    try { res.set(id, leerMdblist(await pedir(`https://api.mdblist.com/imdb/movie/${id}/?${new URLSearchParams({ apikey: clave })}`))); }
-    catch (e) { console.log(`::warning::${id}: ${e.message}`); }
+    if (seguidas >= 3 || Date.now() > fin) { console.log('::warning::MDBList no está respondiendo: quedan los puntajes del público y de Letterboxd de la corrida anterior'); break; }
+    try { res.set(id, leerMdblist(await pedir(`https://api.mdblist.com/imdb/movie/${id}/?${new URLSearchParams({ apikey: clave })}`))); seguidas = 0; }
+    catch (e) { seguidas++; console.log(`::warning::${limpio(id)}: ${limpio(e.message)}`); }
     await new Promise((s) => setTimeout(s, 1000));
   }
   return res;
@@ -128,7 +154,8 @@ export function leerNotasImdb(tsv, ids) {
 async function buscarImdb(ids) {
   const r = await fetch('https://datasets.imdbws.com/title.ratings.tsv.gz', { signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  return leerNotasImdb(gunzipSync(Buffer.from(await r.arrayBuffer())).toString('utf8'), ids);
+  // el archivo pesa unos 8 MB y abierto unos 30: con tope, para que un archivo roto o enorme no deje sin memoria a la corrida
+  return leerNotasImdb(gunzipSync(Buffer.from(await r.arrayBuffer()), { maxOutputLength: 300 * 1024 * 1024 }).toString('utf8'), ids);
 }
 
 async function pedir(url, headers = {}) {
@@ -171,7 +198,7 @@ async function main(archivo) {
 
   let previo = {};
   try { previo = JSON.parse(readFileSync(archivo, 'utf8')).pelis || {}; } catch {}
-  const cine = (nombre, url) => pedir(url).catch((e) => { console.log(`::warning::${nombre} no respondió (${e.message})`); return null; });
+  const cine = (nombre, url) => pedir(url).catch((e) => { console.log(`::warning::${nombre} no respondió (${limpio(e.message)})`); return null; });
   const [movie, life, grupo] = await Promise.all([
     cine('Movie', 'https://api.movie.com.uy/api/billboard/cinema/weekly'),
     cine('Life', 'https://life-buscador.aukan3d.workers.dev/api/movie'),
@@ -179,18 +206,20 @@ async function main(archivo) {
   ]);
   const hoy = new Date().toISOString().slice(0, 10), limite = new Date(Date.now() - GUARDAR_DIAS * 864e5).toISOString().slice(0, 10);
   const pelis = Object.fromEntries(Object.entries(previo).filter(([, v]) => v.visto >= limite));
-  let bien = 0, fallas = 0;
+  let bien = 0, fallas = 0, encontradas = 0;
   for (const p of juntarCartelera({ movie, life, grupo })) {
     try {
       const r = await buscar(p, tmdb, omdb);
-      if (r) pelis[p.clave] = { ...r, visto: hoy }; else delete pelis[p.clave];
+      if (r) { pelis[p.clave] = { ...r, visto: hoy }; encontradas++; } else delete pelis[p.clave];
       bien++;
-      if (!r) console.log(p.titulo, '→ no encontrada');
-    } catch (e) { fallas++; console.log(`::warning::${p.titulo}: ${e.message}`); }
+      if (!r) console.log('no encontrada:', limpio(p.titulo));
+    } catch (e) { fallas++; console.log(`::warning::${limpio(p.titulo)}: ${limpio(e.message)}`); }
   }
   if (!bien) throw new Error('No se pudo leer ninguna película: queda lo anterior');
+  // TMDB contestó pero sin encontrar ninguna (clave vencida, servicio roto): no se borran los puntajes que ya había
+  if (!encontradas && Object.keys(previo).length) throw new Error('No se encontró ninguna película: queda lo anterior');
   const deHoy = Object.entries(pelis).filter(([, v]) => v.visto === hoy && v.id), ids = [...new Set(deHoy.map(([, v]) => v.id))];
-  const extra = (nombre, f) => (ids.length ? f(ids) : Promise.resolve(new Map())).catch((e) => { console.log(`::warning::${nombre} no respondió (${e.message})`); return new Map(); });
+  const extra = (nombre, f) => (ids.length ? f(ids) : Promise.resolve(new Map())).catch((e) => { console.log(`::warning::${nombre} no respondió (${limpio(e.message)})`); return new Map(); });
   const [notas, wikis, mdb] = await Promise.all([extra('El archivo de IMDb', buscarImdb), extra('Wikipedia', buscarWiki), extra('MDBList', buscarMdblist)]);
   for (const [k, v] of deHoy) {
     const antes = previo[k]?.id === v.id ? previo[k] : {}, w = wikis.get(v.id), l = mdb.get(v.id), omdb = `${v.imdb ?? '-'}/${v.rt ?? '-'}`;
@@ -200,7 +229,7 @@ async function main(archivo) {
     v.lb = l?.lb ?? antes.lb ?? null;
     v.lbPagina = l?.lbPagina ?? antes.lbPagina ?? null;
     v.rtPagina = w?.pagina ?? antes.rtPagina ?? null;
-    console.log(`${k} → ${v.original} (${v.id}) IMDb ${v.imdb ?? '-'} RT ${v.rt ?? '-'} público ${v.publico ?? '-'} Letterboxd ${v.lb ?? '-'} (OMDb decía ${omdb}) ${v.min ?? '-'} min ${v.rtPagina || ''}`);
+    console.log(`${limpio(k)} → ${limpio(v.original)} (${v.id}) IMDb ${v.imdb ?? '-'} RT ${v.rt ?? '-'} público ${v.publico ?? '-'} Letterboxd ${v.lb ?? '-'} (OMDb decía ${omdb}) ${v.min ?? '-'} min ${v.rtPagina || ''}`);
   }
   writeFileSync(archivo, JSON.stringify({ at: new Date().toISOString(), pelis }, null, 1) + '\n');
   console.log(`${bien} películas revisadas, ${fallas} con error`);

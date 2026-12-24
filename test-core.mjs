@@ -206,8 +206,11 @@ console.log('OK: mapa de Life (v2.22)');
         st.adds++; st.abiertas.add(b.userSessionId); st.max = Math.max(st.max, st.abiertas.size); st.orden.push('add');
       } else if (path === 'checkout/order/cancel/promo') {
         if (fallas.cancel?.(st)) throw new Error('cancel 500');
+        if (fallas.respuesta) return fallas.respuesta(st);   // contesta 200 pero sin cancelar
         if (st.abiertas.delete(b.userSessionId)) st.cancels++; st.orden.push('cancel');
+        return { resultCode: 0, errorDescription: null };   // lo que contesta Movie de verdad (también si esa compra no existía)
       }
+      return {};
     }, api: async () => { await espera(); if (fallas.seats?.(st)) throw new Error('seats 500'); st.orden.push('seats');
       return { areaLayout: [[{ rows: [{ physicalName: 'A', seats: [{ id: '1', status: 0 }, { id: '2', status: 1 }] }] }]] }; } };
   };
@@ -271,8 +274,73 @@ console.log('OK: mapa de Life (v2.22)');
     hora = LIBERA_MOVIE; romper = false;
     await A.leer(show); assert.equal(F.st.adds, 2, 'pasados los 15 minutos vuelve a leer, sin recargar la página');
   }
+  { // la pestaña muere con la compra abierta (se cuelga, o se cierra y la cancelación de salida no llega): la que sigue
+    // la ve anotada, la cancela primero y recién ahí abre la suya (v2.40)
+    let guardada = null, cola = Promise.resolve();
+    const F = falsa();
+    const entrePestanas = (fn) => { const p = cola.then(fn); cola = p.catch(() => {}); return p; };
+    const compartida = { leer: () => guardada, guardar: (id) => { guardada = id; } };
+    const colgada = { post: F.post, api: () => new Promise(() => {}) };   // la pestaña A abre la compra y no vuelve nunca
+    const A = ctx.MovieCore.crearLectorMovie({ post: colgada.post, api: colgada.api, uuid, sleep, client: {}, compartida });
+    const B = ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas, compartida });
+    A.leer(show).catch(() => {}); await new Promise((r) => setTimeout(r, 30));
+    assert.equal(F.st.abiertas.size, 1, 'A dejó una compra abierta'); assert.ok(guardada, 'anotada al abrir, no recién cuando falla cancelar');
+    await B.enCola(() => B.leer(show));
+    assert.equal(F.st.max, 1, 'la pestaña siguiente no abre una segunda'); assert.equal(F.st.abiertas.size, 0, 'y la huérfana queda cancelada'); assert.equal(guardada, null);
+  }
+  { // Movie contesta 200 pero sin cancelar (vacío, o con error adentro): no cuenta como cancelada y no se abre otra (v2.40)
+    for (const respuesta of [() => null, () => ({ resultCode: 7, errorDescription: 'x' }), () => ({ success: false }), () => 'ok']) {
+      const { F, L } = nuevo({ respuesta });
+      await assert.rejects(L.leer(show), /no pude cancelar/); await assert.rejects(L.leer(show), /compra sin cancelar/);
+      assert.equal(F.st.adds, 1, 'no abrió otra'); assert.equal(F.st.max, 1);
+    }
+  }
+  { // el candado entre pestañas rechaza (navegador raro): la lectura sigue con la cola de la pestaña, no queda colgada (v2.40)
+    const F = falsa();
+    const L = ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas: () => Promise.reject(new Error('locks no anda')) });
+    const r = await L.enCola(() => L.leer(show)); assert.equal(r.total, 2); assert.equal(F.st.abiertas.size, 0);
+    // un error de la lectura misma no se repite por eso
+    const G = falsa({ add: () => true });
+    const M = ctx.MovieCore.crearLectorMovie({ post: G.post, api: G.api, uuid, sleep, client: {}, entrePestanas: (fn) => fn() });
+    await assert.rejects(M.enCola(() => M.leer(show)), /add 500/);
+  }
+  { // sin Web Locks: candado anotado en lo guardado del navegador; dos pestañas tampoco abren dos a la vez (v2.40)
+    const { candadoGuardado } = ctx.MovieCore;
+    let caja = null; const guardado = { leer: () => caja, guardar: (v) => { caja = v; } };
+    const pausa = (ms) => new Promise((r) => setTimeout(r, ms / 20));
+    const F = falsa();
+    const [A, B] = ['a', 'b'].map((yo) => ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas: candadoGuardado({ guardado, sleep: pausa, yo }) }));
+    await Promise.all(Array.from({ length: 10 }, (_, i) => (i % 2 ? A : B)).map((L) => L.enCola(() => L.leer(show))));
+    assert.equal(F.st.max, 1, 'nunca dos abiertas'); assert.equal(F.st.adds, 10); assert.equal(caja, null, 'el candado se suelta');
+    // candado de una pestaña que murió: vence solo
+    let hora = 1e6; caja = { yo: 'muerta', at: hora };
+    const c = candadoGuardado({ guardado, sleep: async () => { hora += 30e3; }, yo: 'c', ahora: () => hora });
+    assert.equal(await c(async () => 'leyó'), 'leyó');
+    // el navegador no deja guardar nada: no hay candado, pero la lectura sale
+    const sinGuardar = candadoGuardado({ guardado: { leer: () => null, guardar() {} }, sleep: pausa, yo: 'd' });
+    assert.equal(await sinGuardar(async () => 7), 7);
+  }
 }
 console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
+{
+  // Lo guardado en el navegador no se cree a ciegas, y un dato roto del cine no tira la sala entera (v2.40)
+  const { rehidratar, compactar, resumenSala, resumenGrupo, resumenLife } = ctx.MovieCore;
+  const buena = resumenSala({ areaLayout: [[{ description: 'SALA 1', rows: [{ physicalName: 'A', seats: [{ status: 0 }, null, { blankSpace: true }, { status: 1 }] }, null, { physicalName: 'B' }] }, null]] });
+  assert.equal(buena.total, 2, 'un asiento o una fila en null se saltean'); assert.equal(buena.libres, 1);
+  const mala = { ...compactar(buena), libres: '<img src=x onerror=alert(1)>', total: '9"><b>', sala: 5, ventaWeb: 'no' };
+  mala.filas[0].c = 'f<o>'; mala.filas[0].ids = ['<i>', 3]; mala.filas[0].nombre = { toString: () => 'A' };
+  const r = rehidratar(mala);
+  assert.equal(r.libres, 0); assert.equal(r.total, 0); assert.equal(typeof r.sala, 'string'); assert.equal(r.ventaWeb, true);
+  assert.equal(r.filas[0].cells.join(''), 'f o ', 'casillas: solo f, o, w, c o pasillo');
+  assert.equal(r.filas[0].ids.join('|'), '<i>|3||', 'un id por casilla, siempre texto (se escapa al dibujar)'); assert.equal(r.filas[0].ids.every((x) => typeof x === 'string'), true);
+  assert.throws(() => rehidratar({ filas: 5 }), 'forma rota: tira error y quien llama borra lo guardado');
+  const g = resumenGrupo({ asientos: { Res: { MapInfo: { rows: [{ Id: 1, seats: [{ Number: 7, State: 1 }, null, { Number: 'A2', State: 2 }] }, null] } } } });
+  assert.equal(g.total, 2, 'Grupocine: número de asiento como número y asiento null'); assert.equal(g.libres, 1);
+  const t0 = Date.now();
+  const l = resumenLife({ data: { columns: 400000, seats: [{ column: 1, rowNumber: 1, status: 'AVAILABLE' }, { column: 400000, rowNumber: 1, status: 'AVAILABLE' }, { column: 2, rowNumber: 9e9, status: 'AVAILABLE' }] } });
+  assert.equal(l.total, 1, 'Life: columnas o filas disparatadas se ignoran'); assert.ok(Date.now() - t0 < 500, 'y no cuelgan la pestaña');
+}
+console.log('OK: datos guardados o rotos (v2.40)');
 {
   // "¿Qué hay para ver?": hora de cada función (Uruguay, UTC−3) y filtro de día, complejo y horario
   const { msFuncion, enHorario } = ctx.MovieCore;
@@ -453,6 +521,18 @@ console.log('OK: duración (v2.35)');
   assert.deepEqual(leerMdblist({ ratings: [{ source: 'tomatoes', value: null }, { source: 'popcorn', value: 0 }, { source: 'letterboxd', value: 54, url: '//otro.sitio' }] }), { rt: null, publico: null, lb: null, lbPagina: null }, 'vacío o 0 es "sin nota"');
   assert.deepEqual(leerMdblist({}), { rt: null, publico: null, lb: null, lbPagina: null });
   assert.deepEqual([...leerNotasImdb('tconst\taverageRating\tnumVotes\ntt1\t7.5\t100\ntt2\t5.0\t9\n', ['tt1', 'tt3'])], [['tt1', 7.5]]);
+  // v2.40: datos raros de afuera
+  const { limpio } = await import('./puntajes.mjs');
+  assert.equal(limpio('::error::rompo\nel registro'), ': :error: :rompo el registro', 'un título no puede hacerse pasar por una orden de GitHub');
+  assert.equal(limpio('x'.repeat(500)).length, 200);
+  assert.equal(rtDeWikipedia('<ref name="a" /> En [[Rotten Tomatoes]] tiene 81% <ref>otra</ref>'), 81, 'las notas al pie se sacan igual que antes');
+  const t0 = Date.now();
+  assert.equal(rtDeWikipedia('<ref '.repeat(200000) + '[[Rotten Tomatoes]] 55%'), null);
+  assert.ok(Date.now() - t0 < 2000, 'un artículo con miles de <ref sin cerrar no traba la corrida');
+  const raras = juntarCartelera({ movie: { items: [{ content: { title: 'Sin Fecha', releaseDate: null, duration: 1 } }] }, life: { data: 'roto' }, grupo: null });
+  assert.equal(raras[0].anio, null, 'sin fecha de estreno no es 1970');
+  assert.equal(raras[0].min, null, 'duración 1 = todavía no se sabe');
+  assert.equal(juntarCartelera({ movie: { items: Array.from({ length: 400 }, (_, i) => ({ content: { title: 'Peli ' + i } })) } }).length, 150, 'una cartelera gigante no dispara cientos de consultas');
 }
 console.log('OK: puntajes (v2.36)');
 
@@ -461,5 +541,9 @@ console.log('OK: puntajes (v2.36)');
   const { ordenarEstrenos } = ctx.MovieCore, p = (title, estreno) => ({ title, estreno });
   const l = ordenarEstrenos([p('Shrek 5', '2027-06-30'), p('Duna', '2026-12-16'), p('Hoy', '2026-12-24'), p('La Bola Negra', '2027-01-07'), p('Angry Birds 3', '2027-01-07'), p('SHREK 5', '2027-06-30'), p('Sin fecha', ''), p('Rara', undefined)], '2026-12-24');
   assert.deepEqual(plain(l.map((m) => m.title)), ['Angry Birds 3', 'La Bola Negra', 'Shrek 5']);
+}
+{ // v2.40: una fecha que no existe no es un estreno
+  const l = ctx.MovieCore.ordenarEstrenos([{ title: 'A', estreno: '2027-99-99' }, { title: 'B', estreno: '2027-02-30' }, { title: 'C', estreno: '2027-02-28' }, { title: 'D', estreno: 20270301 }], '2026-12-24');
+  assert.equal(l.map((m) => m.title).join(), 'C');
 }
 console.log('OK: próximos estrenos (v2.39)');

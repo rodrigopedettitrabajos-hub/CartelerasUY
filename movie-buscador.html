@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.39.0">
+<meta name="version" content="2.40.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -30,6 +30,7 @@
     --card: #1d1d1d;
     --field: #262626;
     --border: #3a3a3a;
+    --field-line: #757575;   /* borde de los campos: ≥3:1 sobre la tarjeta y sobre el campo */
     --border-2: #4a4a4a;
     --text: #eeeeee;
     --text-2: #a3a3a3;        /* texto secundario (≥6:1) */
@@ -85,7 +86,7 @@
   .lbl { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--text-2); margin: 0 0 8px; font-weight: 600; }
   .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
 
-  input[type=search], select, input[type=number], input[type=date] { width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; font: inherit; }
+  input[type=search], select, input[type=number], input[type=date] { width: 100%; background: var(--field); color: var(--text); border: 1px solid var(--field-line); border-radius: 7px; padding: 8px 9px; font: inherit; }
   ::placeholder { color: var(--placeholder); }
 
   .movies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-height: 430px; overflow-y: auto; margin-top: 10px; padding: 2px 4px 2px 2px; }
@@ -104,6 +105,9 @@
     main > aside.corto .panel:has(> .movies) { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }   /* buscar y "¿Qué hay para ver?" en un renglón */
     main > aside.corto .panel:has(> .movies) > :not(#filter, #queVer) { grid-column: 1 / -1; }
     main > aside.corto #queVer { margin-top: 0; padding-left: 10px; padding-right: 10px; }
+    /* con el foco o con algo escrito, el buscador usa todo el renglón (en 110 px no se veía lo que uno escribe) */
+    main > aside.corto .panel:has(#filter:is(:focus, :not(:placeholder-shown))) #filter { grid-column: 1 / -1; }
+    main > aside.corto .panel:has(#filter:is(:focus, :not(:placeholder-shown))) #queVer { margin-top: 8px; }
     main > aside.corto :is(#go, .pasoNav) { position: sticky; bottom: 0; z-index: 2; }
     main > aside.corto .pasoNav { background: var(--card); padding: 8px 0; margin-bottom: -8px; }
     main > aside.corto #go:disabled { opacity: 1; background: color-mix(in srgb, var(--pink) 45%, var(--card)); }   /* sin transparencia: abajo pasan los filtros */
@@ -111,7 +115,11 @@
     #mvTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   .mv { all: unset; cursor: pointer; border-radius: 7px; overflow: hidden; border: 2px solid transparent; background: var(--poster); position: relative; display: block; }
-  .mv:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
+  .mv:focus-visible { outline: 2px solid var(--pink-text); outline-offset: -2px; }   /* hacia adentro: la lista recorta lo que sale */
+  /* sin afiches (cargando, sin resultados o el cine no respondió): el aviso ocupa el lugar de los afiches */
+  .movies:has(> .hint) { display: block; }
+  .movies > .hint { margin: 0; padding: 14px 8px; text-align: center; }
+  .movies > .hint.err { text-align: left; color: var(--text); background: color-mix(in srgb, var(--danger) 12%, var(--card)); border: 1.5px solid var(--danger); border-radius: 8px; padding: 10px 12px; font-weight: 600; }
   .mv img { width: 100%; aspect-ratio: 2/3; object-fit: cover; display: block; background: var(--poster); }
   .mv .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 11px; line-height: 1.3; height: 2.6em; margin: 4px 5px; }
   .mv[aria-pressed=true] { border-color: var(--pink-text); }
@@ -145,7 +153,7 @@
   .primary { width: 100%; margin-top: 12px; background: var(--pink); color: var(--on-pink); border: 0; border-radius: 7px; padding: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; cursor: pointer; }
   .primary:hover:not(:disabled) { filter: brightness(1.1); }
   .primary:disabled, .primary.busy { opacity: .5; cursor: not-allowed; }
-  .ghost { background: none; border: 1px solid var(--border-2); color: var(--text); border-radius: 6px; padding: 6px 10px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
+  .ghost { background: none; border: 1px solid var(--border-2); color: var(--text); border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; }
   .ghost:hover { border-color: var(--text-2); }
   .link { background: none; border: 0; color: var(--pink-text); cursor: pointer; font-size: 12px; padding: 6px 8px; border-radius: 5px; }
   .link:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -177,6 +185,7 @@
   .pasoNav .primary { margin: 0; flex: 1; }
 
   .status { color: var(--text-2); min-height: 20px; margin-bottom: 10px; }
+  .status:empty { min-height: 0; margin: 0; }   /* vacío no ocupa lugar: la caja de resultados arranca a la altura de los paneles */
   .status.err { color: var(--text); background: color-mix(in srgb, var(--danger) 12%, var(--card)); border: 1.5px solid var(--danger); border-radius: 8px; padding: 10px 12px; font-weight: 600; }
   /* avisos: siempre en recuadro, con ícono y lo importante en negrita, para que no pasen desapercibidos */
   .aviso { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border: 1.5px solid var(--warn); border-radius: 8px;
@@ -209,7 +218,7 @@
   #out .headAvisos .aviso { margin: 0; }
   #out { container-type: inline-size; }
   @container (max-width: 680px) { .head { flex-wrap: wrap; } .headAvisos { flex-basis: 100%; } .tbDer { margin-left: 0; justify-content: flex-start; } }
-  .head img { width: 64px; border-radius: 6px; }
+  .head img { width: 64px; border-radius: 6px; aspect-ratio: 2 / 3; object-fit: cover; }   /* alto reservado: el título no salta cuando llega el afiche */
   .head h2 { margin: 0 0 2px; font-size: 24px; line-height: 1.15; }
   footer a { display: inline-block; padding-block: 6px; }   /* enlaces del pie más fáciles de tocar */
   .head .sub { color: var(--text-2); font-size: 12px; }
@@ -277,7 +286,7 @@
   .pick.bad { color: var(--danger); }
   .pick .hint { color: var(--text-2); font-size: 12px; }
   .legend .legMej { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }
-  .mejoresBox { margin-top: 14px; padding: 4px 12px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--zone-a) 45%, transparent); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
+  .mejoresBox { margin-top: 14px; padding: 4px 12px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--zone-a) 45%, transparent); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
   .mejoresBox h3 { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .mejoresBox .tagMejor { margin-left: 0; vertical-align: 0; }
   .vacios h3 { font-size: 15px; margin: 14px 0 6px; font-weight: 600; }
@@ -411,7 +420,13 @@
     .rank { grid-area: r; } .c-h { grid-area: h; } .c-i { grid-area: i; } .c-z { grid-area: z; justify-content: flex-end; }
     .c-l { grid-area: l; text-align: left; font-size: 12px; } .c-m { grid-area: m; } .c-go { grid-area: go; align-self: end; }
     .ibar { display: none; }
+    .deN { display: inline; } .dyn.simple .c-z > .mut { display: none; }   /* Life: "107 libres de 177" en un mismo renglón */
   }
+  .deN { display: none; }
+  /* una palabra larguísima sin espacios (dato raro de un cine) se corta dentro de su caja en vez de ensanchar la página */
+  #out, #salaBody, .panel, dialog { overflow-wrap: break-word; }
+  .head > div, .head .sub, .gh, .gh h3, .gh > span, .qv > div, .qv .sub, .qvNom, .c-h, .c-h small, .c-i, .pasos li, .pasos b, .vacios li, .stats > div, .salaSub, .pick, .aviso > div, .common, .best { min-width: 0; overflow-wrap: anywhere; }
+  .rn { max-width: 5ch; overflow: hidden; }
   .dates { margin-top: 12px; }
   .dtxt { display: block; font-size: 12px; color: var(--text-2); margin-top: 4px; min-height: 1.2em; text-transform: none; letter-spacing: 0; }
   .dates > div { flex: 1 1 0; min-width: 0; }
@@ -447,8 +462,8 @@
     header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 6px; padding: 10px 12px; }
     header h1 { font-size: 15px; flex: 1 1 auto; min-width: 0; }
     header .ver { display: none; }
-    header .ghost { min-height: 38px; padding: 6px 9px; font-size: 13px; flex: none; }
-    header .ghost.round { width: 38px; height: 38px; min-height: 38px; padding: 0; }
+    header .ghost { min-height: 44px; padding: 6px 9px; font-size: 13px; flex: none; }
+    header .ghost.round { width: 40px; height: 44px; min-height: 44px; padding: 0; }
     #openTour { order: 1; } #tema { order: 2; } #openWiz { order: 3; } #reload { order: 4; } #openExt, #instalar { order: 5; }
     #reload .btxt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     header .meta { order: 10; flex-basis: 100%; margin: 0; font-size: 11px; }
@@ -474,6 +489,10 @@
     .chip, .quick button, .seg button, .tabs button, .link, #openTour, .stepper button, .wstep button, .ghost, .head a { min-height: 44px; }
     .stepper button, #openTour { min-width: 44px; }
     #pagoSel { min-height: 44px; }
+    /* también campos, casillas y botones chicos: con el dedo, todo lo que se toca mide al menos 44 px */
+    input[type=search], select, input[type=date], input[type=number], .btn2, .wchip, .tourHint, .peBtns .primary { min-height: 44px; }
+    label.opt, label.onlyIdeal { min-height: 44px; display: flex; align-items: center; }
+    .peBtns a, .notas a { min-height: 44px; display: inline-flex; align-items: center; }
   }
   .wcuenta { margin: 0 0 12px; min-height: 1.4em; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 4px 0; } .wcuenta .err { color: var(--danger); }
   .seg.cadena { display: flex; margin-bottom: 12px; } .seg.cadena button { flex: 1; }
@@ -481,7 +500,7 @@
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
   #tour { position: fixed; inset: 0; z-index: 50; }
   .tourShade { position: absolute; inset: 0; }
-  .tourHole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.74); outline: 2px solid var(--pink-text); outline-offset: 2px; transition: all .3s ease-out; pointer-events: none; }
+  .tourHole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.74); outline: 2px solid var(--pink-text); outline-offset: 2px; transition: top .3s ease-out, left .3s ease-out, width .3s ease-out, height .3s ease-out; pointer-events: none; }
   .tourTip { position: fixed; width: min(360px, calc(100vw - 28px)); background: var(--card); border: 1px solid var(--pink-text); border-radius: 12px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: left .3s ease-out, top .3s ease-out; }
   .tourTip:focus { outline: none; }
   .tourTop { display: flex; justify-content: space-between; align-items: center; margin: -4px -8px 2px 0; }
@@ -599,7 +618,8 @@
 
   @media (max-width: 860px) {
     main { grid-template-columns: 1fr; padding: 12px; gap: 12px; }
-    .movies { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; }
+    .movies { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; max-height: none; overflow-x: auto; overflow-y: hidden; padding-bottom: 6px; min-height: 199px; }   /* alto reservado: los filtros no saltan cuando llegan los afiches */
+    .movies:has(> .hint) { align-content: center; }
   }
   @media (max-height: 500px) {
     .wizTop { padding: 6px 12px; } .wizHead { padding: 6px 16px 2px; } .wizHead h2 { font-size: 20px; margin: 0 0 4px; }
@@ -610,6 +630,7 @@
   body.esLife { --danger: #ff7a7a; --warn: #ffd27a; }
   body.esGrupo { --danger: #ff9f6b; --warn: #f5d04a; }
   body.esLife :focus-visible, body.esLife .seg button:focus-visible { outline-color: var(--pink-text); }
+  body.esLife :is(.stepper, .wstep) button:focus-visible { outline-color: var(--on-pink); }   /* anillo oscuro sobre el botón dorado (el dorado claro no se veía) */
   body.esLife .primary:focus-visible, body.esLife .mkBtn:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 3px; box-shadow: 0 0 0 2px var(--on-pink); }
   .head h2, .chip, .wmv .t, .mv .t, #sala, #sala * { overflow-wrap: anywhere; min-width: 0; }
   .wmv .cs { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; white-space: normal; }
@@ -661,10 +682,10 @@
   html[data-tema=claro] { color-scheme: light; }
   html[data-tema=claro] body {
     --pink: #d10073; --pink-text: #a8005c; --pink-tint: #fbe4ef; --on-pink: #ffffff;
-    --bg: #f3f3f6; --card: #ffffff; --field: #eeeef2; --border: #d3d3da; --border-2: #bdbdc6;
-    --text: #1c1c21; --text-2: #55555f; --placeholder: #707079; --danger: #c62828; --chrome: #ffffff;
+    --bg: #f3f3f6; --card: #ffffff; --field: #eeeef2; --border: #d3d3da; --border-2: #bdbdc6; --field-line: #80808a;
+    --text: #1c1c21; --text-2: #55555f; --placeholder: #66666f; --danger: #c62828; --chrome: #ffffff;
     --good: #146c3d; --warn: #8f5a00;
-    --zone-a: #1f9d63; --seat-free: #74747e; --seat-taken-line: #a4a4ad; --seat-taken: #e6e6eb; --seat-wheel: #2f5fe0; --seat-comp: #c98a12;
+    --zone-a: #1f9d63; --seat-free: #74747e; --seat-taken-line: #888892; --seat-taken: #e6e6eb; --seat-wheel: #2f5fe0; --seat-comp: #b07608;   /* ocupado y acompañante: ≥3:1 sobre blanco */
     --strong: #000000; --poster: #e3e3e8; --track: #dedee4; --line: #e6e6eb; --ok-check: #146c3d;
     --zone-a-text: #0f6e43;   /* verde para textos (≥5:1 sobre blanco y los tonos de la cadena) */
   }
@@ -672,6 +693,9 @@
   html[data-tema=claro] body.esGrupo { --pink: #d9043d; --pink-text: #b0002f; --pink-tint: #fde2e8; --on-pink: #ffffff; --bg: #f4f3f4; --card: #ffffff; --field: #efedef; --chrome: #ffffff; --danger: #b3261e; --warn: #8f5a00; }
   html[data-tema=claro] .yUY { -webkit-text-stroke: .6px rgba(0,56,168,.55); }
   html[data-tema=claro] .rank.top { background: var(--zone-a-text); color: #ffffff; }
+  html[data-tema=claro] .ibar i { background: var(--zone-a-text); }   /* barra de ideales: ≥3:1 sobre su riel */
+  /* Life en claro: la raya dorada de la pestaña elegida casi no se veía (1,9:1); con el dorado oscuro da 5,6:1 */
+  html[data-tema=claro] body.esLife :is(.tabs button[aria-selected=true], .seg button[aria-pressed=true]) { box-shadow: inset 0 -3px 0 var(--pink-text); }
   html[data-tema=claro] dialog::backdrop { background: rgba(20,20,30,.45); }
   html[data-tema=claro] .tourHole { box-shadow: 0 0 0 9999px rgba(20,20,30,.55); }
   #tema { font-size: 16px; }
@@ -710,7 +734,7 @@
       <span class="lbl sr" id="mvTitle">Películas</span>
       <input type="search" id="filter" placeholder="Buscar película…" aria-label="Buscar película">
       <button type="button" class="btn2 queVer" id="queVer">¿Qué hay para ver?</button>
-      <div class="movies" id="movies" role="group" aria-labelledby="mvTitle"></div>
+      <div class="movies" id="movies" role="group" aria-labelledby="mvTitle"><p class="hint" role="status">Cargando cartelera…</p></div>
     </section>
 
     <!-- filtros en 3 pasos (pestañas con Anterior / Siguiente): Sala y Pago se habilitan después de buscar,
@@ -948,30 +972,31 @@
   // Mapa de la sala (respuesta de checkout/seats/get) -> conteo, grilla y zonas.
   // Celdas: f libre, o ocupado, w silla de ruedas libre, c acompañante libre, ' ' pasillo.
   function resumenSala(j) {
-    const areas = (j.areaLayout || []).flat();
+    const areas = (Array.isArray(j?.areaLayout) ? j.areaLayout : []).flat().filter(Boolean);
     let total = 0, libres = 0, ocupados = 0, silla = 0, acomp = 0;
     const filas = [];
-    for (const a of areas) for (const r of a.rows || []) {
+    for (const a of areas) for (const r of (Array.isArray(a?.rows) ? a.rows : [])) {
       const cells = [], ids = []; let run = 0, best = 0;
-      for (const s of r.seats || []) {
-        if (s.blankSpace) { cells.push(' '); ids.push(''); run = 0; continue; }
+      for (const s of (Array.isArray(r?.seats) ? r.seats : [])) {
+        if (!s || s.blankSpace) { cells.push(' '); ids.push(''); run = 0; continue; }   // un asiento roto (null) cuenta como pasillo
         total++;
         const c = s.status !== 0 ? 'o' : s.originalStatus === 'Special' ? 'w' : s.originalStatus === 'Companion' ? 'c' : 'f';
         if (c === 'f') { libres++; best = Math.max(best, ++run); }
         else { run = 0; if (c === 'w') silla++; else if (c === 'c') acomp++; else ocupados++; }
         cells.push(c); ids.push(s.id != null ? String(s.id) : String(cells.length));
       }
-      if (cells.some((c) => c !== ' ')) filas.push({ nombre: r.physicalName || '', cells, ids, best });
+      if (cells.some((c) => c !== ' ')) filas.push({ nombre: String(r.physicalName ?? ''), cells, ids, best });
     }
 
-    return zonificar({ total, libres, ocupados, silla, acomp, filas, sala: areas[0]?.description || '', ventaWeb: !(j.webSaleDisabled === true || j.webSaleDisabled === 'true') });
+    return zonificar({ total, libres, ocupados, silla, acomp, filas, sala: String(areas[0]?.description ?? ''), ventaWeb: !(j.webSaleDisabled === true || j.webSaleDisabled === 'true') });
   }
 
   // Grupocine: convierte su mapa (State 0 pasillo, 1 libre, 2 ocupado, 3 reservado, 4 no disponible)
   // al formato de Movie y usa el mismo resumen (zonas, bloques, sillas)
   function resumenGrupo(d) {
-    const rows = d?.asientos?.Res?.MapInfo?.rows || [], esp = new Map();
-    for (const a of d?.funcion?.sala?.asientos || []) {
+    const lista = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);   // una fila o un asiento roto (null) se saltea, no tira la sala
+    const rows = lista(d?.asientos?.Res?.MapInfo?.rows), esp = new Map(), num = (x) => String(x.Number ?? '').trim();
+    for (const a of lista(d?.funcion?.sala?.asientos)) {
       const t = String(a.tipo ?? '').toLowerCase();
       esp.set(`${a.fila}-${a.numero}`, t === '2' || /acomp/.test(t) ? 'Companion' : t === '1' || /movil|reduc|silla|rueda/.test(t) ? 'Special' : '');   // fila = n.º de fila, numero = columna (como su web)
     }
@@ -979,18 +1004,21 @@
     return resumenSala({ areaLayout: [[{
       description: d?.funcion?.sala?.nombre ? 'Sala ' + d.funcion.sala.nombre : '',
       rows: rows.map((r, ri) => ({
-        physicalName: ((r.seats || []).find((x) => String(x.Number || '').trim())?.Number || '').trim().replace(/\d+$/, '').trim() || String(r.Id ?? ri + 1),   // "A10" → A; "   1" (sin letra) → número de fila
-        seats: (r.seats || []).map((x, ci) => (!Number(x.State) || !String(x.Number || '').trim()) ? { blankSpace: true }
-          : { id: nro(x.Number) || String(ci + 1), status: Number(x.State) === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
+        physicalName: num(lista(r.seats).find(num) || {}).replace(/\d+$/, '').trim() || String(r.Id ?? ri + 1),   // "A10" → A; "   1" (sin letra) → número de fila
+        seats: (Array.isArray(r.seats) ? r.seats : []).map((x, ci) => (!x || !Number(x.State) || !num(x)) ? { blankSpace: true }
+          : { id: nro(num(x)) || String(ci + 1), status: Number(x.State) === 1 ? 0 : 1, originalStatus: esp.get(`${ri + 1}-${ci + 1}`) || 'Empty' })
       }))
     }]] });
   }
 
   // Life: /api/seat/schedule/{id} → mismo formato que Movie. Su web dibuja la fila 1 junto a la pantalla y las
   // columnas al revés (la columna 1 queda a la derecha); los asientos UNAVAILABLE no se dibujan (son pasillo).
+  const TOPE_LIFE = 120;
   function resumenLife(d) {
-    const seats = (Array.isArray(d?.data?.seats) ? d.data.seats : []).filter((x) => x && x.status !== 'UNAVAILABLE' && Number.isFinite(Number(x.column)) && Number.isFinite(Number(x.rowNumber)));
-    const cols = Math.max(Number(d?.data?.columns) || 0, ...seats.map((x) => Number(x.column)));
+    // una sala real no pasa de unas decenas de filas y columnas: un número disparatado (400.000 columnas) colgaba la pestaña
+    const enSala = (n) => Number.isInteger(Number(n)) && Number(n) >= 0 && Number(n) <= TOPE_LIFE;
+    const seats = (Array.isArray(d?.data?.seats) ? d.data.seats : []).slice(0, TOPE_LIFE * TOPE_LIFE).filter((x) => x && x.status !== 'UNAVAILABLE' && enSala(x.column) && enSala(x.rowNumber));
+    const cols = seats.reduce((m, x) => Math.max(m, Number(x.column)), enSala(d?.data?.columns) ? Number(d.data.columns) : 0);
     const porFila = new Map();
     for (const x of seats) { const f = Number(x.rowNumber); if (!porFila.has(f)) porFila.set(f, new Map()); porFila.get(f).set(Number(x.column), x); }
     return resumenSala({ areaLayout: [[{
@@ -1025,8 +1053,15 @@
     const { total, libres, ocupados, silla, acomp, sala, ventaWeb } = r;
     return { total, libres, ocupados, silla, acomp, sala, ventaWeb, filas: r.filas.map((f) => ({ nombre: f.nombre, c: f.cells.join(''), ids: f.ids, best: f.best })) };
   }
+  // Lo guardado puede venir roto o cambiado por otra página del mismo sitio: se rearma campo por campo
+  // (números como números, textos como textos, casillas solo f o w c o pasillo) y nunca se copia tal cual.
   function rehidratar(x) {
-    return zonificar({ ...x, filas: x.filas.map((f) => ({ nombre: f.nombre, cells: [...f.c], ids: f.ids, best: f.best })) });
+    const n = (v) => Math.max(0, Math.floor(Number(v)) || 0);
+    return zonificar({ total: n(x.total), libres: n(x.libres), ocupados: n(x.ocupados), silla: n(x.silla), acomp: n(x.acomp), sala: String(x.sala ?? ''), ventaWeb: x.ventaWeb !== false,
+      filas: x.filas.map((f) => {
+        const cells = [...String(f.c)].map((c) => ('fowc'.includes(c) ? c : ' '));
+        return { nombre: String(f.nombre ?? ''), cells, ids: cells.map((_, k) => String((Array.isArray(f.ids) ? f.ids[k] : '') ?? '')), best: n(f.best) };
+      }) });
   }
 
   // asientos juntos para "qty" personas: mejor bloque y cuántas filas lo tienen
@@ -1114,13 +1149,20 @@
   // entrePestanas: candado compartido con las otras pestañas o la app abiertas (Web Locks), para que
   // tampoco entre ellas haya dos compras a la vez. Sin él, la cola vale solo para esta pestaña.
   const LIBERA_MOVIE = 15 * 60e3;
+  // Movie contesta { resultCode: 0 } cuando cancela (también si esa compra ya no existía). Una respuesta vacía o con error no es una cancelación.
+  const cancelo = (r) => !!r && typeof r === 'object' && !(r.resultCode != null && r.resultCode !== 0) && r.success !== false && !r.error;
   function crearLectorMovie({ post, api, uuid, sleep, client, entrePestanas = (fn) => fn(), compartida = { leer: () => null, guardar() {} }, ahora = Date.now }) {
-    // compartida: la compra que ninguna pestaña pudo cancelar, a la vista de todas. Quien la vea la cancela antes de abrir otra.
+    // compartida: la compra abierta (o la que nadie pudo cancelar), a la vista de todas las pestañas. Se anota AL ABRIRLA:
+    // si la pestaña se cierra o se cuelga con la compra abierta, la que sigue la ve y la cancela antes de abrir otra.
     let abierta = null, abiertaAt = 0, candado = Promise.resolve();
-    const enCola = (fn) => { const turno = () => entrePestanas(fn); const p = candado.then(turno, turno); candado = p.catch(() => {}); return p; };
+    // si el candado entre pestañas no anda (navegador que lo rechaza), la lectura sigue con la cola de esta pestaña
+    const enCola = (fn) => { const turno = () => { let entro = false; return Promise.resolve().then(() => entrePestanas(() => { entro = true; return fn(); })).catch((e) => { if (entro) throw e; return fn(); }); }; const p = candado.then(turno, turno); candado = p.catch(() => {}); return p; };
     async function cancelar(id) {
       for (let i = 0; i < 3; i++) {
-        try { await post('checkout/order/cancel/promo', { userSessionId: id, ...client, specialUserSessionId: uuid() }); if (abierta === id) abierta = null; if (compartida.leer() === id) compartida.guardar(null); return true; }
+        try {
+          if (!cancelo(await post('checkout/order/cancel/promo', { userSessionId: id, ...client, specialUserSessionId: uuid() }))) throw new Error('Movie no confirmó la cancelación');
+          if (abierta === id) abierta = null; if (compartida.leer() === id) compartida.guardar(null); return true;
+        }
         catch { await sleep(600 * (i + 1)); }
       }
       if (id === abierta && compartida.leer() !== id) compartida.guardar(id);   // reintentar no le renueva la hora
@@ -1133,7 +1175,7 @@
       if (!show.normal) throw new Error('esta función no tiene entrada normal');
       if (!(await sinPendiente())) throw new Error('frené por una compra sin cancelar');
       const t = show.normal, id = uuid();
-      abierta = id; abiertaAt = ahora();
+      abierta = id; abiertaAt = ahora(); compartida.guardar(id);   // a la vista de las otras pestañas desde antes de abrirla
       try {
         try {
           await post('checkout/tickets/add', {
@@ -1151,6 +1193,27 @@
       }
     }
     return { enCola, leer, cancelar, sinPendiente, pendiente };
+  }
+
+  // Candado entre pestañas para navegadores sin Web Locks (iPhone con iOS 15.3 o anterior): se anota quién lee en lo
+  // guardado del navegador. Es aproximado (dos pestañas pueden mirar en el mismo instante), por eso después de anotarse
+  // espera un momento y vuelve a mirar. Un candado de una pestaña que murió vence solo. Si el navegador no deja guardar,
+  // no hay cómo coordinar: vale la cola de esta pestaña. guardado: { leer() → { yo, at } | null, guardar(v) }
+  const VENCE_CANDADO = 90e3;
+  function candadoGuardado({ guardado, sleep, yo, ahora = Date.now, azar = Math.random }) {
+    const mio = () => guardado.leer()?.yo === yo;
+    return async (fn) => {
+      for (;;) {
+        const c = guardado.leer();
+        if (!c || c.yo === yo || !(ahora() - c.at < VENCE_CANDADO) || c.at > ahora()) {
+          guardado.guardar({ yo, at: ahora() });
+          if (!guardado.leer()) break;   // no se puede guardar: sin candado
+          await sleep(60 + Math.floor(azar() * 120));
+          if (mio()) break;
+        } else await sleep(400);
+      }
+      try { return await fn(); } finally { if (mio()) guardado.guardar(null); }
+    };
   }
 
   // "¿Qué hay para ver?": cuándo empieza una función (ms) y si entra en el día, complejo y horario pedidos.
@@ -1238,22 +1301,26 @@
 
   // Próximos estrenos: solo los que tienen fecha y todavía no llegaron, del más cercano al más lejano y sin repetir.
   // estreno y hoy en 'aaaa-mm-dd'
+  // 'aaaa-mm-dd' de un día que existe (no "2026-99-99" ni 30 de febrero)
+  const fechaReal = (v) => { const [, y, m, d] = (typeof v === 'string' ? v : '').match(/^(\d{4})-(\d{2})-(\d{2})$/) || []; if (!y) return false; const f = new Date(Date.UTC(+y, +m - 1, +d)); return f.getUTCFullYear() === +y && f.getUTCMonth() === +m - 1 && f.getUTCDate() === +d; };
   function ordenarEstrenos(lista, hoy) {
     const vistos = new Set();
     return lista.filter((m) => {
       const k = claveTitulo(m.title);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(m.estreno || '') || m.estreno <= hoy || vistos.has(k)) return false;
+      if (!fechaReal(m.estreno) || m.estreno <= hoy || vistos.has(k)) return false;
       vistos.add(k); return true;
     }).sort((a, b) => a.estreno.localeCompare(b.estreno) || a.title.localeCompare(b.title, 'es'));
   }
 
-  root.MovieCore = { ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  // navegadores viejos (iPhone con iOS 15, Chrome anterior a 103) no traen AbortSignal.timeout: sin esto la página quedaba en "Cargando cartelera…"
+  if (!AbortSignal.timeout) AbortSignal.timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException('Tiempo agotado', 'TimeoutError')), ms); return c.signal; };
+  const { candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1262,36 +1329,48 @@
   const LIFE_SITE = 'https://www.lifecinemas.com.uy';
   const LIFE_PROXY = 'https://life-buscador.aukan3d.workers.dev';   // intermediario propio en Cloudflare (código en intermediario-life/worker.js)
   const PAGO_LIFE = 'Cualquier forma de pago';
-  const cadena = () => ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie';
+  // la cadena elegida vive en esta pestaña: lo guardado solo decide con cuál se entra. Así otra pestaña abierta en otro
+  // cine no cambia esta, y con el guardado del navegador bloqueado igual se puede cambiar de cine.
+  let cadenaAhora = null;
+  const cadena = () => (cadenaAhora ??= ({ life: 'life', grupo: 'grupo' })[ls.get('cadena', 'movie')] || 'movie');
+  // lo guardado vale si es reciente y su hora no está en el futuro (un dato cambiado a mano no queda fijo para siempre)
+  const reciente = (at, ms) => typeof at === 'number' && at <= Date.now() && Date.now() - at < ms;
   const K = (k) => k + ({ life: 'Life', grupo: 'Grupo' }[cadena()] || '');   // cada cadena recuerda lo suyo
-  const lifeUrl = () => LIFE_PROXY;
   const LIFE_A_LA_VEZ = 3;   // los mapas de Life pasan todos por el mismo intermediario: de a pocos para que Life no lo frene
   let lifeSinMapa = 0;   // funciones seguidas sin mapa
+  let lifeFallas = 0, lifeFreno = 0;   // errores seguidos al leer mapas; hasta cuándo no se le piden más (30 s)
   let lifeMapa = true;   // pasa a false si el intermediario todavía no permite leer mapas: Life sigue con libres y totales
   const NOMBRE = { movie: 'Movie', life: 'Life', grupo: 'Grupocine' };
   const nombreCad = () => NOMBRE[cadena()];
   const corto = (n) => String(n).replace(/^(Movie|Life|Grupocine) /, '');   // "Movie Portones" → "Portones"
   const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
   // errores técnicos → texto para personas
-  const msgErr = (e) => { const m = String(e?.message || e || ''); return e?.name === 'TimeoutError' || /timed? ?out/i.test(m) ? 'no respondió a tiempo' : e?.name === 'SyntaxError' || /JSON|Unexpected token/i.test(m) ? 'respondió algo que no entiendo' : /^HTTP \d+/.test(m) ? m : /fetch|network/i.test(m) ? 'sin conexión' : !m || /[A-Za-z]+Error|is not|undefined|null|function|reading/.test(m) ? 'error inesperado' : m; };
+  // errores técnicos → texto para personas. Solo se muestran los textos escritos acá: nunca el error crudo del navegador ni lo que mande el servidor.
+  const msgErr = (e) => {
+    const m = String(e?.message || ''), http = Number((m.match(/^HTTP (\d+)/) || [])[1]);
+    if (e?.name === 'TimeoutError' || e?.name === 'AbortError' || /timed? ?out/i.test(m)) return 'no respondió a tiempo';
+    if (http) return http === 429 ? 'está recibiendo demasiadas consultas' : http >= 500 ? 'el cine está con problemas' : 'el cine rechazó la consulta';
+    if (e?.name === 'SyntaxError') return 'respondió algo que no entiendo';
+    if (e?.name === 'TypeError' && /fetch|network|load/i.test(m)) return navigator.onLine === false ? 'sin conexión a internet' : 'no pude conectar con el cine';
+    return e?.name === 'Error' && m ? m : 'error inesperado';
+  };
   let lifeCache = null;
   async function lifeDatos(forzar = false) {
     if (!forzar && !lifeCache) try {   // lo guardado en el navegador, si es reciente
       const g = JSON.parse(localStorage.getItem('movieDD.lifeCartelera') || 'null');
-      if (g && Date.now() - g.at < 120e3 && Array.isArray(g.movies) && Array.isArray(g.complejos)) lifeCache = { at: g.at, movies: g.movies, complejos: new Map(g.complejos) };
+      if (g && reciente(g.at, 120e3) && Array.isArray(g.movies) && Array.isArray(g.complejos)) lifeCache = { at: g.at, movies: g.movies.filter((m) => m && typeof m.name === 'string' && m.name.trim()), complejos: new Map(g.complejos.filter((c) => Array.isArray(c) && c.length === 2)) };
     } catch {}
-    if (!forzar && lifeCache && Date.now() - lifeCache.at < 120e3) return lifeCache;
+    if (!forzar && lifeCache && reciente(lifeCache.at, 120e3)) return lifeCache;
     if (lifeEnVuelo) return lifeEnVuelo;
     lifeEnVuelo = lifeTraer().finally(() => { lifeEnVuelo = null; });
     return lifeEnVuelo;
   }
   let lifeEnVuelo = null;
   async function lifeTraer() {
-    const base = lifeUrl();
     const get = async (path) => {
       for (let i = 0; ; i++) {
         try {
-          const r = await fetch(base + path, { signal: AbortSignal.timeout(8000) });
+          const r = await fetch(LIFE_PROXY + path, { signal: AbortSignal.timeout(8000) });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const j = await r.json();
           if (!j.success || !Array.isArray(j.data)) throw new Error('Life respondió con error');
@@ -1319,11 +1398,21 @@
   const slugLife = (n) => String(n ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim().replace(/\s+/g, '-');
   const fmtLife = (t) => { t = typeof t === 'string' ? t : ''; const vip = /\bvip\b/i.test(t); return (t.replace(/\bvip\b/i, '').replace(/subtitulad[ao]/i, 'Sub').replace(/español|castellano|doblad[ao]/i, 'Esp').replace(/\s+/g, ' ').trim() + (vip ? ' VIP' : '')).trim(); };   // "VIP 2D Subtitulada" → "2D Sub VIP" (como Movie)
   const TZ = 'America/Montevideo';
-  const partes = (ms) => Object.fromEntries(new Intl.DateTimeFormat('es-UY', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
-  const mesNum = (ms) => new Intl.DateTimeFormat('es-UY', { timeZone: TZ, month: '2-digit' }).format(new Date(ms));
+  // un solo formateador de cada tipo: crear uno por función trababa la página con carteleras grandes
+  const fmtPartes = new Intl.DateTimeFormat('es-UY', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const fmtMes = new Intl.DateTimeFormat('es-UY', { timeZone: TZ, month: '2-digit' });
+  const fmtDiaUy = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  const partes = (ms) => Object.fromEntries(fmtPartes.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+  const mesNum = (ms) => fmtMes.format(new Date(ms));
+  // "hoy" es el día de Uruguay, no el del aparato: alguien de viaje (o con la hora mal puesta) ve la misma semana que el cine
+  const diaUyDe = (ms) => fmtDiaUy.format(new Date(ms));          // 'aaaa-mm-dd' en Uruguay
+  const hoyIso = () => diaUyDe(Date.now());
+  const hoyUy = () => { const [y, m, d] = hoyIso().split('-').map(Number); return new Date(y, m - 1, d, 12); };   // mediodía de ese día, para sumar días
+  const FECHA_POSIBLE = (ms) => Number.isFinite(ms) && ms > 1e12 && ms < 4e12;   // entre 2001 y 2096: lo demás es un dato roto
   function showLife(sc, L) {
+    if (!sc || typeof sc !== 'object') return null;   // una función rota no arrastra a las demás
     const ms = Number(sc.startDate);
-    if (!Number.isFinite(ms) || ms < 1e12) return null;   // fecha rara (texto o en segundos): se descarta
+    if (!FECHA_POSIBLE(ms)) return null;   // fecha rara (texto, en segundos o fuera de rango): se descarta esa función sola
     const p = partes(ms), tot = Math.max(0, Number(sc.totalSeats) || 0), vend = Math.max(0, Number(sc.soldSeats) || 0);
     return {
       cinemaId: sc.complexId, cinema: L.complejos.get(sc.complexId) || 'Life',
@@ -1354,11 +1443,13 @@
     if (grupoCache) return;
     try {
       const g = JSON.parse(localStorage.getItem('movieDD.grupoCartelera') || 'null');
-      if (g && Date.now() - g.at < FRESCO && Array.isArray(g.pelis) && Array.isArray(g.complejos) && Array.isArray(g.funcs))
-        grupoCache = { at: g.at, pelis: g.pelis, complejos: new Map(g.complejos), funcs: new Map(g.funcs), fallas: 0 };
+      const par = (x) => Array.isArray(x) && x.length === 2;
+      if (g && reciente(g.at, FRESCO) && Array.isArray(g.pelis) && Array.isArray(g.complejos) && Array.isArray(g.funcs))
+        grupoCache = { at: g.at, pelis: g.pelis.filter((pe) => pe && pe.id != null && typeof pe.nombre === 'string' && pe.nombre.trim()), complejos: new Map(g.complejos.filter(par)),
+          funcs: new Map(g.funcs.filter((x) => par(x) && Array.isArray(x[1])).map(([k, v]) => [k, v.filter(Boolean)])), fallas: 0 };
     } catch {}
   }
-  const grupoListo = () => { grupoRestaurar(); return !!grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < FRESCO; };
+  const grupoListo = () => { grupoRestaurar(); return !!grupoCache && !grupoCache.fallas && reciente(grupoCache.at, FRESCO); };
   // Actualizar: se olvida todo lo guardado, así la búsqueda que sigue pide las funciones de nuevo
   function grupoOlvidar() {
     grupoCache = null; grupoBaseCache = null; grupoPorPeli.clear(); estrenosCache.delete('grupo');
@@ -1386,8 +1477,9 @@
     if (c && Date.now() - c.at < FRESCO) return c.funcs;
     const B = await grupoBase(), funcs = [], cxs = [...B.complejos.keys()];
     const res = await pool(cxs, async (cx) => {
-      const d = await grupoGet(`/api/peliculas/${encodeURIComponent(id)}?complejo=${cx}`);
-      for (const f of Array.isArray(d?.funciones) ? d.funciones : []) if (f) funcs.push(f);
+      const d = await grupoGet(`/api/peliculas/${encodeURIComponent(id)}?complejo=${encodeURIComponent(cx)}`);
+      if (!d || typeof d !== 'object') throw new Error('Grupocine respondió con error');   // una respuesta vacía no es "sin funciones"
+      for (const f of Array.isArray(d.funciones) ? d.funciones : []) if (f) funcs.push(f);
       return true;
     });
     if (res.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
@@ -1410,14 +1502,15 @@
     const todos = previo?.pares || pelis.flatMap((pe) => [...complejos.keys()].map((c) => ({ pe, c, cine: complejos.get(c), ok: false })));
     const pares = todos.filter((p) => !p.ok);
     const res = await pool(pares, async (par) => {
-      const { pe, c } = par, d = await grupoGet(`/api/peliculas/${pe.id}?complejo=${c}`);
-      for (const f of Array.isArray(d?.funciones) ? d.funciones : []) { if (!f) continue; const k = String(pe.id); if (!funcs.has(k)) funcs.set(k, []); funcs.get(k).push(f); }
+      const { pe, c } = par, d = await grupoGet(`/api/peliculas/${encodeURIComponent(pe.id)}?complejo=${encodeURIComponent(c)}`);
+      if (!d || typeof d !== 'object') throw new Error('Grupocine respondió con error');
+      for (const f of Array.isArray(d.funciones) ? d.funciones : []) { if (!f) continue; const k = String(pe.id); if (!funcs.has(k)) funcs.set(k, []); funcs.get(k).push(f); }
       return (par.ok = true);
     }, onStep);
     if (!previo && pares.length && res.every((x) => x === null)) throw new Error('Grupocine no respondió');
     grupoCache = { at: previo?.at || Date.now(), pelis, complejos, funcs, pares: todos, fallas: res.filter((x) => x === null).length };
     if (!grupoCache.fallas) try {
-      const P = ['id', 'nombre', 'imagen_web', 'slug', 'por_estrenarse', 'especial', 'genero', 'calificacion', 'duracion', 'director', 'descripcion'];
+      const P = ['id', 'nombre', 'imagen_web', 'slug', 'por_estrenarse', 'especial', 'genero', 'calificacion', 'duracion', 'director', 'descripcion', 'fecha_estreno'];
       const F = (f) => ({ id: f.id, fecha: f.fecha, complejo_id: f.complejo_id, formato: { descripcion: f.formato?.descripcion }, tipos_de_entrada: (f.tipos_de_entrada || []).map((t) => ({ promocion_descripcion: t?.promocion_descripcion, cantidad_maxima: t?.cantidad_maxima, cantidad_minima: t?.cantidad_minima })) });
       localStorage.setItem('movieDD.grupoCartelera', JSON.stringify({ at: grupoCache.at, pelis: pelis.map((p) => Object.fromEntries(P.map((k) => [k, p[k]]))), complejos: [...complejos], funcs: [...funcs].map(([k, v]) => [k, v.map(F)]) }));
     } catch {}
@@ -1427,6 +1520,7 @@
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   // la "fecha" de Grupocine viene con Z pero es la hora local de Uruguay (coincide con su descripción)
   function showGrupo(f, G) {
+    if (!f || typeof f !== 'object') return null;   // una función rota no arrastra a las demás
     const [, y, mo, d, h, mi] = String(f.fecha).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/) || [];
     if (!y || +mo < 1 || +mo > 12) return null;
     const dia = new Date(Date.UTC(+y, +mo - 1, +d)).getUTCDay();
@@ -1441,7 +1535,9 @@
   }
   // la misma forma de pago dos veces: queda una (la de tope más alto)
   const unicos = (ps) => { const m = new Map(); for (const p of ps) { const k = p.name.toLowerCase(), o = m.get(k); if (!o) m.set(k, p); else if (o.max && (!p.max || p.max > o.max)) m.set(k, { ...p, name: o.name }); } return [...m.values()]; };
-  const enlacePeli = (m) => m.grupo ? (m.slugGrupo ? `${GRUPO_SITE}/pelicula/${encodeURIComponent(m.slugGrupo)}` : GRUPO_SITE) : m.life ? (m.slugLife ? `${LIFE_SITE}/pelicula/${encodeURIComponent(m.slugLife)}` : LIFE_SITE) : m.slug ? `${SITE}/movie/${encodeURIComponent(m.id)}/${encodeURIComponent(m.slug)}` : `${SITE}/home`;
+  // para armar direcciones con textos que vienen de afuera: un texto con "medio emoji" hacía fallar encodeURIComponent y no se dibujaba nada
+  const enUrl = (v) => { try { return encodeURIComponent(String(v ?? '')); } catch { return encodeURIComponent(String(v).replace(/[\ud800-\udfff]/g, '')); } };
+  const enlacePeli = (m) => m.grupo ? (m.slugGrupo ? `${GRUPO_SITE}/pelicula/${enUrl(m.slugGrupo)}` : GRUPO_SITE) : m.life ? (m.slugLife ? `${LIFE_SITE}/pelicula/${enUrl(m.slugLife)}` : LIFE_SITE) : m.slug ? `${SITE}/movie/${enUrl(m.id)}/${enUrl(m.slug)}` : `${SITE}/home`;
   const ideales = (r) => (r.simple ? r.libres : r.zonas.A.libres);   // en Life no hay zonas: cuenta todo lo libre
   const CONCURRENCY = 10;   // medido contra la API de Movie: 10 a la vez es ~25 % más rápido que 6; más no mejora
   const mobile = matchMedia('(max-width: 860px)');
@@ -1491,7 +1587,33 @@
   }
   const salaLife = (x) => ({ st: 'ok', at: new Date(lifeCache?.at || Date.now()), r: { simple: true, ventaWeb: true, libres: x.life.libres, total: x.life.total } });
   const salaAbierta = () => ($('sala').open ? $('sala').dataset.key : '');
-  setInterval(() => { if (scan && !counting && vencerSalas(salaAbierta())) { pausaClic = Date.now() + 400; render(); } }, 30e3);
+  // Con la página abierta, cada 30 s (y al volver a la pestaña): se van los asientos vencidos y las funciones que ya
+  // empezaron, y si pasó la medianoche se corre todo al día nuevo ("Hoy", los 7 días, "Faltan N días").
+  let diaVisto = hoyIso();
+  function ponerAlDia() {
+    if (counting || ocupado) return;
+    const dia = hoyIso(), cambioDia = dia !== diaVisto;
+    diaVisto = dia;
+    if (cambioDia) {
+      if ($('hasta').value && $('hasta').value < dia) { $('desde').value = ''; $('hasta').value = ''; }   // un rango que ya pasó no sirve
+      else if ($('desde').value && $('desde').value < dia) $('desde').value = dia;
+      ls.set('rango', { desde: $('desde').value, hasta: $('hasta').value });
+      if (explora) return pintarExplora();
+      if (estrenos) return renderMovies();
+      if (!scan) { limitarFechas([]); return marcarAtajo(); }
+      const shows = recortarSemana(scan.shows);
+      scan.shows = shows; scan.semana = shows.semana;
+      limitarFechas(shows); pintarAvisoSemana(shows.semana);
+    }
+    if (!scan) return;
+    const abierta = salaAbierta(), vivas = scan.shows.filter((x) => !(msFuncion(x) < Date.now() - 600e3) || x.cinemaId + '-' + x.session === abierta);
+    const empezaron = vivas.length !== scan.shows.length;
+    if (empezaron) scan.shows = vivas;
+    if (cambioDia || empezaron) showsByKey = new Map(scan.shows.map((x) => [x.cinemaId + '-' + x.session, x]));
+    if (vencerSalas(abierta) || cambioDia || empezaron) { pausaClic = Date.now() + 400; render(); }
+  }
+  setInterval(ponerAlDia, 30e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); });
   let showsByKey = new Map();
   let visibleKeys = [];
   let pasoActual = 'cuando';   // pestaña del panel de filtros: cuando, sala o pago
@@ -1509,12 +1631,13 @@
   function filasEnteras() {
     const g = $('movies'), mv = g.querySelector('.mv');
     const bajado = panelIzq.scrollTop;
-    panelIzq.classList.remove('corto');
+    panelIzq.classList.remove('corto'); $('filter').placeholder = 'Buscar película…';
     g.style.removeProperty('max-height');
     if (mobile.matches || !mv) return;
     const fila = mv.offsetHeight + 8, lugar = g.clientHeight - 4 + 8;   // 8 = separación entre filas, 4 = relleno
     if (lugar < fila) {   // no entra ni una fila: se muestra una entera, más baja, y el panel se desplaza (antes los afiches tapaban los filtros)
       panelIzq.classList.add('corto'); g.style.maxHeight = (mv.offsetHeight + 4) + 'px'; panelIzq.scrollTop = bajado;
+      $('filter').placeholder = 'Buscar…';   // comparte renglón con "¿Qué hay para ver?": el texto de ayuda largo no entra
       return;
     }
     const filas = Math.floor(lugar / fila), total = Math.ceil(g.children.length / 3);
@@ -1614,7 +1737,7 @@
   const ddmmAIso = (ddmmyyyy) => ddmmyyyy.split('/').reverse().join('-');
   const enRango = (s) => { const d = ddmmAIso(s.date), a = $('desde').value, b = $('hasta').value; return (!a || d >= a) && (!b || d <= b); };
   function rangoDe(tipo) {
-    const hoy = new Date(); hoy.setHours(12);
+    const hoy = hoyUy();
     const mas = (n) => { const d = new Date(hoy); d.setDate(d.getDate() + n); return iso(d); };
     const w = hoy.getDay();   // 0 domingo … 6 sábado
     if (tipo === 'hoy') return [mas(0), mas(0)];
@@ -1676,9 +1799,29 @@
         let at = 0; try { at = JSON.parse(localStorage.getItem(k)).at; } catch {}
         items.push([k, at]);
       }
-      items.filter(([, at]) => Date.now() - at > GRACIA_FUNCIONES).forEach(([k]) => localStorage.removeItem(k));
-      items.filter(([, at]) => Date.now() - at <= GRACIA_FUNCIONES).sort((a, b) => b[1] - a[1]).slice(5).forEach(([k]) => localStorage.removeItem(k));
+      items.filter(([, at]) => !reciente(at, GRACIA_FUNCIONES)).forEach(([k]) => localStorage.removeItem(k));   // lo vencido, lo roto y lo que dice ser del futuro
+      items.filter(([, at]) => reciente(at, GRACIA_FUNCIONES)).sort((a, b) => b[1] - a[1]).slice(5).forEach(([k]) => localStorage.removeItem(k));
     } catch {}
+  }
+  // Una función guardada se usa solo si tiene la forma esperada: lo guardado en el navegador lo puede haber tocado otra
+  // página del mismo sitio o una extensión, y un dato roto no debe trabar la página ni dibujarse tal cual.
+  const idSimple = (v) => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v));
+  function funcionGuardada(x) {
+    if (!x || typeof x !== 'object' || !/^\d{2}\/\d{2}\/\d{4}$/.test(x.date) || !/^\d{2}:\d{2}$/.test(x.hour) || !idSimple(x.session) || !idSimple(x.cinemaId)) return null;
+    const pago = (p) => ({ name: p.name, max: Math.max(0, Number(p.max) || 0), ...(p.min != null ? { min: Math.max(0, Number(p.min) || 0) } : {}) });
+    const x2 = { cinemaId: x.cinemaId, cinema: txt(x.cinema), date: x.date, label: txt(x.label) || x.date.slice(0, 5), hour: x.hour, screen: txt(x.screen), fmt: txt(x.fmt), session: x.session,
+      pays: (Array.isArray(x.pays) ? x.pays : []).filter((p) => p && typeof p.name === 'string' && p.name.trim()).map(pago),
+      normal: x.normal === true || (x.normal && typeof x.normal === 'object') ? x.normal : null, failed: x.failed === true };
+    if (Number.isFinite(x.ms)) x2.ms = x.ms;
+    if (x.grupo === true) x2.grupo = true;
+    if (x.delDia === true) x2.delDia = true;
+    return x2;
+  }
+  // null si no hay nada guardado reciente y con forma conocida para esa clave
+  function leerGuardado(clave) {
+    let d; try { d = JSON.parse(localStorage.getItem(clave) || 'null'); } catch { return null; }
+    if (!d || typeof d !== 'object' || !reciente(d.at, GRACIA_FUNCIONES) || !Array.isArray(d.shows)) return null;
+    return { at: d.at, shows: d.shows.map(funcionGuardada).filter(Boolean), salas: d.salas && typeof d.salas === 'object' && !Array.isArray(d.salas) ? d.salas : {} };
   }
 
   let guardarPendiente = null;
@@ -1703,10 +1846,8 @@
   function restaurarCache() {
     if (cadena() === 'life') return false;
     if (!current) return false;
-    const clave = claveCache(current.id, $('cinema').value);
-    let data; try { data = JSON.parse(localStorage.getItem(clave) || 'null'); } catch { data = null; }
-    if (!data || typeof data.at !== 'number' || !Array.isArray(data.shows) || Date.now() - data.at > GRACIA_FUNCIONES) return false;
-    if (data.salas && typeof data.salas !== 'object') data.salas = {};
+    const clave = claveCache(current.id, $('cinema').value), data = leerGuardado(clave);
+    if (!data || !data.shows.length) return false;
     try { return restaurarDatos(data, clave); }
     catch { try { localStorage.removeItem(clave); } catch {} scan = null; salas.clear(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; return false; }
   }
@@ -1718,7 +1859,8 @@
     salas.clear();
     let viejas = 0;
     for (const [k, v] of Object.entries(data.salas || {})) {
-      if (vencida(v.at)) { viejas++; continue; }
+      if (!v || typeof v !== 'object' || !showsByKey.has(k)) continue;   // sala rota o de una función que ya no está
+      if (!reciente(v.at, GRACIA_ASIENTOS)) { viejas++; continue; }
       salas.set(k, { st: 'ok', r: rehidratar(v.r), at: new Date(v.at) });
     }
     renderChips(scan.shows);
@@ -1791,17 +1933,28 @@
   let cargaId = 0;   // cada carga de cartelera invalida la anterior (cambiar de cadena mientras carga)
 
   // ---------- Cartelera ----------
+  // un dato del cine se muestra solo si es texto o número: un objeto, una lista o "true" quedan vacíos (no "[object Object]")
+  const txt = (v) => (typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v)) ? String(v).trim() : '');
   const pelisMovie = (items) => items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim() && !esMasCultura(c.stripe)).map((c) => ({
-    id: String(c.id), title: c.title, poster: c.posterUrl, slug: c.urlSlug, estreno: String(c.releaseDate || '').slice(0, 10),
-    tag: c.isPreSale ? 'Preventa' : (c.stripe || ''),
-    genre: c.genre, rating: c.ratingAlt, duration: c.duration > 1 ? c.duration : 0,   // Movie pone 1 cuando todavía no se sabe
-    director: (Array.isArray(c.director) ? c.director : []).join(', '), sinopsis: c.synopsis,
+    id: String(c.id), title: c.title, poster: txt(c.posterUrl), slug: txt(c.urlSlug), estreno: txt(c.releaseDate).slice(0, 10),
+    tag: c.isPreSale ? 'Preventa' : txt(c.stripe),
+    genre: txt(c.genre), rating: txt(c.ratingAlt), duration: c.duration > 1 ? Number(c.duration) : 0,   // Movie pone 1 cuando todavía no se sabe
+    director: (Array.isArray(c.director) ? c.director : []).map(txt).filter(Boolean).join(', '), sinopsis: txt(c.synopsis),
     cinemas: (Array.isArray(c.cinemasIds) ? c.cinemasIds : []).filter((x) => x && x.id != null).map((x) => ({ id: String(x.id), name: String(x.name || '') }))
   }));
   async function loadMovies(forzar = false) {
     const tok = ++cargaId, viejo = () => tok !== cargaId;
     $('meta').textContent = 'Cargando cartelera…';
     marcarCadena();
+    carteleraFalla = false; carteleraCargando = true;
+    // el asistente no espera a un cine que no contesta: si la cartelera tarda, se abre igual y se completa cuando llega
+    setTimeout(asistenteAlEntrar, 1500);
+    const fallo = (cine, e) => {
+      movies = []; carteleraFalla = true; carteleraCargando = false; renderMovies();
+      $('meta').textContent = 'No se pudo leer la cartelera de ' + cine;
+      status(`No pude leer la cartelera de ${cine} (${msgErr(e)}). Tocá Actualizar para reintentar.`, true);
+      asistenteAlEntrar(); refrescarAsistente();
+    };
     if (cadena() === 'grupo') {
       try {
         if (!forzar && grupoListo()) movies = armarGrupo(grupoCache);
@@ -1813,28 +1966,20 @@
         }
       } catch (e) {
         if (viejo()) return;
-        movies = []; renderMovies();
-        $('meta').textContent = 'No se pudo leer la cartelera de Grupocine';
-        status('No pude leer la cartelera de Grupocine (' + msgErr(e) + '). Tocá Actualizar para reintentar.', true);
-        asistenteAlEntrar();
-        return;
+        return fallo('Grupocine', e);
       }
     } else if (cadena() === 'life') {
       try {
         const L = await lifeDatos(forzar);
         if (viejo()) return;
         movies = L.movies.filter((m) => Array.isArray(m.schedules) && m.schedules.some((x) => Number(x?.startDate) > Date.now() - 600e3)).map((m) => ({
-          id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true,
-          tag: m.presale ? 'Preventa' : m.premiere ? 'Estreno' : '', genre: m.genre, minAprox: minutosLife(m.schedules),
+          id: String(m.id), title: tituloLife(m.name), poster: txt(m.imagePath), slugLife: slugLife(m.name), life: true,
+          tag: m.presale ? 'Preventa' : m.premiere ? 'Estreno' : '', genre: txt(m.genre), minAprox: minutosLife(m.schedules),
           cinemas: [...new Set(m.schedules.filter(Boolean).map((x) => x.complexId))].map((id) => ({ id, name: L.complejos.get(id) || 'Life' }))
         }));
       } catch (e) {
         if (viejo()) return;
-        movies = []; renderMovies();
-        $('meta').textContent = 'No se pudo leer la cartelera de Life';
-        status('No pude leer la cartelera de Life (' + msgErr(e) + '). Tocá Actualizar para reintentar.', true);
-        asistenteAlEntrar();
-        return;
+        return fallo('Life', e);
       }
     } else try {
       const bb = await api('billboard/cinema/weekly');
@@ -1846,24 +1991,50 @@
       try {   // plan B: lista simple, sin afiches
         const list = await api('shows/content/weekly/list', { showType: 1 });
         if (viejo()) return;
-        movies = (Array.isArray(list) ? list : []).filter((m) => m && m.id != null && typeof m.name === 'string' && !esMasCultura(m.stripe)).map((m) => ({ id: String(m.id), title: m.name, tag: m.stripe || '', cinemas: [] }));
+        if (!Array.isArray(list)) throw new Error('Movie respondió con error');   // una respuesta vacía no es "no hay películas"
+        movies = list.filter((m) => m && m.id != null && typeof m.name === 'string' && m.name.trim() && !esMasCultura(m.stripe)).map((m) => ({ id: String(m.id), title: m.name, tag: txt(m.stripe), cinemas: [] }));
       } catch (e2) {
         if (viejo()) return;
-        $('meta').textContent = 'No se pudo leer la cartelera';
-        status('No pude conectar con la API de Movie (' + msgErr(e2) + '). Tocá Actualizar para reintentar.', true);
-        asistenteAlEntrar();
-        return;
+        return fallo('Movie', e2);
       }
     }
     movies.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+    carteleraCargando = false;
     if ($('status').classList.contains('err') && !(cadena() === 'grupo' && grupoCache?.fallas)) status('');
     if (!movies.length) status(`${nombreCad()} no tiene películas con funciones publicadas ahora. Tocá Actualizar más tarde.`);
-    $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+    $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + horaDatos();
     renderMovies();
     const last = current?.id || (ls.get(K('movie')) != null ? String(ls.get(K('movie'))) : null);
     if (exploraPendiente) { const p = exploraPendiente; exploraPendiente = null; if (p.estrenos) abrirEstrenos(); else abrirExplora(p); }   // venía de "¿Qué hay para ver?": sigue ahí, sin reabrir la última película
+    else if (estrenos) abrirEstrenos();   // mientras cargaba pasó a "Próximos estrenos": se queda ahí, ahora con las preventas
+    else if (explora) pintarExplora();
     else if (last && movies.some((m) => m.id === last)) pickMovie(last);
-    asistenteAlEntrar();
+    asistenteAlEntrar(); refrescarAsistente();
+  }
+  let carteleraCargando = false;   // todavía no llegó la cartelera: el asistente dice "Cargando", no "No pude leer"
+  let carteleraFalla = false;   // la cartelera no se pudo leer: el panel y el asistente lo dicen (no "Sin resultados")
+  // cuándo se leyó lo que se muestra: si salió de lo guardado, la hora es la de esa lectura, no la de ahora
+  const horaDatos = () => new Date(cadena() === 'life' ? lifeCache?.at || Date.now() : cadena() === 'grupo' ? grupoCache?.at || grupoBaseCache?.at || Date.now() : Date.now()).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+  // el asistente abierto en su primer paso mientras llegaba (o fallaba) la cartelera: se redibuja con lo que hay ahora
+  function refrescarAsistente() {
+    if (!$('wiz').open) return;
+    if (wiz.movie && !movies.some((m) => m.id === wiz.movie)) {   // la película elegida salió de la cartelera (Grupocine la completa en dos tiempos)
+      const titulo = wiz.titulo || 'Esa película', avanzado = wiz.paso > 0;
+      wiz.movie = null; wiz.pre = null;
+      if (avanzado && movies.length) {   // ya venía eligiendo fecha o complejo para esa película: vuelve a elegir, con el motivo a la vista
+        wiz.paso = 0; pintarAsistente(false);
+        $('wizBody').insertAdjacentHTML('afterbegin', aviso([`<b>${esc(titulo)} ya no tiene funciones publicadas en ${esc(nombreCad())}.</b> Elegí otra película.`], 'peligro'));
+        announce(`${titulo} ya no tiene funciones publicadas. Elegí otra película.`);
+        return;
+      }
+    }
+    if (wiz.inicio && !wiz.movie && current && movies.includes(current)) wiz.movie = current.id;   // se abrió antes que la cartelera: la última película queda marcada, como siempre
+    if (wiz.paso !== 0) return;
+    const q = $('wizFiltro')?.value || '', a = document.activeElement;
+    const sel = !$('wizBody').contains(a) ? null : a.id ? '#' + a.id : a.dataset.cadena ? `[data-cadena="${a.dataset.cadena}"]` : a.dataset.movie ? `[data-movie="${CSS.escape(a.dataset.movie)}"]` : null;
+    pintarAsistente(false);
+    if (q && $('wizFiltro')) { $('wizFiltro').value = q; filtrarPelis(); }
+    if (sel) $('wizBody').querySelector(sel)?.focus({ preventScroll: true });
   }
   // el asistente se abre siempre al entrar (una vez, haya cargado la cartelera o no), salvo que el usuario
   // haya marcado "No mostrar al entrar". El tutorial es otra cosa: se abre solo con el botón ?.
@@ -1874,10 +2045,10 @@
   }
 
   const peliGrupo = (pe, cinemas) => ({
-    id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
-    slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
-    genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
-    rating: pe.calificacion, estreno: String(pe.fecha_estreno || '').slice(0, 10), duration: pe.duracion, director: pe.director, sinopsis: pe.descripcion, cinemas
+    id: String(pe.id), title: tituloLife(pe.nombre), poster: txt(pe.imagen_web) ? `${GRUPO_SITE}/storage/${txt(pe.imagen_web)}` : '',
+    slugGrupo: txt(pe.slug), grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
+    genre: txt(pe.genero).split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
+    rating: txt(pe.calificacion), estreno: txt(pe.fecha_estreno).slice(0, 10), duration: Number(pe.duracion) > 1 ? Number(pe.duracion) : 0, director: txt(pe.director), sinopsis: txt(pe.descripcion), cinemas
   });
   // cartelera completa: solo películas con funciones por venir, con sus complejos
   const armarGrupo = (G) => G.pelis.filter((pe) => (G.funcs.get(String(pe.id)) || []).some((f) => { const x = showGrupo(f, G); return x && x.ms > Date.now() - 600e3; }))
@@ -1901,15 +2072,9 @@
       if (current && !movies.includes(current) && !scan) current.cinemas = [];   // ya no tiene funciones: Buscar lo dirá
       if (current && !scan) actualizarComplejos();
       renderMovies();
-      $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
+      $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + horaDatos();
       if (G.fallas) status(`Grupocine no respondió ${plural(G.fallas, 'consulta', 'consultas')} de ${G.pelis.length * G.complejos.size}: puede faltar alguna película o función. Tocá Actualizar para reintentar.`, true);
-      if ($('wiz').open && wiz.paso === 0) {   // el asistente ya abierto: se actualiza sin mover el foco ni borrar lo escrito
-        const q = $('wizFiltro')?.value || '', a = document.activeElement;
-        const sel = !$('wizBody').contains(a) ? null : a.id ? '#' + a.id : a.dataset.cadena ? `[data-cadena="${a.dataset.cadena}"]` : a.dataset.movie ? `[data-movie="${CSS.escape(a.dataset.movie)}"]` : null;
-        pintarAsistente(false);
-        if (q) { $('wizFiltro').value = q; filtrarPelis(); }
-        if (sel) $('wizBody').querySelector(sel)?.focus({ preventScroll: true });
-      }
+      refrescarAsistente();   // el asistente ya abierto: se actualiza sin mover el foco ni borrar lo escrito
     }).catch((e) => {
       if (viejo()) return;
       $('meta').textContent = base;
@@ -1949,7 +2114,7 @@
       const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
       const seguir = estrenos ? { estrenos: true } : explora && { dia: explora.dia, desde: explora.desde };   // estaba en "¿Qué hay para ver?": sigue ahí con la otra cadena
       exploraPendiente = seguir || null;
-      ls.set('cadena', c.dataset.cadena);
+      cadenaAhora = ({ life: 'life', grupo: 'grupo' })[c.dataset.cadena] || 'movie'; ls.set('cadena', cadenaAhora);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
       $('out').innerHTML = seguir ? `<div class="empty" role="status">${seguir.estrenos ? 'Buscando próximos estrenos…' : 'Cargando cartelera…'}</div>` : '<div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div>';
@@ -1977,15 +2142,17 @@
     }
   });
   function renderMovies() {
-    const q = $('filter').value.trim().toLowerCase();
+    const q = claveTitulo($('filter').value);   // sin tildes, eñes ni signos: "senor" encuentra "El Señor…"
     ocultarFicha();
     if (estrenos) pintarEstrenos();   // la lista de la derecha usa el mismo filtro
-    $('movies').innerHTML = (estrenos ? estrenos.lista || [] : movies).filter((m) => !q || m.title.toLowerCase().includes(q)).map((m) => `
+    $('movies').innerHTML = (estrenos ? estrenos.lista || [] : movies).filter((m) => !q || claveTitulo(m.title).includes(q)).map((m) => `
       <button type="button" class="mv" data-id="${esc(m.id)}" aria-pressed="${current?.id === m.id}">
         ${estrenos ? `<span class="tag">${esc(diaMes(m.estreno))}</span>` : m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')">
         <span class="t">${esc(m.title)}</span>
-      </button>`).join('') || `<div style="color:var(--text-2);grid-column:1/-1">${estrenos && !estrenos.lista ? estrenos.error ? 'No se pudieron leer' : 'Buscando próximos estrenos…' : 'Sin resultados'}</div>`;
+      </button>`).join('') || (estrenos && !estrenos.lista ? `<p class="hint${estrenos.error ? ' err' : ''}" role="status">${estrenos.error ? 'No se pudieron leer los estrenos. Tocá <b>Actualizar</b>.' : 'Buscando próximos estrenos…'}</p>`
+        : !estrenos && carteleraFalla ? `<p class="hint err" role="alert">No se pudo leer la cartelera de ${nombreCad()}. Tocá <b>Actualizar</b> para reintentar.</p>`
+        : `<p class="hint">${q ? 'Ninguna película coincide con lo que escribiste' : 'Sin películas'}</p>`);
     altoLuego();
   }
 
@@ -1993,14 +2160,20 @@
   // Los junta GitHub una vez por día (puntajes.mjs); acá solo se lee ese archivo. Si no está, la página sigue igual, sin puntajes.
   let puntajes = {};
   fetch('https://raw.githubusercontent.com/rodrigopedettitrabajos-hub/CartelerasUY/datos/puntajes.json', { signal: AbortSignal.timeout(8000) })
-    .then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.pelis && typeof j.pelis === 'object') puntajes = j.pelis; }).catch(() => {});
-  const puntajeDe = (m) => { const k = claveTitulo(m.title); return Object.hasOwn(puntajes, k) ? puntajes[k] : null; };
+    .then((r) => (r.ok ? r.json() : null)).then((j) => {
+      if (!j?.pelis || typeof j.pelis !== 'object') return;
+      puntajes = j.pelis;
+      if (scan && !enPasos && !counting && !ocupado) render();   // llegaron después de dibujar la lista: se muestran sin esperar a que toques algo
+    }).catch(() => {});
+  const puntajeDe = (m) => { const k = claveTitulo(m.title), p = Object.hasOwn(puntajes, k) ? puntajes[k] : null; return p && typeof p === 'object' ? p : null; };
+  // una nota vale si es un número dentro de su escala (IMDb 0–10, Letterboxd 0–5, Rotten Tomatoes 0–100): lo demás no se muestra
+  const enEscala = (n, tope) => typeof n === 'number' && n >= 0 && n <= tope;
   // Life no publica la duración: sale del mismo archivo o, si no está, de la hora de fin de sus funciones
   const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min) || (m.minAprox ? duracionTxt(m.minAprox) + ' aprox.' : '');
   const decimal = (n) => Number(n).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const notaImdb = (p) => (p?.imdb > 0 ? decimal(p.imdb) + ' / 10' : '');
-  const notaLb = (p) => (p?.lb > 0 ? decimal(p.lb) + ' / 5' : '');
-  const notaRt = (p) => (p?.rt >= 0 && p.rt !== null ? Math.round(p.rt) + ' %' : '');
+  const notaImdb = (p) => (p?.imdb > 0 && enEscala(p.imdb, 10) ? decimal(p.imdb) + ' / 10' : '');
+  const notaLb = (p) => (p?.lb > 0 && enEscala(p.lb, 5) ? decimal(p.lb) + ' / 5' : '');
+  const notaRt = (p) => (enEscala(p?.rt, 100) ? Math.round(p.rt) + ' %' : '');
   // dibujos propios: tres círculos para Letterboxd; cartel amarillo para IMDb; tomate rojo (60 % o más) o mancha verde (menos) para Rotten Tomatoes
   const ICONO_IMDB = '<svg class="nImdb" viewBox="0 0 40 20" aria-hidden="true"><rect width="40" height="20" rx="4" fill="#f5c518"/><text x="20" y="14.6" text-anchor="middle" textLength="31" lengthAdjust="spacingAndGlyphs" font-family="Arial, sans-serif" font-size="13" font-weight="900" fill="#111">IMDb</text></svg>';
   const iconoRt = (n) => `<svg class="nRt" viewBox="0 0 24 24" aria-hidden="true">${n >= 60
@@ -2011,12 +2184,13 @@
   const ICONO_LB = '<svg class="nLb" viewBox="0 0 34 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#ff8000"/><circle cx="26" cy="8" r="7" fill="#40bcf4"/><circle cx="17" cy="8" r="7" fill="#00c030"/><path d="M12.5 2.6a7 7 0 0 1 0 10.8 7 7 0 0 1 0-10.8zM21.5 2.6a7 7 0 0 1 0 10.8 7 7 0 0 1 0-10.8z" fill="#fff"/></svg>';
   // las notas con su ícono; en los resultados cada una lleva a su sitio (la ficha no se puede tocar: van sin enlace)
   function notasHtml(m, conEnlace = true) {
-    const p = puntajeDe(m), i = notaImdb(p), b = notaLb(p), t = notaRt(p), u = p?.publico > 0 ? Math.round(p.publico) + ' %' : '';
+    const p = puntajeDe(m), i = notaImdb(p), b = notaLb(p), t = notaRt(p), u = p?.publico > 0 && enEscala(p.publico, 100) ? Math.round(p.publico) + ' %' : '';
     if (!p) return '';
-    const rtUrl = p.rtPagina && /^m\/[\w-]+$/.test(p.rtPagina) ? p.rtPagina : 'search?search=' + encodeURIComponent(p.original || m.title);
+    const buscar = enUrl(typeof p.original === 'string' && p.original ? p.original : m.title);
+    const rtUrl = typeof p.rtPagina === 'string' && /^m\/[\w-]+$/.test(p.rtPagina) ? p.rtPagina : 'search?search=' + buscar;
     const nota = (url, sitio, icono, n, de = '') => { const c = `${icono}<span class="sr">${sitio} </span><b>${n}</b>${de ? `<small>${de}</small>` : ''}`; return conEnlace && url ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="${sitio}">${c}</a>` : `<span>${c}</span>`; };
-    const l = [i ? nota(/^tt\d+$/.test(p.id) ? 'https://www.imdb.com/title/' + p.id + '/' : '', 'IMDb', ICONO_IMDB, i) : '',
-      b ? nota('https://letterboxd.com' + (/^\/film\/[\w-]+\/$/.test(p.lbPagina || '') ? p.lbPagina : '/search/' + encodeURIComponent(p.original || m.title) + '/'), 'Letterboxd', ICONO_LB, b) : '',
+    const l = [i ? nota(typeof p.id === 'string' && /^tt\d+$/.test(p.id) ? 'https://www.imdb.com/title/' + p.id + '/' : '', 'IMDb', ICONO_IMDB, i) : '',
+      b ? nota('https://letterboxd.com' + (typeof p.lbPagina === 'string' && /^\/film\/[\w-]+\/$/.test(p.lbPagina) ? p.lbPagina : '/search/' + buscar + '/'), 'Letterboxd', ICONO_LB, b) : '',
       // las dos de Rotten Tomatoes van juntas: si no entran en el renglón, bajan las dos
       t || u ? `<div class="par">${t ? nota('https://www.rottentomatoes.com/' + rtUrl, 'Rotten Tomatoes', iconoRt(p.rt), t, 'críticas') : ''}${u ? nota('https://www.rottentomatoes.com/' + rtUrl, 'Rotten Tomatoes', iconoPublico(p.publico), u, 'público') : ''}</div>` : ''].filter(Boolean);
     return l.length ? `<div class="notas">${l.join('')}</div>` : conEnlace ? '' : '<div class="notas">Todavía sin calificaciones</div>';
@@ -2049,7 +2223,8 @@
   function ubicarFicha() {
     // al lado del panel, para no tapar los otros afiches; en pantalla angosta, debajo del afiche
     const f = $('ficha'), a = fichaDe.getBoundingClientRect(), p = $('movies').closest('.panel').getBoundingClientRect(), abajo = mobile.matches;
-    const x = abajo ? a.left : p.right + 8, y = abajo ? a.bottom + 8 : a.top;
+    const x = abajo ? a.left : p.right + 8, entraAbajo = a.bottom + 8 + f.offsetHeight <= innerHeight - 8;
+    const y = !abajo ? a.top : entraAbajo || a.top - 8 - f.offsetHeight < 8 ? a.bottom + 8 : a.top - 8 - f.offsetHeight;   // si abajo no entra, arriba: nunca encima del afiche
     f.style.left = Math.max(8, Math.min(x, innerWidth - f.offsetWidth - 8)) + 'px';
     f.style.top = Math.max(8, Math.min(y, innerHeight - f.offsetHeight - 8)) + 'px';
   }
@@ -2089,7 +2264,7 @@
     if (current.cinemas.some((c) => c.id === lastCin)) $('cinema').value = lastCin;
     $('go').disabled = false; setBusy(false);
     $('movies').querySelectorAll('.mv').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
-    restaurarCache();
+    if (!restaurarCache() && $('sala').open) $('sala').close();   // sin búsqueda a la vista no queda una sala abierta de antes
   }
 
   // ---------- ¿Qué hay para ver? (todas las películas de un día) ----------
@@ -2105,32 +2280,36 @@
     let deshab = false, pedidos = [];
     if (ch === 'life') {
       const L = await lifeDatos();
-      for (const m of movies) for (const sc of L.movies.find((x) => String(x.id) === m.id)?.schedules || []) { const x = showLife(sc, L); if (delDia(x)) items.push({ m, x }); }
+      for (const m of movies) { const scs = L.movies.find((x) => String(x.id) === m.id)?.schedules; for (const sc of Array.isArray(scs) ? scs : []) { const x = showLife(sc, L); if (delDia(x)) items.push({ m, x }); } }
     } else if (ch === 'grupo') {
       const G = await grupoDatos(); pedidos = (G.pares || []).filter((p) => !cine || p.c === cine);
       for (const m of movies) for (const f of G.funcs.get(m.id) || []) { const x = showGrupo(f, G); if (delDia(x)) items.push({ m, x }); }
     } else {
       const dmy = dia.split('-').reverse().join('/');
       const pares = movies.flatMap((m) => m.cinemas.filter((k) => !cine || k.id === cine).map((k) => [m, k]));
+      // cartelera de emergencia (Movie sin la lista completa): no se sabe en qué complejo está cada película. Eso no es "no hay funciones"
+      if (movies.length && !movies.some((m) => m.cinemas.length)) throw new Error('Movie no informó los complejos de cada película');
       const faltan = pares.filter(([m, k]) => !(Date.now() - (moviePares.get(m.id + '|' + k.id)?.at || 0) < 10 * 60e3));
       let n = 0; const fallo = new Set();
       await pool(faltan, async ([m, k]) => {
-        try { const days = await api('shows/scheduled/date/list', { contentId: m.id, cinemaId: k.id }); moviePares.set(m.id + '|' + k.id, { at: Date.now(), days: Array.isArray(days) ? days : [] }); }
-        catch { fallo.add(m.id + '|' + k.id); }
+        try {
+          const days = await api('shows/scheduled/date/list', { contentId: m.id, cinemaId: k.id });
+          if (!Array.isArray(days)) throw new Error('Movie respondió con error');   // una respuesta rara es un complejo sin leer, no "sin funciones"
+          moviePares.set(m.id + '|' + k.id, { at: Date.now(), days });
+        } catch { fallo.add(m.id + '|' + k.id); }
         alAvanzar?.(++n, faltan.length);
       }, null, 6);
       if (faltan.length && fallo.size === pares.length) throw new Error('Movie no respondió');
       pedidos = pares.map(([m, k]) => ({ cine: k.name, ok: !fallo.has(m.id + '|' + k.id) }));
       for (const [m, k] of pares) for (const d of moviePares.get(m.id + '|' + k.id)?.days || []) {
         if (/deshabilitad/i.test(String(d?.date?.name || ''))) deshab = true;   // Movie cerró la venta online (suele pasar de noche)
-        if (d?.date?.id === dmy) for (const s of Array.isArray(d.shows) ? d.shows : [])
-          if (/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) items.push({ m, x: showMovie(k, d, s) });
+        if (d?.date?.id === dmy) for (const s of Array.isArray(d.shows) ? d.shows : []) { const x = showMovie(k, d, s); if (x) items.push({ m, x }); }
       }
     }
     const vistas = new Set(), unicos = items.filter(({ m, x }) => { const k = m.id + '|' + x.cinemaId + '-' + x.session; if (vistas.has(k)) return false; vistas.add(k); return true; });
     if (deshab && !unicos.length) unicos.deshab = true;
     unicos.falta = sinRespuesta(pedidos);
-    if (!deshab && pedidos.every((p) => p.ok)) exploraCache.set(clave, { at: Date.now(), items: unicos });   // "venta cerrada" no se guarda: se vuelve a mirar
+    if (!deshab && ch === cadena() && pedidos.every((p) => p.ok)) exploraCache.set(clave, { at: Date.now(), items: unicos });   // "venta cerrada" no se guarda: se vuelve a mirar
     return unicos;
   }
   const complejosCadena = () => { const t = new Map(); movies.forEach((m) => m.cinemas.forEach((c) => t.set(String(c.id), c.name))); return [...t].sort((a, b) => a[1].localeCompare(b[1], 'es')); };
@@ -2147,7 +2326,7 @@
     const pedido = previo?.cine;   // Actualizar: el mismo complejo que estaba elegido
     const cine = pedido != null && (pedido === '' || cines.some(([id]) => id === pedido)) ? pedido
       : cines.some(([id]) => id === guardado) ? guardado : cadena() === 'movie' && cines.length ? cines[0][0] : '';
-    explora = { dia: previo?.dia || iso(new Date()), desde: previo ? previo.desde : 'ahora', cine, inicio: !previo, salto: false };
+    explora = { dia: previo?.dia || hoyIso(), desde: previo ? previo.desde : 'ahora', cine, inicio: !previo, salto: false };
     document.querySelector('main').classList.add('explorando');
     pintarExplora();
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
@@ -2155,8 +2334,9 @@
   async function pintarExplora() {
     if (!explora) return;
     const id = ++exploraId, viejo = () => id !== exploraId || !explora;
-    const hoy = iso(new Date()), qty = qtyNow();
-    const dias = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i); return d; });
+    const hoy = hoyIso(), qty = qtyNow();
+    const dias = Array.from({ length: 7 }, (_, i) => { const d = hoyUy(); d.setDate(d.getDate() + i); return d; });
+    if (explora.dia < hoy) explora.dia = hoy;   // pasó la medianoche con la vista abierta: el día elegido ya no existe
     const nombreDia = (d, i) => i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : `${DIAS[d.getDay()].slice(0, 3)} ${d.getDate()}`;
     if (explora.dia !== hoy && explora.desde === 'ahora') explora.desde = '';
     const horas = [['', 'Cualquier hora'], ...(explora.dia === hoy ? [['ahora', 'Desde ahora']] : []), ['14', 'Desde las 14'], ['18', 'Desde las 18'], ['20', 'Desde las 20'], ['22', 'Desde las 22']];
@@ -2177,7 +2357,8 @@
     } catch (e) {
       if (viejo()) return;
       progress(0, 0); status('');
-      $('out').innerHTML = head + `<div class="empty">No pude traer las funciones (${esc(msgErr(e))}). Probá de nuevo.</div>`; volverFoco();
+      $('out').innerHTML = head + aviso([`<b>No pude traer las funciones de ${esc(nombreCad())}</b> (${esc(msgErr(e))}). <button type="button" class="link" data-qv-retry>Reintentar</button>`], 'peligro'); volverFoco();
+      announce('No pude traer las funciones.');
       return;
     }
     if (viejo()) return;
@@ -2234,16 +2415,15 @@
   const estrenosCache = new Map();    // cadena -> { at, lista }
   const fechaLocal = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 12); };
   const diaMes = (v) => { const d = fechaLocal(v); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
-  const fechaLarga = (v) => { const d = fechaLocal(v); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : ''}`; };
+  const fechaLarga = (v) => { const d = fechaLocal(v); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear() !== hoyUy().getFullYear() ? ` de ${d.getFullYear()}` : ''}`; };
   const faltanDias = (v) => { const n = Math.round((fechaLocal(v) - fechaLocal(hoyIso())) / 864e5); return n === 1 ? 'Mañana' : `Faltan ${n} días`; };
   async function traerEstrenos() {
     const ch = cadena(), c = estrenosCache.get(ch);
     if (c && Date.now() - c.at < FRESCO) return c.lista;
     let lista;
     if (ch === 'life') {
-      const diaUy = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-      return (await lifeDatos()).movies.filter((m) => Number(m.releaseDate) > 1e12).map((m) => ({
-        id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true, genre: String(m.genre || '').trim(), estreno: diaUy.format(Number(m.releaseDate)), cinemas: []
+      return (await lifeDatos()).movies.filter((m) => FECHA_POSIBLE(Number(m.releaseDate))).map((m) => ({
+        id: String(m.id), title: tituloLife(m.name), poster: txt(m.imagePath), slugLife: slugLife(m.name), life: true, genre: txt(m.genre), estreno: diaUyDe(Number(m.releaseDate)), cinemas: []
       }));
     }
     if (ch === 'grupo') {
@@ -2277,7 +2457,7 @@
     const yo = estrenos = { lista: null, error: '' };
     document.querySelector('main').classList.add('explorando');   // sin sala que abrir: la lista usa todo el ancho
     marcarPestana(); $('filter').value = ''; renderMovies();
-    try { const l = ordenarEstrenos([...await traerEstrenos(), ...preventas()], hoyIso()); yo.lista = l; } catch (e) { yo.error = msgErr(e); }
+    try { yo.todos = [...await traerEstrenos(), ...preventas()]; yo.dia = hoyIso(); yo.lista = ordenarEstrenos(yo.todos, yo.dia); } catch (e) { yo.error = msgErr(e); }
     if (yo !== estrenos) return;   // mientras tanto cambió de pestaña o de cine
     renderMovies();
     announce(yo.lista ? plural(yo.lista.length, 'próximo estreno', 'próximos estrenos') : 'No pude leer los próximos estrenos.');
@@ -2288,13 +2468,14 @@
   function pintarEstrenos() {
     const head = `<div class="head"><div><h2 tabindex="-1">Próximos estrenos</h2>
         <div class="sub">Lo que ${esc(nombreCad())} anuncia para los próximos meses. Las fechas las pone el cine y pueden cambiar.</div></div></div>`;
-    const { lista, error } = estrenos, q = $('filter').value.trim().toLowerCase();
+    if (estrenos.todos && estrenos.dia !== hoyIso()) { estrenos.dia = hoyIso(); estrenos.lista = ordenarEstrenos(estrenos.todos, estrenos.dia); }   // cambió el día con la lista abierta: lo que se estrenó hoy sale
+    const { lista, error } = estrenos, q = claveTitulo($('filter').value);
     if (!lista) {
       $('out').innerHTML = head + (error ? aviso([`<b>No pude leer los próximos estrenos de ${esc(nombreCad())}</b> (${esc(error)}). <button type="button" class="link" data-pe-retry>Reintentar</button>`], 'peligro') : '<div class="empty" role="status">Buscando próximos estrenos…</div>');
       return;
     }
     const porFecha = new Map();
-    for (const m of lista) if (!q || m.title.toLowerCase().includes(q)) { if (!porFecha.has(m.estreno)) porFecha.set(m.estreno, []); porFecha.get(m.estreno).push(m); }
+    for (const m of lista) if (!q || claveTitulo(m.title).includes(q)) { if (!porFecha.has(m.estreno)) porFecha.set(m.estreno, []); porFecha.get(m.estreno).push(m); }
     $('out').innerHTML = head + ([...porFecha].map(([f, ms]) => `<section class="group"><div class="gh"><h3>${esc(fechaLarga(f))}</h3><span>${faltanDias(f)}</span></div>${ms.map((m) => {
       const ya = enCartelera(m), desc = textoPlano(m.sinopsis);
       return `<article class="qv pe" data-pe="${esc(m.id)}" tabindex="-1">
@@ -2317,11 +2498,18 @@
   // ---------- Búsqueda ----------
   // trae funciones y formas de pago de una película (no toca la pantalla). null si se canceló.
   // la misma función dos veces (Life a veces la repite con el mismo id): queda una
-  const showMovie = (c, d, s) => ({
-    cinemaId: c.id, cinema: c.name, date: d.date.id, label: String(d.date.name || d.date.id), hour: s.hour, screen: String(s.screenNumber ?? ''),
-    fmt: String(s.formatLang ?? '').replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
-    session: s.externalId
-  });
+  // null si el horario o el día no tienen la forma de siempre (un dato roto se descarta solo, sin tirar a los vecinos)
+  const showMovie = (c, d, s) => {
+    const [, h, mi] = (typeof s?.hour === 'string' ? s.hour : '').trim().match(/^(\d{1,2}):(\d{2})$/) || [];
+    const dia = txt(d?.date?.id);
+    if (!h || +h > 23 || +mi > 59 || !/^\d{2}\/\d{2}\/\d{4}$/.test(dia) || s.externalId == null || typeof s.externalId === 'object') return null;
+    const nombre = txt(d.date.name);
+    return {
+      cinemaId: c.id, cinema: c.name, date: dia, label: nombre && !/undefined|null/.test(nombre) ? nombre : dia.slice(0, 5), hour: h.padStart(2, '0') + ':' + mi, screen: txt(s.screenNumber),
+      fmt: txt(s.formatLang).replace(/^[-\s]+/, '') + (s.contentIsVip ? ' VIP' : '') + (s.contentIsInfinityVision ? ' IV' : ''),
+      session: s.externalId
+    };
+  };
   async function traerFunciones(movie, cinemaId, opc = {}) {
     // onFechas recibe solo las fechas de la semana que se muestra (y la semana, con lo que queda después)
     const onFechas = opc.onFechas && ((fs) => { const v = semanaDe(fs, hoyIso()); opc.onFechas(fs.filter((d) => d >= v.desde && d <= v.hasta), v); });
@@ -2333,7 +2521,6 @@
     return recortarSemana(unicas);
   }
   // deja solo las funciones de la semana que se muestra (7 días desde hoy, o la primera semana de una película especial)
-  const hoyIso = () => iso(new Date());
   function recortarSemana(shows) {
     const v = semanaDe(shows.map((x) => ddmmAIso(x.date)), hoyIso());
     const r = shows.filter((x) => { const d = ddmmAIso(x.date); return d >= v.desde && d <= v.hasta; });
@@ -2386,8 +2573,9 @@
     let cins = movie.cinemas;
     if (!cins.length) {   // la cartelera de plan B no trae complejos
       const all = await api('content/shows/all', { contentId: movie.id });
-      cins = all.filters?.cinemas || [];
+      cins = (Array.isArray(all?.filters?.cinemas) ? all.filters.cinemas : []).filter((c) => c && c.id != null).map((c) => ({ id: String(c.id), name: String(c.name || '') }));
     }
+    pagosSeguidas = 0;
     if (cinemaId) cins = cins.filter((c) => c.id === cinemaId);
 
     // todos los complejos a la vez; las formas de pago de cada función arrancan apenas llega su complejo
@@ -2415,12 +2603,15 @@
     const workers = Array.from({ length: CONCURRENCY }, trabajador);
     await Promise.all(cins.map(async (c) => {
       let days = [];
-      try { days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id }); } catch { caidos.push(c.name); }
-      if (Array.isArray(days) && days.some((d) => /deshabilitad/i.test(String(d?.date?.name || '')))) deshab = true;   // Movie cierra la venta online (p. ej. de noche)
-      if (!stale()) for (const d of Array.isArray(days) ? days : []) for (const s of Array.isArray(d?.shows) ? d.shows : []) {
-        // una función con datos raros se descarta sola, sin tumbar la búsqueda
-        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(String(d?.date?.id || '')) || !/^\d{1,2}:\d{2}$/.test(String(s?.hour || ''))) continue;
+      try {
+        days = await api('shows/scheduled/date/list', { contentId: movie.id, cinemaId: c.id });
+        if (!Array.isArray(days)) throw new Error('Movie respondió con error');   // una respuesta rara es un complejo sin leer, no "sin funciones"
+      } catch { days = []; caidos.push(c.name); }
+      if (days.some((d) => /deshabilitad/i.test(String(d?.date?.name || '')))) deshab = true;   // Movie cierra la venta online (p. ej. de noche)
+      if (!stale()) for (const d of days) for (const s of Array.isArray(d?.shows) ? d.shows : []) {
+        // una función con datos raros se descarta sola, sin tumbar la búsqueda; la que empezó hace más de 10 minutos tampoco entra
         const sh = showMovie(c, d, s);
+        if (!sh || msFuncion(sh) < Date.now() - 600e3) continue;
         shows.push(sh);
         if (ddmmAIso(sh.date) <= tope) { total++; meter(sh); } else lejanas.push(sh);
       }
@@ -2444,7 +2635,7 @@
   // El "día" arranca a las 10:00 (hora local): la primera búsqueda después de esa hora trae todo de nuevo
   // y las siguientes piden solo las funciones nuevas. La cartelera (qué funciones hay) se sigue pidiendo siempre.
   const PAGOS_DIA = 'movieDD.pagosDia';
-  const diaPagos = () => iso(new Date(Date.now() - 10 * 3600e3));
+  const diaPagos = () => diaUyDe(Date.now() - 10 * 3600e3);
   const PAGOS_VIGENCIA = 3 * 3600e3;   // una promo puede cerrarse en el día: cada función se vuelve a pedir a las 3 horas
   let pagosDia = null, pagosDiaT = 0;
   function pagosGuardados() {
@@ -2465,7 +2656,13 @@
   // formas de pago de una función (y su entrada normal, la que usa la web para abrir una compra común)
   async function pagosDe(s, forzar = false) {
     const k = s.cinemaId + '-' + s.session, g = pagosGuardados(), v = g.f[k];
-    if (!forzar && ok(v) && Array.isArray(v.p) && Date.now() - (Number(v.at) || 0) < PAGOS_VIGENCIA) { s.normal = ok(v.n) ? v.n : null; s.pays = v.p; s.failed = false; s.delDia = true; return; }
+    if (!forzar && ok(v) && Array.isArray(v.p) && reciente(v.at, PAGOS_VIGENCIA)) {
+      s.normal = ok(v.n) ? v.n : null; s.failed = false; s.delDia = true;
+      s.pays = v.p.filter((p) => ok(p) && typeof p.name === 'string' && p.name.trim()).map((p) => ({ name: p.name, max: Math.max(0, Number(p.max) || 0) }));
+      return;
+    }
+    // Movie no contesta las formas de pago (8 seguidas): no se le sigue pidiendo una por función. "Reintentar" vuelve a probar
+    if (!forzar && pagosSeguidas >= PAGOS_CORTE) { s.pays = []; s.failed = true; return; }
     try {
       const opts = await api('shows/payments/options/list', { cinemaId: s.cinemaId, showId: s.session, userSessionId: '' });
       const lista = (Array.isArray(opts) ? opts : []).filter((o) => o && typeof o.name === 'string' && o.name.trim());
@@ -2474,19 +2671,23 @@
       s.pays = unicos(lista.filter((o) => !/tengo un c[oó]digo/i.test(o.name)).map((o) => ({ name: o.name.trim(), max: Math.max(0, Number(o.maxTickets) || 0) })));
       s.failed = false; s.delDia = false;
       if (s.normal || s.pays.length) { g.f[k] = { n: s.normal, p: s.pays, at: Date.now() }; guardarPagosDia(); }   // una respuesta vacía no se guarda: se vuelve a pedir
-    } catch { s.pays = []; s.failed = true; }
+      pagosSeguidas = 0;
+    } catch { s.pays = []; s.failed = true; pagosSeguidas++; }
   }
+  const PAGOS_CORTE = 8;
+  let pagosSeguidas = 0;   // fallas seguidas al pedir formas de pago
   // "Reintentar": vuelve a pedir solo las funciones que fallaron; lo demás (y los asientos contados) queda
   async function reintentarFallidas() {
     if (!scan) return;
     const malas = scan.shows.filter((x) => x.failed), id = searchId;
     if (!malas.length) return;
+    pagosSeguidas = 0;
     setBusy(true); status(`Reintentando ${malas.length}…`); progress(0, malas.length);
     await pool(malas, pagosDe, (n, t) => { if (id === searchId) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); } });
     if (id !== searchId) return;
     setBusy(false); progress(0, 0);
     const failed = scan.shows.filter((x) => x.failed).length;
-    status(`${plural(scan.shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
+    status(`${plural(scan.shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`, failed > 0);
     renderChips(scan.shows); render(); guardarCache();
   }
 
@@ -2507,7 +2708,7 @@
     if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, salaLife(x));
     renderChips(shows);
     const failed = shows.filter((s) => s.failed).length;
-    status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`);
+    status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`, failed > 0);
     progress(0, 0);
     // desde «Siguiente: buscar funciones»: la lista y el conteo de asientos esperan a «Ver funciones» (último paso),
     // así solo se cuentan las salas que pasan los filtros de sala y pago
@@ -2515,7 +2716,7 @@
     enPasos = !!sig;
     render();
     guardarCache();   // solo se guarda lo que se pudo mostrar
-    if (sig) return irPaso(sig);
+    if (sig) return irPaso(sig, document.activeElement === $('go'));   // buscó con el teclado: el foco sigue a la pestaña nueva
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
     contarSiCorresponde();
   }
@@ -2528,6 +2729,7 @@
     if (!current) return;
     const movie = current, id = ++searchId, cinemaId = $('cinema').value;
     countId++; counting = null; countMsg = ''; huboVencidas = false; if (!conservar) { salas.clear(); if ($('sala').open) $('sala').close(); }
+    lifeMapa = true; lifeSinMapa = 0; lifeFreno = 0; lifeFallas = 0;   // una mala racha de mapas de Life no dura toda la visita: cada búsqueda prueba de nuevo
     const stale = () => id !== searchId;
     ls.set(K('cinema'), cinemaId);
     setBusy(true); status('Buscando funciones…'); progress(0, 1);
@@ -2574,9 +2776,13 @@
     return (c === 'x' ? r : (r & 3) | 8).toString(16);
   });
 
+  // Movie, de a una compra también entre pestañas: con el candado del navegador (Web Locks) o, si no lo tiene
+  // (iPhone viejo), con uno anotado en lo guardado. La compra abierta queda anotada para que otra pestaña la cancele.
+  const ID_COMPRA = /^[0-9a-f]{32}$/;   // lo guardado se usa solo si tiene la forma de un id nuestro (y no es del futuro)
   const lector = crearLectorMovie({ post: (...a) => post(...a), api: (...a) => api(...a), uuid, sleep, client: CLIENT,
-    entrePestanas: navigator.locks ? (fn) => navigator.locks.request('cartelerasuy-movie-compra', fn) : undefined,
-    compartida: { leer: () => { const c = ls.get('compraSinCancelar', {}); return c.id && Date.now() - c.at < LIBERA_MOVIE ? c.id : null; }, guardar: (id) => ls.set('compraSinCancelar', id ? { id, at: Date.now() } : null) } });
+    entrePestanas: navigator.locks ? (fn) => navigator.locks.request('cartelerasuy-movie-compra', fn)
+      : candadoGuardado({ sleep, yo: uuid(), guardado: { leer: () => { const c = ls.get('movieLock', {}); return typeof c.yo === 'string' && typeof c.at === 'number' ? c : null; }, guardar: (v) => ls.set('movieLock', v) } }),
+    compartida: { leer: () => { const c = ls.get('compraSinCancelar', {}); return typeof c.id === 'string' && ID_COMPRA.test(c.id) && reciente(c.at, LIBERA_MOVIE) ? c.id : null; }, guardar: (id) => ls.set('compraSinCancelar', id ? { id, at: Date.now() } : null) } });
 
   // mapas de Life: nunca más de LIFE_A_LA_VEZ a la vez, sumando "Contar" y "Ver sala"
   let lifeLibres = LIFE_A_LA_VEZ; const lifeEspera = [];
@@ -2588,12 +2794,17 @@
   // Movie: igual que la web, abre una compra de 1 entrada normal, lee la sala y la cancela enseguida (ver crearLectorMovie).
   async function leerSala(show, alLeer) {
     if (show.grupo) {
-      const d = await grupoGet(`/api/funciones/${show.session}?complejo=${show.cinemaId}`);
-      if (d.error || !d.asientos) throw new Error(d.message || 'Grupocine no devolvió la sala');
+      const d = await grupoGet(`/api/funciones/${enUrl(show.session)}?complejo=${enUrl(show.cinemaId)}`);
+      if (d.error || !d.asientos) throw new Error('Grupocine no devolvió la sala');
       return resumenGrupo(d);
     }
     if (show.life) {
-      const r = await turnoLife(() => fetch(`${LIFE_PROXY}/api/seat/schedule/${encodeURIComponent(show.session)}`, { signal: AbortSignal.timeout(8000) }));
+      if (Date.now() < lifeFreno) throw new Error('Life pidió esperar un momento');   // no se le insiste a un cine que está frenando o caído
+      const r = await turnoLife(() => fetch(`${LIFE_PROXY}/api/seat/schedule/${enUrl(show.session)}`, { signal: AbortSignal.timeout(8000) }));
+      if (r.status === 429 || r.status >= 500) {
+        if (r.status === 429 || ++lifeFallas >= 3) { lifeFreno = Date.now() + 30e3; lifeFallas = 0; }
+        throw new Error(r.status === 429 ? 'Life está recibiendo demasiadas consultas' : 'Life está con problemas');
+      }
       if (r.status === 404 || r.status === 403) {   // esa función no tiene mapa; recién con 3 seguidas se entiende que Life no deja leer ninguno
         if (++lifeSinMapa >= 3) lifeMapa = false;
         throw Object.assign(new Error('Life no permite leer el mapa'), { sinMapa: true });
@@ -2601,7 +2812,7 @@
       if (!r.ok) throw new Error('Life no respondió');
       const res = resumenLife(await r.json());
       if (!res.total) throw new Error('Life no devolvió la sala');
-      lifeSinMapa = 0;
+      lifeSinMapa = 0; lifeFallas = 0;
       return res;
     }
     // entrada guardada vieja: si falló justo al abrir la compra, se piden de nuevo las formas de pago y se reintenta una vez
@@ -2661,11 +2872,13 @@
   }
 
   // de a una función por vez: nunca hay más de una compra abierta
-  async function contarTodas() {
+  // se intentó leer y no se pudo (en Life queda con libres y totales, marcada como falla)
+  const salaFallida = (k) => { const x = salas.get(k); return x?.st === 'err' || (x?.st === 'ok' && !!x.r.fallo && !x.r.sinMapa); };
+  async function contarTodas(soloFallidas = false) {
     if (scan?.movie.life && !lifeMapa) return;   // sin mapas de Life: ya trae los lugares libres
     vencerSalas(); huboVencidas = false;
     const id = ++countId;
-    const keys = aContar().filter(sinContar);
+    const keys = (soloFallidas ? visibleKeys.filter(salaFallida) : aContar()).filter(sinContar);
     counting = { done: 0, total: keys.length };
     countMsg = '';
     render();
@@ -2687,6 +2900,7 @@
       if (lector.pendiente()) {                              // no se pudo cancelar una: no seguir abriendo
         countId++; counting = null;
         countMsg = 'Frené el conteo: no pude cancelar una compra de prueba en Movie (no se paga y Movie la libera sola). Tocá Contar en un rato.';
+        status(countMsg, true);   // con una mejor opción a la vista el aviso de arriba no se dibuja: acá se ve siempre
         render(); announce(countMsg); return;
       }
       if (id !== countId) return;
@@ -2697,7 +2911,7 @@
     }
     const errs = keys.filter((k) => !contada(k)).length;
     counting = null;
-    countMsg = `Listo: ${keys.length - errs} funciones contadas${errs ? `, ${errs} sin datos` : ''}.`;
+    countMsg = `Listo: ${plural(keys.length - errs, 'función contada', 'funciones contadas')}${errs ? `, ${errs} sin datos` : ''}.`;
     pausaClic = Date.now() + 400;   // la lista se reordena: evitar que un toque caiga en otra fila
     render();
     announce(countMsg + ' ' + (resumenMejor() || ''));
@@ -2740,7 +2954,7 @@
     if (!counting && scan && !enPasos) {   // al abrir una sala: los totales de arriba también se ponen al día
       const act = $('out').querySelector('.tbAct'), tot = $('out').querySelector('[data-contadas]');
       if (act) act.innerHTML = accionConteo();
-      if (tot) tot.textContent = visibleKeys.filter(contada).length;
+      if (tot) tot.textContent = listaKeys.filter(contada).length;   // la misma cuenta que al redibujar: las de la lista, no las escondidas por "Solo con…"
     }
     const dlg = $('sala');
     if (dlg.open && dlg.dataset.key === key && salas.get(key)?.st === 'ok') pintarSala(key);
@@ -2779,8 +2993,9 @@
       $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p>
         <div class="stats sk">${'<div><b>&nbsp;</b><span>&nbsp;</span></div>'.repeat(4)}</div>
         <div class="pick sk">&nbsp;</div>
-        <div class="skMap"><span>Leyendo la sala…</span></div>`;
-      await contarUna(key);
+        <div class="skMap"><span id="skTxt" role="status">Leyendo la sala…</span></div>`;
+      const demora = setTimeout(() => { const t = $('skTxt'); if (t && dlg.dataset.key === key) t.textContent = `${nombreCad()} está tardando en responder. Sigo esperando…`; }, 8000);
+      try { await contarUna(key); } finally { clearTimeout(demora); }
       if (!dlg.open || dlg.dataset.key !== key || !showsByKey.has(key)) return;
       if (!salas.has(key)) { dlg.close(); return; }   // se descartó porque cambió la búsqueda
     }
@@ -2832,6 +3047,7 @@
         <div><b>${j.mejor}</b><span>juntos como máximo · ${j.filas} fila${j.filas === 1 ? '' : 's'} con ${qty}</span></div>
         ${r.silla || r.acomp ? `<div><b>${r.silla}</b><span>para silla de ruedas${r.acomp ? ` · ${r.acomp} para acompañante` : ''}</span></div>` : ''}
       </div>
+      ${r.ventaWeb ? '' : aviso([`<b>Esta función no se vende por la web de ${esc(nombreCad())}.</b> Las entradas se compran en la boletería del cine.`], 'peligro')}
       ${b ? `<div class="pick"><b>Mejor para ${qty}:</b> fila ${esc(b.fila)}, asiento${qty > 1 ? 's' : ''} ${esc(rangoTxt(b.rango))} ${b.zona === 'A' ? '<span class="ztag zt-A">zona ideal</span>' : '<span class="ztag zt-out">fuera de la zona ideal</span>'} <span class="hint">(marcado con borde)</span></div>`
           : `<div class="pick bad">No hay ${qty} asientos libres juntos en esta función.</div>`}
       <div class="legend" aria-hidden="true">
@@ -2899,18 +3115,21 @@
       const selG = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
       return `<div class="eleccion">
         <h3>Tu elección</h3>
-        <p class="hint">${extInstalada()
+        <p class="hint">${extInstalada() && scan.movie.slugGrupo
           ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Grupocine</b> se abre directo el mapa de asientos de esta función, en este complejo. Después elegís las entradas:`
+          : !scan.movie.slugGrupo ? `Al tocar <b>Continuar en Grupocine</b> se abre la portada de grupocine.com.uy (Grupocine no informó la página de esta película). Buscá <b>${esc(scan.movie.title)}</b> ahí y marcá esto en este orden:`
           : `Al tocar <b>Continuar en Grupocine</b> se abre <b>${esc(scan.movie.title)}</b> en grupocine.com.uy. Marcá esto en este orden${tactil.matches ? '' : ' (o <button type="button" class="link" data-mk>instalá la extensión</button> para abrir directo el mapa de asientos)'}:`}</p>
         <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selG ? selG : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
         <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
       </div>
       <div class="seguir"><a class="primary big" id="seguirBtn" href="${esc(link)}" data-base="${esc(link)}" target="_blank" rel="noopener">Continuar en Grupocine <svg class="i"><use href="#i-arrow"/></svg><span class="sr"> (se abre en otra pestaña)</span></a></div>`;
     }
+    const sinPagina = !scan.movie.slug;   // cartelera de emergencia: Movie no dijo cuál es la página de la película
     const selPago = pagos.length > 1 ? `<select id="pagoSel" aria-label="Forma de pago para Movie">${pagos.map((n) => `<option${n === pagoElegido(pagos) ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>` : '';
     return `<div class="eleccion">
       <h3>Tu elección</h3>
-      <p class="hint">${extInstalada()
+      <p class="hint">${sinPagina ? `Al tocar <b>Continuar en Movie</b> se abre la portada de movie.com.uy (Movie no informó la página de esta película). Buscá <b>${esc(scan.movie.title)}</b> ahí y marcá esto en este orden:`
+        : extInstalada()
         ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado (los asientos los elegís vos):`
         : tactil.matches
           ? `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (en la computadora, con la extensión, se marca solo):`
@@ -2976,7 +3195,7 @@
   function focoActual() {
     const el = document.activeElement;
     if (!el || !$('out').contains(el)) return null;
-    for (const a of ['data-key', 'data-count', 'data-stop', 'data-retry', 'data-ideal', 'data-view']) if (el.hasAttribute(a)) return `[${a}${a === 'data-key' || a === 'data-view' ? `="${CSS.escape(el.getAttribute(a))}"` : ''}]`;
+    for (const a of ['data-key', 'data-count', 'data-releer', 'data-stop', 'data-retry', 'data-ideal', 'data-view']) if (el.hasAttribute(a)) return `[${a}${a === 'data-key' || a === 'data-view' ? `="${CSS.escape(el.getAttribute(a))}"` : ''}]`;
     return null;
   }
 
@@ -3029,9 +3248,12 @@
       return;
     }
     const link = enlacePeli(m);
+    // salas que se intentó leer y no se pudo: se avisa con fuerza y se ofrece reintentar (no alcanza con "N sin datos" en gris)
+    const sinLeer = counting ? 0 : visibleKeys.filter(salaFallida).length;
 
     const notes =
       avisoCaidos(scan.caidos) + (scan.avisoRango || '') +
+      (sinLeer ? aviso([`<b>No pude leer ${plural(sinLeer, 'sala', 'salas')}:</b> ${esc(nombreCad())} no respondió. ${lector.pendiente() ? 'Probá de nuevo en un rato.' : '<button class="link" type="button" data-releer>Reintentar</button>'}`], 'peligro') : '') +
       (huboVencidas ? aviso(['<b>Borré los asientos contados hace más de 10 minutos.</b> Volvé a contarlos para ver los libres de ahora.']) : '') +
       (unknown.length ? aviso([`<b>Sin datos: ${m.grupo ? 'Grupocine' : m.life ? 'Life' : 'Movie'} no respondió</b> (${unknown.map(esc).join(', ')}). <button class="link" type="button" data-retry>Reintentar</button>`], 'peligro') : '') +
       (missing.length ? aviso([`<b>Sin funciones con esas condiciones:</b> ${missing.map(esc).join(', ')}`]) : '') +
@@ -3049,7 +3271,7 @@
     if (!days.length) {
       $('out').innerHTML = head + (fueraRango && !enFechas.length
         ? `<div class="empty">No hay funciones con esas fechas, tipo de sala o idioma. Hay ${fueraRango} ocultas por esos filtros.</div>`
-        : `<div class="empty">${selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`);
+        : `<div class="empty">${!m.life && !topes(scan.shows).size && scan.shows.some((x) => x.failed) ? `${esc(nombreCad())} no respondió las formas de pago, así que no sé qué funciones te sirven. Tocá <b>Reintentar</b> en el aviso de arriba.` : selected.size ? `Ningún día tiene funciones con esas formas de pago para ${qty} entrada${qty > 1 ? 's' : ''}.` : 'No marcaste ninguna forma de pago. Marcá al menos una (o tocá <b>todas</b>).'}</div>`);
       if (foco) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
       okPorKey = new Map(); if ($('sala').open && salas.get($('sala').dataset.key)?.st === 'ok') pintarSala($('sala').dataset.key);   // "Tu elección" sin formas de pago marcadas
       announce('No hay funciones con estos filtros.');
@@ -3069,6 +3291,7 @@
     const conIdeales = (k) => { const s = salas.get(k); return s?.st !== 'ok' || (s.r.ventaWeb && ideales(s.r) >= qty); };
     const ocultos = soloIdeales ? filas.filter((f) => !conIdeales(f.key)).length : 0;
     if (soloIdeales) filas = filas.filter((f) => conIdeales(f.key));
+    listaKeys = filas.map((f) => f.key);
     // la lista se arma antes que la barra: así se sabe qué funciones tiene la página (Movie cuenta solo esas)
     const cuerpo = filas.length ? grupos(filas, qty) :
       `<div class="empty">Ninguna función contada tiene ${qty} libre${qty > 1 ? 's' : ''} en zona ideal. Desmarcá "Solo con…" para verlas todas.</div>`;
@@ -3126,7 +3349,7 @@
   // ---------- Paginación: la lista se muestra de a 15 funciones ----------
   // La página vuelve a la 1 cuando cambian las funciones de la lista (filtros, fechas, vista, "Solo con…").
   // El conteo de asientos no la mueve: la firma usa todas las funciones filtradas, no las que "Solo con…" esconde al contar.
-  let pagina = 0, paginaFirma = '', paginaKeys = [];
+  let pagina = 0, paginaFirma = '', paginaKeys = [], listaKeys = [];   // listaKeys: las funciones de la lista (todas las páginas)
   const aContar = () => aContarDe(scan?.movie, visibleKeys, paginaKeys);
   function rangoPagina(filas) {
     const firma = vista + '|' + soloIdeales + '|' + [...visibleKeys].sort().join(',');
@@ -3205,7 +3428,7 @@
     if (s?.st === 'ok' && !s.r.total) return `<span class="dyn"><span class="c-l"><span class="mut">sin mapa</span></span><span class="c-z"></span><span class="c-m"></span></span>`;
     if (s?.st === 'ok' && s.r.simple) {   // Life: libres y ocupación, sin mapa
       const r = s.r, pct = r.total ? Math.round(100 * (r.total - r.libres) / r.total) : 0;
-      return `<span class="dyn"><span class="c-l"><b class="${r.libres >= qty ? 'ide' : 'zero'}">${r.libres}</b> <span class="mut">libres</span></span><span class="c-z"><span class="mut">de ${r.total}</span><span class="ibar" aria-hidden="true"><i style="width:${100 - pct}%"></i></span></span><span class="c-m"><span class="mut">${pct}% ocupada</span></span></span>`;
+      return `<span class="dyn simple"><span class="c-l"><b class="${r.libres >= qty ? 'ide' : 'zero'}">${r.libres}</b> <span class="mut">libres</span><span class="mut deN"> de ${r.total}</span></span><span class="c-z"><span class="mut">de ${r.total}</span><span class="ibar" aria-hidden="true"><i style="width:${100 - pct}%"></i></span></span><span class="c-m"><span class="mut">${pct}% ocupada</span></span></span>`;
     }
     if (s?.st === 'load') lib = '<span class="mut">contando…</span>';
     else if (s?.st === 'err') lib = '<span class="err">sin datos</span>';
@@ -3258,6 +3481,7 @@
     if (e.target.closest('[data-rebuscar]')) return search(true);
     if (e.target.closest('[data-qv-retry]')) return pintarExplora();
     if (e.target.closest('[data-retry]')) return reintentarFallidas();   // solo lo que falló; los asientos contados quedan
+    if (e.target.closest('[data-releer]')) return contarTodas(true);   // solo las salas que no se pudieron leer
     if (e.target.closest('[data-count]')) return contarTodas();
     if (e.target.closest('[data-stop]')) return stopCount();
     if (e.target.closest('[data-ideal]')) { soloIdeales = e.target.closest('[data-ideal]').checked; return render(); }
@@ -3298,6 +3522,7 @@
     if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
     exploraCache.clear(); moviePares.clear(); estrenosCache.clear();
+    lifeMapa = true; lifeSinMapa = 0; lifeFreno = 0; lifeFallas = 0;   // Actualizar también vuelve a probar los mapas de Life
     if (cadena() === 'grupo') grupoOlvidar();
     if (estrenos) { exploraPendiente = { estrenos: true }; await loadMovies(true); return; }
     if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película
@@ -3305,7 +3530,8 @@
 
   $('autoCount').checked = ls.get('autoCount', false);
   $('autoCount').addEventListener('change', () => ls.set('autoCount', $('autoCount').checked));
-  { const r = ls.get('rango', {}); const hoy = iso(new Date());
+  { const r = ls.get('rango', {}); const hoy = hoyIso();
+    for (const k of ['desde', 'hasta']) if (!/^\d{4}-\d{2}-\d{2}$/.test(r[k] || '')) r[k] = '';   // lo guardado con otra forma se ignora
     // un rango que ya pasó no sirve: se limpia
     const tope = semanaDe([], hoy).hasta;   // como mucho 7 días desde hoy
     if ((r.hasta && r.hasta < hoy) || (r.desde && r.desde > tope)) { r.desde = ''; r.hasta = ''; }
@@ -3387,7 +3613,7 @@
     if (!m) return;
     // ¿ya está todo traído (panel con "Todos" o caché fresca)? entonces no se pide nada
     let ya = scan && scan.movie.id === m.id && scan.clave === claveCache(m.id, '') && Date.now() - scan.at < GRACIA_FUNCIONES && !scan.caidos?.length ? scan : null;
-    if (!ya) { try { const d = JSON.parse(localStorage.getItem(claveCache(m.id, '')) || 'null'); if (d && Array.isArray(d.shows) && Date.now() - d.at < GRACIA_FUNCIONES) ya = d; } catch {} }
+    if (!ya && cadena() !== 'life') { const d = leerGuardado(claveCache(m.id, '')); if (d?.shows.length) ya = d; }
     if (ya) {
       const sh = recortarSemana(ya.shows);
       wiz.pre = { movieId: m.id, shows: sh, done: true, n: 0, t: 0, at: ya.at, fechas: [...new Set(sh.map((x) => ddmmAIso(x.date)))].sort(), semana: sh.semana };
@@ -3401,7 +3627,7 @@
       onProgress: (n, t) => {
         pre.n = n; pre.t = t;
         const el = $('wizPre'); if (el) el.textContent = `Cargando datos… ${n} de ${t}`; setBarra('wizBar', n, t);
-        if (pre.esperando) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); }
+        if (pre.esperando && pre.esperando === searchId) { status(`Cargando datos… ${n} de ${t}`); progress(n, t); }   // solo mientras esa búsqueda siga siendo la de la pantalla
       } })
       .then((sh) => { if (wiz.pre !== pre || !sh) return; pre.shows = sh; pre.done = true; if ($('wiz').open && wiz.paso === P_SALA) pintarAsistente(false); })
       .catch(() => { if (wiz.pre === pre) { pre.done = true; if ($('wiz').open && (wiz.paso === P_SALA || wiz.paso === 1)) pintarAsistente(false); } });
@@ -3427,23 +3653,23 @@
     // paso 4: todo arranca desmarcado; marcar algo filtra, no marcar nada = todas
     cargarWizSel();
     $('wizNoMostrar').checked = !!ls.get('wizOff', false);
-    anticipar();
-    pintarAsistente();
+    pintarAsistente();   // las funciones se traen recién al elegir la película (o al pasar del primer paso), no por abrir el asistente
     if (!$('wiz').open) $('wiz').showModal();
   }
 
   // paso 1: muestra solo las películas que coinciden con el texto y con el complejo elegido
   function filtrarPelis() {
-    const q = ($('wizFiltro')?.value || '').trim().toLowerCase();
+    const q = claveTitulo($('wizFiltro')?.value);   // sin tildes ni signos, igual que en el panel
     let n = 0;
     $('wizBody').querySelectorAll('.wmv').forEach((b) => {
-      const t = b.querySelector('.t').textContent.toLowerCase();
+      const t = claveTitulo(b.querySelector('.t').textContent);
       b.hidden = !!(q && !t.includes(q));   // el complejo se elige en el paso 3
       if (!b.hidden) n++;
     });
     if ($('wizSinPelis')) $('wizSinPelis').hidden = n > 0;
   }
   function pintarAsistente(enfocar = true) {
+    if (!movies.length) wiz.inicio = true;   // sin cartelera no hay películas para elegir: la pregunta de entrada dice qué pasa y deja cambiar de cine
     $('wiz').classList.toggle('entrada', !!wiz.inicio);
     if (wiz.inicio) {   // pregunta de entrada: ¿sabés qué querés ver?
       $('wizStep').textContent = '';
@@ -3454,7 +3680,8 @@
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
         </div>
         <p class="wizLbl">¿Qué querés hacer?</p>
-        ${movies.length ? '' : aviso([`<b>No pude leer la cartelera de ${esc(nombreCad())}.</b> Elegí otro cine o tocá Actualizar en un rato.`], 'peligro')}
+        ${movies.length ? '' : carteleraCargando ? `<p class="wnote" role="status">Cargando la cartelera de ${esc(nombreCad())}…</p>`
+          : aviso([carteleraFalla ? `<b>No pude leer la cartelera de ${esc(nombreCad())}.</b> Elegí otro cine o tocá Actualizar en un rato.` : `<b>${esc(nombreCad())} no tiene películas con funciones publicadas ahora.</b> Elegí otro cine.`], 'peligro')}
         <div class="wizModo${movies.length ? '' : ' sinCartelera'}">
           <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span>Mirá todas las películas de ${esc(nombreCad())} con sus horarios de hoy y elegí desde ahí.</span></button>
           <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span>Elegí la película y te ayudo a encontrar día, horario, forma de pago y los mejores asientos.</span></button>
@@ -3465,8 +3692,10 @@
       return;
     }
     $('wizNext').hidden = false;
+    if (wiz.paso >= 1) anticipar();   // pasó de elegir película: se van trayendo sus funciones (si ya están, no pide nada)
     if (wiz.paso !== wiz.pasoPintado) { wiz.pasoPintado = wiz.paso; wiz.bloqueo = Date.now() + 280; wiz.bx = wiz.px; wiz.by = wiz.py; }   // un doble toque no cae en el paso nuevo
     const m = movies.find((x) => x.id === wiz.movie);
+    if (m) wiz.titulo = m.title;
     $('wizStep').textContent = `Paso ${wiz.paso + 1} de ${PASOS.length}${OPCIONAL.has(wiz.paso) ? ' · opcional' : ''}`;
     $('wizTitle').innerHTML = `<span class="sr">Paso ${wiz.paso + 1} de ${PASOS.length}: </span>${esc(PASOS[wiz.paso])}`;
     $('wizDots').innerHTML = PASOS.map((_, i) => `<i class="${i === wiz.paso ? 'on' : i < wiz.paso ? 'done' : ''}"></i>`).join('');
@@ -3512,7 +3741,7 @@
       const avisoF = fallo ? aviso([`<b>${esc(nombreCad())} no respondió.</b> Elegí igual y se busca al final.`], 'peligro')
         : !fs ? '<p class="wnote">Revisando qué días tiene funciones…</p>'
         : !fs.length ? aviso(['<b>Esta película todavía no tiene funciones publicadas.</b>'])
-        : fs[0] > iso(new Date()) ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
+        : fs[0] > hoyIso() ? `<p class="wnote">Las funciones empiezan el <b>${fechaTxt(fs[0])}</b>${fs.length > 1 ? ` y hay hasta el ${fechaTxt(maxF)}` : ''}</p>`
         : `<p class="wnote">Hay funciones hasta el <b>${fechaTxt(maxF)}</b></p>`;
       html = (semana?.especial ? masAdelante : avisoF + masAdelante) + `<div class="wtiles" role="radiogroup" aria-label="Fecha">
           ${op('hoy', 'Hoy', fechaTxt(h))}${op('manana', 'Mañana', fechaTxt(mn))}
@@ -3601,7 +3830,7 @@
     const tope = topes(cs), nombres = [...tope.keys()].sort((a, b) => a.localeCompare(b, 'es'));
     const chip = (attr, v, label, extra, on) => `<button type="button" class="chip big" ${attr}="${esc(v)}" aria-pressed="${on}">${esc(label)}${extra ? ` <small>${esc(typeof extra === 'number' ? `${extra} ${extra === 1 ? 'función' : 'funciones'}` : extra)}</small>` : ''}</button>`;
     const hayIV = [...tipos.keys()].some((t) => /\bIV\b/.test(t));
-    const grupo = (titulo, id, cuerpo, extra = '') => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-limpiar="${id}" aria-label="${titulo}: quitar lo marcado">Limpiar</button>${extra}</div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
+    const grupo = (titulo, id, cuerpo, extra = '') => `<div class="wgroup"><div class="wgh"><span class="wlbl" id="${id}">${titulo}</span><button type="button" class="link" data-limpiar="${id}" aria-label="Limpiar ${titulo.toLowerCase()}">Limpiar</button>${extra}</div><div class="chips" role="group" aria-labelledby="${id}">${cuerpo}</div></div>`;
     const sinPago = cadena() === 'life';   // Life no publica formas de pago
     return `<p class="wnote" style="margin-bottom:6px">${plural(cs.length, 'función', 'funciones')} con lo elegido. Marcá solo lo que te importa; lo que no marques, vale todo.</p><p class="wcuenta" id="wizCuenta" role="status">${cuentaSalaPago()}</p>` +
       (tipos.size > 1 ? grupo('Tipo de sala', 'wgTipo', [...tipos].sort((a, b) => a[0].localeCompare(b[0])).map(([t, n]) => chip('data-wtipo', t, t, n, wiz.selTipo.has(t))).join(''),
@@ -3632,6 +3861,10 @@
     $('wiz').close();
     wiz.terminando = false;
     pickMovie(wiz.movie);
+    if (current?.id !== wiz.movie) {   // salió de la cartelera con el asistente abierto: no se busca otra en su lugar
+      const t = `${wiz.titulo || 'Esa película'} ya no tiene funciones publicadas en ${nombreCad()}. Elegí otra película.`;
+      status(t, true); announce(t); return;
+    }
     $('cinema').value = wiz.cinema; ls.set(K('cinema'), wiz.cinema);
     $('qty').value = wiz.qty; ls.set('qty', Number(wiz.qty) || 2);
     if (wiz.rango === 'otra') { $('desde').value = wiz.desde; $('hasta').value = wiz.hasta; }
@@ -3658,7 +3891,7 @@
     };
     if (pre.done) return usar();
     // todavía está trayendo: se espera esa misma carga y se muestra su avance
-    pre.esperando = true;
+    pre.esperando = id;
     $('out').innerHTML = '<div class="empty">Buscando funciones…</div>';
     status(pre.t ? `Cargando datos… ${pre.n} de ${pre.t}` : 'Buscando funciones…'); progress(pre.n, pre.t || 1);
     if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
@@ -3784,18 +4017,20 @@
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
         : `Instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón o Instalar en el cartel de arriba. También la encontrás en la sala, al lado de Continuar.` },
     { sel: '#tema', t: 'Claro u oscuro', d: 'Con este botón cambiás entre modo claro y oscuro. Y con Actualizar traés la cartelera de nuevo.' },
-    { sel: '#openWiz', t: 'El asistente', d: () => `Si preferís ir paso a paso, el asistente hace la búsqueda por vos.${tour.fin ? ' Ahora se abre para que hagas la primera.' : ' Lo abrís con este botón cuando quieras.'}` },
+    { sel: '#openWiz', t: 'El asistente', d: 'Si preferís ir paso a paso, el asistente hace la búsqueda por vos. Lo abrís con este botón cuando quieras.' },
   ];
   const TOUR_MS = 6500;
-  const tour = { i: 0, t0: 0, paused: false, raf: 0, fin: null, pasos: [] };
+  const tour = { i: 0, t0: 0, paused: false, raf: 0, pasos: [] };
+  const seVe = (sel) => !!document.querySelector(sel)?.getClientRects().length;
+  // qué marca un paso ahora mismo. si: qué marcar cuando lo otro no está a la vista (celular, o la ventana se achicó en medio del tutorial)
+  const destinoTour = (p) => { const el = document.querySelector(p.si && !seVe(p.sel) ? p.si : p.sel); return (p.up && el.closest(p.up)) || el; };
 
-  function iniciarTour(alTerminar) {
-    tour.fin = alTerminar || null;
+  function iniciarTour() {
+    tour.volver = { estrenos: !!estrenos, paso: pasoActual };   // al terminar, cada cosa vuelve a donde estaba
     if (estrenos) document.querySelector('[data-pestana=cartelera]').click();   // el tutorial muestra la búsqueda
     irPaso('cuando');   // los pasos del tutorial están en la primera pestaña
     tour.origen = document.activeElement;   // para devolverle el foco al terminar
-    const seVe = (sel) => !!document.querySelector(sel)?.getClientRects().length;
-    tour.pasos = TOUR.map((p) => (p.si && !seVe(p.sel) ? { ...p, sel: p.si } : p)).filter((p) => seVe(p.sel));   // si: qué marcar cuando lo otro no está a la vista (celular)
+    tour.pasos = TOUR.filter((p) => seVe(p.sel) || (p.si && seVe(p.si)));
     if (!tour.pasos.length) return terminarTour();
     $('tour').hidden = false; marcarAtras();
     document.body.classList.add('touring');
@@ -3810,8 +4045,7 @@
     tour.i = i; tour.t0 = performance.now(); tour.el = 0; tour.paused = pausado;
     const p = tour.pasos[i];
     { const txt = typeof p.d === 'function' ? p.d() : p.d; tour.ms = Math.max(TOUR_MS, txt.split(/\s+/).length * 260); }   // ~230 palabras por minuto
-    const el = document.querySelector(p.sel);
-    const target = p.up ? el.closest(p.up) || el : el;
+    const target = destinoTour(p);
     // en pantallas angostas va arriba, para que el cuadro entre debajo sin taparlo
     target.scrollIntoView({ block: innerWidth < 700 ? 'start' : 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
     $('tourStep').textContent = `${i + 1} de ${tour.pasos.length}`;
@@ -3857,10 +4091,9 @@
     $('tour').hidden = true;
     document.body.classList.remove('touring');
     document.querySelectorAll('body > header, body > main, body > footer').forEach((el) => (el.inert = false));
-    ls.set('tourDone', true);
-    const fin = tour.fin; tour.fin = null;
-    if (fin) { fin(); setTimeout(() => { if (document.activeElement === document.body) $('filter').focus({ preventScroll: true }); }, 50); }
-    else if (tour.origen?.isConnected && tour.origen !== document.body) tour.origen.focus({ preventScroll: true });
+    const v = tour.volver; tour.volver = null;
+    if (v?.estrenos && !estrenos) abrirEstrenos(); else if (v && v.paso !== pasoActual) irPaso(v.paso);
+    if (tour.origen?.isConnected && tour.origen !== document.body) tour.origen.focus({ preventScroll: true });
     else $('filter').focus({ preventScroll: true });   // abierto con "?": el foco vuelve ahí
   }
 
@@ -3871,6 +4104,8 @@
   $('tourTip').addEventListener('pointerenter', (e) => { if (e.pointerType !== 'mouse' || tour.paused) return; tour.paused = true; tour.porHover = true; $('tourPause').textContent = 'Seguir'; });
   $('tourTip').addEventListener('pointerleave', () => { tour.porHover = false; });
   $('tourTip').addEventListener('focusin', (e) => { if (e.target.matches('button:focus-visible') && e.target.id !== 'tourPause') { tour.paused = true; $('tourPause').textContent = 'Seguir'; } });
+  // un clic en la parte oscura no se lleva el foco (desde ahí Escape y las flechas no llegaban al tutorial)
+  $('tour').addEventListener('mousedown', (e) => { if (!$('tourTip').contains(e.target)) { e.preventDefault(); if (!$('tourTip').contains(document.activeElement)) $('tourTip').focus({ preventScroll: true }); } });
   $('tour').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); terminarTour(); }
     else if (e.key === 'ArrowRight') $('tourNext').click();
@@ -3882,8 +4117,9 @@
       f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
   });
-  addEventListener('resize', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } });
-  addEventListener('scroll', () => { if (!$('tour').hidden) { const p = tour.pasos[tour.i]; const el = document.querySelector(p.sel); ubicarTour(p.up ? el.closest(p.up) || el : el); } }, { passive: true });
+  // al cambiar el tamaño de la ventana, lo marcado puede dejar de verse: se vuelve a elegir qué marcar y se trae a la vista
+  addEventListener('resize', () => { if ($('tour').hidden) return; const t = destinoTour(tour.pasos[tour.i]); t.scrollIntoView({ block: innerWidth < 700 ? 'start' : 'center', behavior: 'auto' }); ubicarTour(t); });
+  addEventListener('scroll', () => { if (!$('tour').hidden) ubicarTour(destinoTour(tour.pasos[tour.i])); }, { passive: true, capture: true });
   if (!ls.get('tourVisto', false)) { if (!faltaExt()) $('openTour').classList.add('brillo'); $('tourHint').hidden = false; }   // con el cartel de la extensión a la vista, el ? no compite brillando
   $('tourHint').addEventListener('click', () => $('openTour').click());
 
