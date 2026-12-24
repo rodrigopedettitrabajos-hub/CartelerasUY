@@ -28,24 +28,29 @@
     aviso('La elección del buscador no es válida.', false); return;
   }
   // complejo y día se muestran en la pregunta "¿Completar…?": solo letras, números y signos comunes, y cortos (que nadie pueda escribir ahí un mensaje)
-  if (![e.c, e.d].every((v) => v.length <= 60 && /^[\p{L}\p{N} ,.·'()\-]*$/u.test(v))) { aviso('La elección del buscador no es válida.', false); return; }
+  if (![e.c, e.d].every((v) => v.length <= 60 && /^[\p{L}\p{N} ,.·'()\-\/&°+]*$/u.test(v))) { aviso('La elección del buscador no es válida.', false); return; }
   // una elección de un día que ya pasó no se completa (un enlace viejo elegiría "Jueves 24" de otra semana)
   const hoyUy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Montevideo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   if (e.f < hoyUy) { aviso('Esta elección es de un día que ya pasó. Volvé a CartelerasUY y elegí de nuevo.', false); return; }
+  // tampoco una de dentro de varios meses: Movie muestra solo los próximos días, y "Jueves 24" sería el de esta semana
+  if (e.f > new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)) { aviso('La elección del buscador no es válida.', false); return; }
   const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // lo que viene en la dirección no se toma como HTML
   const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
   const visible = (x) => x && x.offsetParent !== null;
   const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
   // formato de la función: primero la que tiene exactamente las mismas palabras ("2D Esp" no es "2D Esp VIP"); si no hay, la que las contiene
-  const pedidas = norm(e.t).split(' ').filter(Boolean);
+  const pedidas = norm(e.t).split(/[\s.\-]+/).filter(Boolean);   // cortado igual que el texto de Movie: "4D E-Motion" son 4d, e, motion
   const palabras = (txt) => norm(txt.slice(e.h.length)).split(/[\s.\-]+/).filter(Boolean);
   const fmtIgual = (txt) => { const w = palabras(txt); return w.length === pedidas.length && pedidas.every((p) => w.includes(p)); };
   const fmtOk = (txt) => { const w = palabras(txt); return pedidas.every((p) => w.includes(p)); };
-  let otraSala = '';   // a esa hora había una sola función y no era del formato pedido: se elige, pero se avisa
+  // palabras que cambian la sala o el precio: si la función elegida tiene una que no pediste (o le falta algo de lo pedido), se avisa
+  const MARCA = /^(vip|iv|imax|xd|3d|4d|4dx|mx4d|dbox|premium|cena|screenx|atmos)$/;
+  const otraCosa = (txt) => !fmtOk(txt) || palabras(txt).some((w) => MARCA.test(w) && !pedidas.includes(w));
+  let otraSala = '';   // la función elegida a esa hora no es del formato pedido: se elige, pero se avisa
   const esperar = async (fn, ms = 8000) => { for (let t = 0; t < ms; t += 200) { const v = fn(); if (v) return v; await dormir(200); } return null; };
   const elegir = async (sel, fn, que) => {
     if (!sel) throw new Error(`no encontré la lista para elegir ${que}`);
-    const o = await esperar(() => [...sel.options].find((o) => fn(o.text.trim())));
+    const o = await esperar(() => [...sel.options].find((o) => fn(o.text.trim(), o)));
     if (!o) throw new Error(`no encontré ${que}`);
     sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true }));
     await dormir(600);
@@ -55,8 +60,8 @@
   // la función: misma hora y mismo formato; si a esa hora hay una sola, alcanza con la hora
   const horaEn = (textos) => {
     const h = textos.filter((t) => t.startsWith(e.h));
-    const igual = h.find(fmtIgual) || (h.length === 1 ? h[0] : h.find(fmtOk));
-    if (igual && h.length === 1 && pedidas.length && !fmtOk(igual)) otraSala = igual;
+    const igual = h.find(fmtIgual) || (h.length === 1 ? h[0] : h.find((t) => !otraCosa(t)) || h.find(fmtOk));
+    otraSala = igual && pedidas.length && !fmtIgual(igual) && otraCosa(igual) ? igual : '';
     return igual;
   };
 
@@ -77,20 +82,21 @@
     let caja;
     // la página puede tardar: se espera hasta 12 s a que aparezca el formulario de escritorio o la lista de horarios del celular
     const formRapido = () => [...document.querySelectorAll('mv-quick-checkout-detail')].find(visible);
-    await esperar(() => formRapido() || [...document.querySelectorAll('.mv-show')].find(visible), 12000);
+    const hay = await esperar(() => formRapido() || [...document.querySelectorAll('.mv-show')].find(visible), 12000);
+    if (!hay) throw new Error('no apareció el formulario de Movie (puede que la película ya no esté en cartelera)');
     const rapido = formRapido();
+    const dmy = e.f.split('-').reverse().join('/');   // 2026-12-17 → 17/12/2026
     if (rapido) {
       // escritorio: formulario ¿Dónde? ¿Cuándo? ¿A qué hora? Forma de pago
       const s = () => [...rapido.querySelectorAll('select')].filter(visible).slice(1);
       await elegir(s()[0], (t) => norm(t) === norm(e.c), 'el complejo ' + e.c);
-      await elegir(s()[1], diaOk, 'el día ' + e.d);
+      await elegir(s()[1], (t, o) => diaOk(t) || o.value === dmy, 'el día ' + e.d);
       await elegir(s()[2], (t) => t === horaEn([...s()[2].options].map((o) => o.text.trim())), `la función de las ${e.h} (${e.t})`);
       if (e.p) await elegir(s()[3], pagoOk, 'la forma de pago ' + e.p);
       caja = rapido;
     } else {
       // celular: lista de horarios por complejo; tocar uno abre la ventana de compra
       const fecha = [...document.querySelectorAll('select.date')].find(visible);
-      const dmy = e.f.split('-').reverse().join('/');   // 2026-12-17 → 17/12/2026
       if (fecha) await elegir(fecha, (t) => [...fecha.options].some((o) => o.value === dmy && o.text.trim() === t), 'el día ' + e.d);
       const bloque = await esperar(() => [...document.querySelectorAll('.mv-show')].find((b) => norm(b.querySelector('h5')?.textContent) === norm(e.c)));
       if (!bloque) throw new Error('no encontré el complejo ' + e.c);
@@ -105,7 +111,7 @@
     // cantidad con los botones − y +
     // el campo de cantidad es el que tiene un número; después de cada toque se espera a que el número cambie (si no cambia, no se insiste)
     const numero = (x) => /^\d+$/.test(String(x.value).trim());
-    const inp = [...caja.querySelectorAll('input')].find(numero);
+    const inp = [...caja.querySelectorAll('input')].find((x) => x.type !== 'hidden' && visible(x) && numero(x));   // un campo escondido con un número no es la cantidad
     const btn = (signos) => [...caja.querySelectorAll('button')].find((b) => signos.includes(b.textContent.trim()));
     const mas = btn(['+']), menos = btn(['-', '−']);
     for (let i = 0; i < 12 && inp && +inp.value !== e.q; i++) {

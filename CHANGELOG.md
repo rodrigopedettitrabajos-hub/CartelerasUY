@@ -61,6 +61,24 @@ Auditoría completa (código, seguridad y diseño) y pruebas "a romper" con vari
 - `sw.js`: sin conexión, la página de privacidad ya no muestra el buscador; al actualizarse borra solo sus propias versiones guardadas.
 - Pruebas nuevas en `test-core.mjs` para todo lo anterior que es regla.
 
+**Segunda vuelta de pruebas** (seis agentes volvieron a probar los arreglos antes de publicar; lo que encontraron también quedó arreglado)
+- Una búsqueda guardada con salas contadas se recupera al recargar (un arreglo de la primera vuelta la borraba, y en Movie obligaba a repetir las compras de prueba). Una sala guardada rota se saltea sola, sin tirar las demás.
+- Al cerrarse, una pestaña cancela solo la compra de prueba que abrió ella, no la que está usando otra pestaña.
+- El corte de formas de pago de Movie es por búsqueda (una búsqueda vieja que sigue fallando ya no deja a la nueva sin formas de pago). Una respuesta rara ({} o vacía) cuenta como falla, con aviso y Reintentar.
+- Life: el freno de 30 segundos también vale cuando el mapa no contesta o se cuelga, y no se borra con Actualizar ni con otra búsqueda. Reintentar dice cuánto falta en vez de no hacer nada.
+- Cuando una función empieza y sale de la lista, quedás en la página en que estabas (volvía a la página 1). Pasada la medianoche la semana sigue teniendo 7 días.
+- Aviso de salas sin leer: las funciones de Movie sin entrada común se avisan aparte (reintentar no las arregla). "Frené el conteo" se borra cuando el conteo siguiente sale bien.
+- Asistente: ya no queda trabado en "Cargando la cartelera…" al cambiar de cine y tocar Siguiente; al cambiar de cine en la primera pregunta dice "Cargando"; cambiar de cine muchas veces no te saca de la lista de películas.
+- Próximos estrenos conserva lo que escribiste en el buscador cuando llega la cartelera o se cierra el tutorial. Escribir mientras carga la cartelera muestra "Cargando", no "Ninguna película coincide".
+- Lista en pantalla angosta: "Montevideo Shopping" y "Nuevocentro" entran enteros; Life muestra "140 libres de 177"; "✓ Grupocine" entero en celulares de 360 px; el resumen del asistente va en un renglón.
+- Datos raros: el día de la función nunca dice "undefined"; nombres de complejo, sala o forma de pago que no son texto quedan vacíos (no "[object Object]"); horas y fechas imposibles guardadas se descartan; nunca "Infinity libres"; un afiche que no es una dirección https no se pone en la página.
+- Ficha del afiche en ventanas angostas y bajas: va al costado y se angosta para entrar, nunca encima. Tutorial: el recuadro sigue al botón cuando se cambia el tamaño de la ventana y vuelve a mirar que lo marcado esté en pantalla.
+- «¿Qué hay para ver?» tocado mientras carga la cartelera: dice "Cargando" y se abre sola cuando llega (antes no pasaba nada).
+- Extensión: acepta días como "24/12" y complejos con "&" o "/"; "4D E-Motion" ya no da un "Ojo" falso; avisa si la función elegida es VIP (u otra sala especial) y no la pediste; en Life no muestra un error cuando tocás la función marcada; el carrito vacío de Grupocine se reconoce en más formas.
+- Puntajes: si de golpe se pierde más de la mitad de las películas que ya tenían puntaje, queda lo anterior; una parte de Wikipedia que falla no tira las demás. Si los servicios se cuelgan, corta a los 5 minutos y queda lo anterior (antes lo cortaba GitHub a los 10, sin explicación). La duración siempre se guarda como número.
+- Extensión: no acepta fechas a más de 60 días.
+- Prueba nueva: la página no puede usar nada del núcleo que el núcleo no le pase (así se coló el primer error de esta lista).
+
 ## 2.39.0 — 2026-12-23
 - Pestaña **Próximos estrenos** al lado de "En cartelera": lo que anuncia cada cine, ordenado por fecha de estreno, con cuántos días faltan, de qué trata y enlace a la web del cine. Si un estreno ya tiene funciones publicadas, un botón lleva a buscarlas.
 - El asistente suma la opción **Próximos estrenos** en la primera pregunta, y el tutorial la explica.

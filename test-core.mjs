@@ -288,6 +288,12 @@ console.log('OK: mapa de Life (v2.22)');
     await B.enCola(() => B.leer(show));
     assert.equal(F.st.max, 1, 'la pestaña siguiente no abre una segunda'); assert.equal(F.st.abiertas.size, 0, 'y la huérfana queda cancelada'); assert.equal(guardada, null);
   }
+  { // al cerrarse, una pestaña cancela solo la compra que abrió ella: la anotada por otra pestaña la está usando esa otra (v2.40)
+    let guardada = 'f'.repeat(32);   // otra pestaña tiene una compra abierta
+    const F = falsa();
+    const L = ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, compartida: { leer: () => guardada, guardar: (id) => { guardada = id; } } });
+    assert.equal(L.pendiente(), guardada, 'la ve (antes de abrir otra, la cancela)'); assert.equal(L.propia(), null, 'pero no es suya: al cerrarse no la toca');
+  }
   { // Movie contesta 200 pero sin cancelar (vacío, o con error adentro): no cuenta como cancelada y no se abre otra (v2.40)
     for (const respuesta of [() => null, () => ({ resultCode: 7, errorDescription: 'x' }), () => ({ success: false }), () => 'ok']) {
       const { F, L } = nuevo({ respuesta });
@@ -334,11 +340,28 @@ console.log('OK: Movie nunca tiene dos compras abiertas (v2.22.1)');
   assert.equal(r.filas[0].cells.join(''), 'f o ', 'casillas: solo f, o, w, c o pasillo');
   assert.equal(r.filas[0].ids.join('|'), '<i>|3||', 'un id por casilla, siempre texto (se escapa al dibujar)'); assert.equal(r.filas[0].ids.every((x) => typeof x === 'string'), true);
   assert.throws(() => rehidratar({ filas: 5 }), 'forma rota: tira error y quien llama borra lo guardado');
+  const enorme = rehidratar({ total: 1e999, libres: 1e999, filas: [{ nombre: 'A', c: 'f'.repeat(1500000), best: 1e999 }, ...Array.from({ length: 5000 }, () => ({ nombre: 'B', c: 'f' }))] });
+  assert.equal(enorme.total, 0, 'un número infinito guardado no se muestra como "Infinity libres"'); assert.equal(enorme.filas[0].best, 0);
+  assert.ok(enorme.filas.length <= 200 && enorme.filas[0].cells.length <= 200, 'una sala guardada disparatada se corta: no traba la pestaña');
   const g = resumenGrupo({ asientos: { Res: { MapInfo: { rows: [{ Id: 1, seats: [{ Number: 7, State: 1 }, null, { Number: 'A2', State: 2 }] }, null] } } } });
   assert.equal(g.total, 2, 'Grupocine: número de asiento como número y asiento null'); assert.equal(g.libres, 1);
   const t0 = Date.now();
   const l = resumenLife({ data: { columns: 400000, seats: [{ column: 1, rowNumber: 1, status: 'AVAILABLE' }, { column: 400000, rowNumber: 1, status: 'AVAILABLE' }, { column: 2, rowNumber: 9e9, status: 'AVAILABLE' }] } });
   assert.equal(l.total, 1, 'Life: columnas o filas disparatadas se ignoran'); assert.ok(Date.now() - t0 < 500, 'y no cuelgan la pestaña');
+}
+{
+  // El resto de la página usa del núcleo solo lo que el núcleo le pasa. En la 2.40.0 de prueba, una constante del núcleo
+  // usada afuera sin pasarla (GRACIA_ASIENTOS) hacía que una búsqueda guardada con salas contadas se borrara al recargar.
+  const pagina = html.split('</script>').find((x) => x.includes('} = window.MovieCore;'));
+  const traidos = new Set(pagina.match(/const \{([^}]*)\} = window\.MovieCore;/)[1].split(',').map((x) => x.trim()));
+  const exportados = new Set(core.match(/root\.MovieCore = \{([^}]*)\}/)[1].split(',').map((x) => x.trim()));
+  for (const n of traidos) assert.ok(exportados.has(n), `la página pide "${n}" al núcleo y el núcleo no lo exporta`);
+  const delNucleo = [...core.matchAll(/^  (?:const|let|function|async function) ([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
+  const sinTextos = pagina.replace(/\/\/[^\n]*/g, '').replace(/'(?:[^'\\\n]|\\.)*'/g, "''");   // sin comentarios ni textos entre comillas simples
+  for (const n of delNucleo) {
+    if (traidos.has(n) || !new RegExp(`(?<![\\w$.'\"-])${n.replace(/\$/g, '\\$')}(?![\\w$:'\"-])`).test(sinTextos)) continue;
+    assert.ok(new RegExp(`(?:const|let|var|function)\\s+${n}\\b`).test(pagina), `la página usa "${n}", que existe solo dentro del núcleo: hay que exportarlo y traerlo`);
+  }
 }
 console.log('OK: datos guardados o rotos (v2.40)');
 {
