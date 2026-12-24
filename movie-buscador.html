@@ -1383,7 +1383,7 @@
 (() => {
   // navegadores viejos (iPhone con iOS 15, Chrome anterior a 103) no traen AbortSignal.timeout: sin esto la página quedaba en "Cargando cartelera…"
   if (!AbortSignal.timeout) AbortSignal.timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException('Tiempo agotado', 'TimeoutError')), ms); return c.signal; };
-  const { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
