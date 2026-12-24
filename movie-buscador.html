@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.38.0">
+<meta name="version" content="2.39.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -101,7 +101,9 @@
     #filtros { flex: none; }
     /* pantalla baja (notebooks): si no entra ni una fila de afiches, el panel se desplaza adentro y el botón de seguir queda fijo abajo */
     main > aside.corto { overflow-y: auto; scrollbar-width: thin; }
-    main > aside.corto .panel:has(> .movies) { flex: none; }
+    main > aside.corto .panel:has(> .movies) { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }   /* buscar y "¿Qué hay para ver?" en un renglón */
+    main > aside.corto .panel:has(> .movies) > :not(#filter, #queVer) { grid-column: 1 / -1; }
+    main > aside.corto #queVer { margin-top: 0; padding-left: 10px; padding-right: 10px; }
     main > aside.corto :is(#go, .pasoNav) { position: sticky; bottom: 0; z-index: 2; }
     main > aside.corto .pasoNav { background: var(--card); padding: 8px 0; margin-bottom: -8px; }
     main > aside.corto #go:disabled { opacity: 1; background: color-mix(in srgb, var(--pink) 45%, var(--card)); }   /* sin transparencia: abajo pasan los filtros */
@@ -288,6 +290,17 @@
   .seg button + button { border-left: 1px solid var(--border); }
   .seg button[aria-pressed=true] { background: var(--pink-tint); color: var(--strong); box-shadow: inset 0 -3px 0 var(--pink); font-weight: 600; }
   .seg button:hover { color: var(--strong); }
+  /* pestañas En cartelera / Próximos estrenos */
+  .seg.pestanas { display: grid; grid-template-columns: 1fr auto; margin-bottom: 8px; }
+  .seg.pestanas button { padding: 7px 10px; white-space: nowrap; }
+  main.enEstrenos :is(#queVer, #filtros) { display: none; }   /* todavía no hay funciones que buscar */
+  @media (min-width: 861px) { main.enEstrenos > aside .panel > .movies { max-height: none; } }
+  @media (max-width: 860px) { main.enEstrenos #movies { display: none; } }   /* en el celular la lista de abajo ya las muestra */
+  .qv.pe:focus { outline: 2px solid var(--pink-text); outline-offset: -2px; }
+  .pe .desc { margin: 8px 0 0; font-size: 13px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .peBtns { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; font-size: 13px; }
+  .peBtns .primary { width: auto; margin: 0; padding: 8px 14px; }
+  .peBtns a { color: var(--pink-text); text-underline-offset: 3px; padding: 4px 0; }
   /* ¿Qué hay para ver? */
   .queVer { width: 100%; margin-top: 8px; }
   .qvBar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 0 0 14px; }
@@ -343,7 +356,7 @@
     .qv .sub { align-self: start; }
     .qv img { grid-row: 1 / span 2; }
     .qv:has(.notas) img { grid-row: 1 / span 3; }
-    .qvCines { grid-column: 1 / -1; margin-top: 12px; }
+    .qvCines, .pe .desc, .peBtns { grid-column: 1 / -1; margin-top: 12px; }
     .horas { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
   }
   .group { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
@@ -512,6 +525,7 @@
   .wizModo button:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
   .wizModo .ico { font-size: 26px; line-height: 1; }
   .wizModo b { font-size: 18px; color: var(--strong); }
+  .wizModo button:nth-child(3) { grid-column: 1 / -1; min-height: 0; }
   .wizModo span:last-child { font-size: 13px; color: var(--text-2); line-height: 1.4; }
   @media (max-width: 600px) { .wizModo { grid-template-columns: minmax(0, 1fr); } .wizModo button { min-height: 0; padding: 16px; } }
   .wmv { all: unset; cursor: pointer; border-radius: 9px; overflow: hidden; border: 2px solid transparent; background: var(--poster); position: relative; display: block; }
@@ -690,7 +704,10 @@
       <div class="seg cadena" role="group" aria-label="Cadena de cines">
         <button type="button" data-cadena="movie" aria-pressed="true">Movie</button><button type="button" data-cadena="life" aria-pressed="false">Life</button><button type="button" data-cadena="grupo" aria-pressed="false">Grupocine</button>
       </div>
-      <span class="lbl" id="mvTitle">Película publicada</span>
+      <div class="seg pestanas" role="group" aria-label="Qué películas mostrar">
+        <button type="button" data-pestana="cartelera" aria-pressed="true">En cartelera</button><button type="button" data-pestana="estrenos" aria-pressed="false">Próximos estrenos</button>
+      </div>
+      <span class="lbl sr" id="mvTitle">Películas</span>
       <input type="search" id="filter" placeholder="Buscar película…" aria-label="Buscar película">
       <button type="button" class="btn2 queVer" id="queVer">¿Qué hay para ver?</button>
       <div class="movies" id="movies" role="group" aria-labelledby="mvTitle"></div>
@@ -1219,13 +1236,24 @@
     return h ? `${h} h${m ? ` ${m} min` : ''} (${min} min)` : `${min} min`;
   };
 
-  root.MovieCore = { claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  // Próximos estrenos: solo los que tienen fecha y todavía no llegaron, del más cercano al más lejano y sin repetir.
+  // estreno y hoy en 'aaaa-mm-dd'
+  function ordenarEstrenos(lista, hoy) {
+    const vistos = new Set();
+    return lista.filter((m) => {
+      const k = claveTitulo(m.title);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(m.estreno || '') || m.estreno <= hoy || vistos.has(k)) return false;
+      vistos.add(k); return true;
+    }).sort((a, b) => a.estreno.localeCompare(b.estreno) || a.title.localeCompare(b.title, 'es'));
+  }
+
+  root.MovieCore = { ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
 <script>
 (() => {
-  const { claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
+  const { ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, resumenLife, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -1276,7 +1304,7 @@
     try {
       const S = ['id', 'complexId', 'startDate', 'endDate', 'roomName', 'filmTypeName', 'hasDinner', 'soldSeats', 'totalSeats'];
       localStorage.setItem('movieDD.lifeCartelera', JSON.stringify({ at: lifeCache.at, complejos: [...lifeCache.complejos],
-        movies: lifeCache.movies.map((m) => ({ id: m.id, name: m.name, imagePath: m.imagePath, presale: m.presale, premiere: m.premiere, genre: m.genre,
+        movies: lifeCache.movies.map((m) => ({ id: m.id, name: m.name, imagePath: m.imagePath, presale: m.presale, premiere: m.premiere, genre: m.genre, comingSoon: m.comingSoon, releaseDate: m.releaseDate,
           schedules: (Array.isArray(m.schedules) ? m.schedules : []).filter(Boolean).map((x) => Object.fromEntries(S.map((k) => [k, x[k]]))) })) }));
     } catch {}
     return lifeCache;
@@ -1333,7 +1361,7 @@
   const grupoListo = () => { grupoRestaurar(); return !!grupoCache && !grupoCache.fallas && Date.now() - grupoCache.at < FRESCO; };
   // Actualizar: se olvida todo lo guardado, así la búsqueda que sigue pide las funciones de nuevo
   function grupoOlvidar() {
-    grupoCache = null; grupoBaseCache = null; grupoPorPeli.clear();
+    grupoCache = null; grupoBaseCache = null; grupoPorPeli.clear(); estrenosCache.delete('grupo');
     try { localStorage.removeItem('movieDD.grupoCartelera'); } catch {}
   }
   // películas y complejos: 2 pedidos, alcanza para mostrar la cartelera enseguida
@@ -1763,6 +1791,13 @@
   let cargaId = 0;   // cada carga de cartelera invalida la anterior (cambiar de cadena mientras carga)
 
   // ---------- Cartelera ----------
+  const pelisMovie = (items) => items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim() && !esMasCultura(c.stripe)).map((c) => ({
+    id: String(c.id), title: c.title, poster: c.posterUrl, slug: c.urlSlug, estreno: String(c.releaseDate || '').slice(0, 10),
+    tag: c.isPreSale ? 'Preventa' : (c.stripe || ''),
+    genre: c.genre, rating: c.ratingAlt, duration: c.duration > 1 ? c.duration : 0,   // Movie pone 1 cuando todavía no se sabe
+    director: (Array.isArray(c.director) ? c.director : []).join(', '), sinopsis: c.synopsis,
+    cinemas: (Array.isArray(c.cinemasIds) ? c.cinemasIds : []).filter((x) => x && x.id != null).map((x) => ({ id: String(x.id), name: String(x.name || '') }))
+  }));
   async function loadMovies(forzar = false) {
     const tok = ++cargaId, viejo = () => tok !== cargaId;
     $('meta').textContent = 'Cargando cartelera…';
@@ -1805,12 +1840,7 @@
       const bb = await api('billboard/cinema/weekly');
       if (viejo()) return;
       if (!Array.isArray(bb?.items)) throw new Error('cartelera rara');
-      movies = bb.items.map((x) => x?.content).filter((c) => c && c.id != null && typeof c.title === 'string' && c.title.trim() && !esMasCultura(c.stripe)).map((c) => ({
-        id: String(c.id), title: c.title, poster: c.posterUrl, slug: c.urlSlug,
-        tag: c.isPreSale ? 'Preventa' : (c.stripe || ''),
-        genre: c.genre, rating: c.ratingAlt, duration: c.duration, director: (Array.isArray(c.director) ? c.director : []).join(', '), sinopsis: c.synopsis,
-        cinemas: (Array.isArray(c.cinemasIds) ? c.cinemasIds : []).filter((x) => x && x.id != null).map((x) => ({ id: String(x.id), name: String(x.name || '') }))
-      }));
+      movies = pelisMovie(bb.items);
     } catch {
       if (viejo() || cadena() !== 'movie') return;
       try {   // plan B: lista simple, sin afiches
@@ -1831,7 +1861,7 @@
     $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + new Date().toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
     renderMovies();
     const last = current?.id || (ls.get(K('movie')) != null ? String(ls.get(K('movie'))) : null);
-    if (exploraPendiente) { const p = exploraPendiente; exploraPendiente = null; abrirExplora(p); }   // venía de "¿Qué hay para ver?": sigue ahí, sin reabrir la última película
+    if (exploraPendiente) { const p = exploraPendiente; exploraPendiente = null; if (p.estrenos) abrirEstrenos(); else abrirExplora(p); }   // venía de "¿Qué hay para ver?": sigue ahí, sin reabrir la última película
     else if (last && movies.some((m) => m.id === last)) pickMovie(last);
     asistenteAlEntrar();
   }
@@ -1847,7 +1877,7 @@
     id: String(pe.id), title: tituloLife(pe.nombre), poster: pe.imagen_web ? `${GRUPO_SITE}/storage/${pe.imagen_web}` : '',
     slugGrupo: pe.slug, grupo: true, tag: pe.por_estrenarse ? 'Estreno' : pe.especial ? 'Especial' : '',
     genre: String(pe.genero || '').split('-').map((g) => tituloLife(g.trim())).filter(Boolean).join(', '),
-    rating: pe.calificacion, duration: pe.duracion, director: pe.director, sinopsis: pe.descripcion, cinemas
+    rating: pe.calificacion, estreno: String(pe.fecha_estreno || '').slice(0, 10), duration: pe.duracion, director: pe.director, sinopsis: pe.descripcion, cinemas
   });
   // cartelera completa: solo películas con funciones por venir, con sus complejos
   const armarGrupo = (G) => G.pelis.filter((pe) => (G.funcs.get(String(pe.id)) || []).some((f) => { const x = showGrupo(f, G); return x && x.ms > Date.now() - 600e3; }))
@@ -1917,12 +1947,12 @@
     const c = e.target.closest('[data-cadena]');
     if (c && c.dataset.cadena !== cadena()) {
       const enWiz = !!c.closest('#wiz');   // antes de redibujar: después el botón ya no está en la página
-      const seguir = explora && { dia: explora.dia, desde: explora.desde };   // estaba en "¿Qué hay para ver?": sigue ahí con la otra cadena
+      const seguir = estrenos ? { estrenos: true } : explora && { dia: explora.dia, desde: explora.desde };   // estaba en "¿Qué hay para ver?": sigue ahí con la otra cadena
       exploraPendiente = seguir || null;
       ls.set('cadena', c.dataset.cadena);
       searchId++; countId++; counting = null; countMsg = ''; current = null; scan = null; salas.clear(); wiz.pre = null; salirExplora();
       if ($('sala').open) $('sala').close();
-      $('out').innerHTML = seguir ? '<div class="empty" role="status">Cargando cartelera…</div>' : '<div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div>';
+      $('out').innerHTML = seguir ? `<div class="empty" role="status">${seguir.estrenos ? 'Buscando próximos estrenos…' : 'Cargando cartelera…'}</div>` : '<div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div>';
       $('cinema').innerHTML = '<option value="">Todos</option>'; $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
       movies = []; $('movies').innerHTML = '<p class="hint">Cargando cartelera…</p>';
       $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarAvisoSemana(null);
@@ -1949,12 +1979,13 @@
   function renderMovies() {
     const q = $('filter').value.trim().toLowerCase();
     ocultarFicha();
-    $('movies').innerHTML = movies.filter((m) => !q || m.title.toLowerCase().includes(q)).map((m) => `
+    if (estrenos) pintarEstrenos();   // la lista de la derecha usa el mismo filtro
+    $('movies').innerHTML = (estrenos ? estrenos.lista || [] : movies).filter((m) => !q || m.title.toLowerCase().includes(q)).map((m) => `
       <button type="button" class="mv" data-id="${esc(m.id)}" aria-pressed="${current?.id === m.id}">
-        ${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
+        ${estrenos ? `<span class="tag">${esc(diaMes(m.estreno))}</span>` : m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src');this.classList.add('sinImg')">
         <span class="t">${esc(m.title)}</span>
-      </button>`).join('') || '<div style="color:var(--text-2);grid-column:1/-1">Sin resultados</div>';
+      </button>`).join('') || `<div style="color:var(--text-2);grid-column:1/-1">${estrenos && !estrenos.lista ? estrenos.error ? 'No se pudieron leer' : 'Buscando próximos estrenos…' : 'Sin resultados'}</div>`;
     altoLuego();
   }
 
@@ -2005,13 +2036,13 @@
     return d.body.textContent.replace(/\s+/g, ' ').trim();
   }
   function mostrarFicha(b) {
-    const m = movies.find((x) => x.id === b.dataset.id);
+    const m = (estrenos ? estrenos.lista || [] : movies).find((x) => x.id === b.dataset.id);
     if (!m || !b.isConnected) return;
     ocultarFicha();
     const dato = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
     const f = $('ficha'), sinopsis = textoPlano(m.sinopsis);
     f.innerHTML = `${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}<b class="fT">${esc(m.title)}</b>
-      <dl>${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${notasHtml(m, false)}${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
+      <dl>${dato('Estreno', estrenos ? fechaLarga(m.estreno) : '')}${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', estrenos ? '' : m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${estrenos ? '' : notasHtml(m, false)}${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
     f.hidden = false; fichaDe = b; b.setAttribute('aria-describedby', 'ficha');
     ubicarFicha();
   }
@@ -2105,6 +2136,7 @@
   const complejosCadena = () => { const t = new Map(); movies.forEach((m) => m.cinemas.forEach((c) => t.set(String(c.id), c.name))); return [...t].sort((a, b) => a[1].localeCompare(b[1], 'es')); };
   function abrirExplora(previo = null) {
     if (!movies.length) return;
+    salirEstrenos();
     searchId++; countId++; counting = null; scan = null; salas.clear(); current = null;
     if ($('sala').open) $('sala').close();
     $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
@@ -2194,7 +2226,93 @@
     await search();
     if (turno === irId && current?.id === mid && showsByKey.has(key)) abrirSala(key);   // si tocaste otro horario mientras buscaba, gana el último
   }
-  function salirExplora() { explora = null; exploraId++; document.querySelector('main').classList.remove('explorando'); }
+  function salirExplora() { explora = null; exploraId++; document.querySelector('main').classList.remove('explorando'); salirEstrenos(); }
+
+  // ---------- Próximos estrenos (lo que cada cine anuncia y todavía no llegó) ----------
+  // Life los trae en la misma cartelera; Movie y Grupocine, en una consulta aparte (se guarda 15 min).
+  let estrenos = null;                // null = pestaña "En cartelera"; { lista, error } = "Próximos estrenos"
+  const estrenosCache = new Map();    // cadena -> { at, lista }
+  const fechaLocal = (v) => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+  const diaMes = (v) => { const d = fechaLocal(v); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
+  const fechaLarga = (v) => { const d = fechaLocal(v); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}${d.getFullYear() !== new Date().getFullYear() ? ` de ${d.getFullYear()}` : ''}`; };
+  const faltanDias = (v) => { const n = Math.round((fechaLocal(v) - fechaLocal(hoyIso())) / 864e5); return n === 1 ? 'Mañana' : `Faltan ${n} días`; };
+  async function traerEstrenos() {
+    const ch = cadena(), c = estrenosCache.get(ch);
+    if (c && Date.now() - c.at < FRESCO) return c.lista;
+    let lista;
+    if (ch === 'life') {
+      const diaUy = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+      return (await lifeDatos()).movies.filter((m) => Number(m.releaseDate) > 1e12).map((m) => ({
+        id: String(m.id), title: tituloLife(m.name), poster: m.imagePath, slugLife: slugLife(m.name), life: true, genre: String(m.genre || '').trim(), estreno: diaUy.format(Number(m.releaseDate)), cinemas: []
+      }));
+    }
+    if (ch === 'grupo') {
+      const d = await grupoGet('/api/peliculas?estrenos=true');
+      if (!Array.isArray(d)) throw new Error('Grupocine respondió con error');
+      lista = d.filter((pe) => pe && pe.id != null && typeof pe.nombre === 'string' && pe.nombre.trim()).map((pe) => peliGrupo(pe, []));
+    } else {
+      const bb = await api('billboard/cinema/weekly', { nextReleases: true });
+      if (!Array.isArray(bb?.items)) throw new Error('Movie respondió con error');
+      lista = pelisMovie(bb.items);
+    }
+    estrenosCache.set(ch, { at: Date.now(), lista });
+    return lista;
+  }
+  // con la venta ya abierta el cine puede pasarlos a la cartelera: siguen siendo próximos estrenos
+  const preventas = () => movies.filter((m) => m.tag === 'Preventa' || m.tag === 'Estreno');
+  function marcarPestana() {
+    document.querySelector('main').classList.toggle('enEstrenos', !!estrenos);
+    document.querySelectorAll('[data-pestana]').forEach((b) => b.setAttribute('aria-pressed', (b.dataset.pestana === 'estrenos') === !!estrenos));
+  }
+  function salirEstrenos() {
+    if (!estrenos) return;
+    estrenos = null; marcarPestana(); $('filter').value = ''; renderMovies();
+  }
+  async function abrirEstrenos(enfocar = false) {
+    salirExplora();
+    searchId++; countId++; counting = null; countMsg = ''; scan = null; salas.clear(); current = null;
+    if ($('sala').open) $('sala').close();
+    $('go').disabled = true; setBusy(false); status(''); progress(0, 0);
+    $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); enPasos = false; irPaso('cuando'); pintarAvisoSemana(null);
+    const yo = estrenos = { lista: null, error: '' };
+    document.querySelector('main').classList.add('explorando');   // sin sala que abrir: la lista usa todo el ancho
+    marcarPestana(); $('filter').value = ''; renderMovies();
+    try { const l = ordenarEstrenos([...await traerEstrenos(), ...preventas()], hoyIso()); yo.lista = l; } catch (e) { yo.error = msgErr(e); }
+    if (yo !== estrenos) return;   // mientras tanto cambió de pestaña o de cine
+    renderMovies();
+    announce(yo.lista ? plural(yo.lista.length, 'próximo estreno', 'próximos estrenos') : 'No pude leer los próximos estrenos.');
+    if (enfocar) $('out').querySelector('.head h2')?.focus({ preventScroll: true });
+  }
+  // si el estreno ya tiene funciones publicadas (preventa), se puede ir a buscarlas
+  const enCartelera = (m) => movies.find((x) => x.id === m.id || claveTitulo(x.title) === claveTitulo(m.title));
+  function pintarEstrenos() {
+    const head = `<div class="head"><div><h2 tabindex="-1">Próximos estrenos</h2>
+        <div class="sub">Lo que ${esc(nombreCad())} anuncia para los próximos meses. Las fechas las pone el cine y pueden cambiar.</div></div></div>`;
+    const { lista, error } = estrenos, q = $('filter').value.trim().toLowerCase();
+    if (!lista) {
+      $('out').innerHTML = head + (error ? aviso([`<b>No pude leer los próximos estrenos de ${esc(nombreCad())}</b> (${esc(error)}). <button type="button" class="link" data-pe-retry>Reintentar</button>`], 'peligro') : '<div class="empty" role="status">Buscando próximos estrenos…</div>');
+      return;
+    }
+    const porFecha = new Map();
+    for (const m of lista) if (!q || m.title.toLowerCase().includes(q)) { if (!porFecha.has(m.estreno)) porFecha.set(m.estreno, []); porFecha.get(m.estreno).push(m); }
+    $('out').innerHTML = head + ([...porFecha].map(([f, ms]) => `<section class="group"><div class="gh"><h3>${esc(fechaLarga(f))}</h3><span>${faltanDias(f)}</span></div>${ms.map((m) => {
+      const ya = enCartelera(m), desc = textoPlano(m.sinopsis);
+      return `<article class="qv pe" data-pe="${esc(m.id)}" tabindex="-1">
+        <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src')">
+        <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, duracionTxt(m.duration)].filter(Boolean).map(esc).join(' · ')}</div>
+        ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
+        <div class="peBtns">${ya ? `<button type="button" class="primary chico" data-pe-ver="${esc(ya.id)}">Ya tiene funciones: verlas</button>` : ''}<a href="${esc(enlacePeli(m))}" target="_blank" rel="noopener">Ver en la web de ${esc(nombreCad())}</a></div></div></article>`;
+    }).join('')}</section>`).join('') || `<div class="empty">${lista.length ? 'Ningún estreno coincide con eso.' : `${esc(nombreCad())} no tiene próximos estrenos publicados ahora.`}</div>`);
+  }
+  document.querySelector('.pestanas').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pestana]');
+    if (!b || (b.dataset.pestana === 'estrenos') === !!estrenos) return;
+    if (!estrenos) return abrirEstrenos();
+    salirExplora();
+    $('out').innerHTML = '<div class="empty">Elegí una película y tocá <b>Siguiente: buscar funciones</b>.</div>';
+    const ultima = String(ls.get(K('movie')) ?? '');
+    if (ultima) pickMovie(ultima);   // vuelve a la que tenías elegida
+  });
 
   // ---------- Búsqueda ----------
   // trae funciones y formas de pago de una película (no toca la pantalla). null si se canceló.
@@ -3105,12 +3223,21 @@
   }
 
   // ---------- Eventos ----------
-  $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (b) pickMovie(b.dataset.id); });
+  $('movies').addEventListener('click', (e) => { const b = e.target.closest('.mv'); if (!b) return;
+    if (!estrenos) return pickMovie(b.dataset.id);
+    const a = $('out').querySelector(`[data-pe="${CSS.escape(b.dataset.id)}"]`);   // próximo estreno: se muestra en la lista
+    a?.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' }); a?.focus({ preventScroll: true });
+  });
   $('filter').addEventListener('input', renderMovies);
   $('go').addEventListener('click', () => { if (!ocupado) search(false, true); });
   $('queVer').addEventListener('click', () => abrirExplora());
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-wiz-buscar]')) { wiz.inicio = false; return pintarAsistente(); }
+    if (e.target.closest('[data-wiz-estrenos]')) {
+      wiz.movie = null; $('wiz').close(); abrirEstrenos(true);
+      if (mobile.matches) $('resultsArea').scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' });
+      return;
+    }
     if (!e.target.closest('[data-wiz-quever]')) return;
     wiz.movie = null; $('wiz').close(); abrirExplora();
     if (explora) explora.enfocar = true;   // al terminar de cargar, el foco va al título de la lista
@@ -3125,6 +3252,9 @@
     if (qd && explora) { explora.dia = qd.dataset.qvDia; explora.salto = false; return pintarExplora(); }
     const qh = e.target.closest('[data-qv-m]');
     if (qh) return irAFuncion(qh.dataset.qvM, qh.dataset.qvC, qh.dataset.qvK);
+    if (e.target.closest('[data-pe-retry]')) return abrirEstrenos(true);
+    const pv = e.target.closest('[data-pe-ver]');
+    if (pv) { pickMovie(pv.dataset.peVer); $('go').focus({ preventScroll: !mobile.matches }); return search(false, true); }
     if (e.target.closest('[data-rebuscar]')) return search(true);
     if (e.target.closest('[data-qv-retry]')) return pintarExplora();
     if (e.target.closest('[data-retry]')) return reintentarFallidas();   // solo lo que falló; los asientos contados quedan
@@ -3167,8 +3297,9 @@
     if (rangoPedido) { $('desde').value = rangoPedido.desde; $('hasta').value = rangoPedido.hasta; rangoPedido = null; marcarAtajo(); }   // otro complejo puede tener funciones en las fechas que pediste
     if ($('sala').open) $('sala').close(); searchId++; countId++; counting = null; progress(0, 0); setBusy(false); if (current && !restaurarCache()) { scan = null; salas.clear(); $('payBox').classList.add('hidden'); $('salaBox').classList.add('hidden'); pintarPasos(); status(''); $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`; } });
   $('reload').addEventListener('click', async () => {
-    exploraCache.clear(); moviePares.clear();
+    exploraCache.clear(); moviePares.clear(); estrenosCache.clear();
     if (cadena() === 'grupo') grupoOlvidar();
+    if (estrenos) { exploraPendiente = { estrenos: true }; await loadMovies(true); return; }
     if (explora) { exploraPendiente = { dia: explora.dia, desde: explora.desde, cine: explora.cine }; await loadMovies(true); return; }   // vuelve a la vista, no a la última película
     const had = !!scan; wiz.pre = null; await loadMovies(true); if (had && current && movies.some((m) => m.id === current.id)) search(true); });
 
@@ -3327,6 +3458,7 @@
         <div class="wizModo${movies.length ? '' : ' sinCartelera'}">
           <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span>Mirá todas las películas de ${esc(nombreCad())} con sus horarios de hoy y elegí desde ahí.</span></button>
           <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span>Elegí la película y te ayudo a encontrar día, horario, forma de pago y los mejores asientos.</span></button>
+          <button type="button" data-wiz-estrenos${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">📅</span><b>Próximos estrenos</b><span>Mirá qué películas anuncia ${esc(nombreCad())} y cuándo llegan.</span></button>
         </div>`;
       $('wizBack').hidden = true; $('wizNext').hidden = true;
       if (enfocar) setTimeout(() => $('wizTitle')?.focus(), 30);
@@ -3640,6 +3772,7 @@
   const TOUR = [
     { sel: 'header h1', t: 'Bienvenido', d: () => `Este buscador te dice en qué días y funciones de ${nombreCad()} hay lugar${cadena() === 'life' ? '' : ' para tu forma de pago'}, y cuáles son los mejores asientos. Te muestro cómo se usa en un minuto.` },
     { sel: 'main > aside .seg.cadena', t: 'Elegí la cadena', d: 'Movie, Life o Grupocine. Cada una tiene su color, y la página recuerda lo que elegiste en cada una.' },
+    { sel: '.pestanas', t: 'En cartelera o próximos estrenos', d: 'En cartelera están las películas que ya podés ir a ver. En Próximos estrenos, las que el cine anuncia, ordenadas por fecha de estreno.' },
     { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala. Si hoy ya no quedan funciones, te muestra las de mañana.' },
     { sel: '#movies', t: 'O elegí la película', d: () => 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' + (matchMedia('(hover: hover)').matches ? ' Si dejás el mouse sobre un afiche, ves su puntaje, cuánto dura, de qué trata y en qué complejos está.' : '') },
     { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente: buscar funciones y pasás al paso 2.' },
@@ -3658,6 +3791,7 @@
 
   function iniciarTour(alTerminar) {
     tour.fin = alTerminar || null;
+    if (estrenos) document.querySelector('[data-pestana=cartelera]').click();   // el tutorial muestra la búsqueda
     irPaso('cuando');   // los pasos del tutorial están en la primera pestaña
     tour.origen = document.activeElement;   // para devolverle el foco al terminar
     const seVe = (sel) => !!document.querySelector(sel)?.getClientRects().length;
