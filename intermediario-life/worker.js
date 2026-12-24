@@ -15,8 +15,12 @@ const pedirLife = (path, segundos) => fetch(LIFE + path, {
 // Funciones reales: los id de función que hay en la cartelera de Life. Solo se piden mapas de esas,
 // así un id inventado no llega a Life ni se salta la caché. Se guardan en memoria 60 s; si llega un id
 // que no está y la lista tiene más de 20 s, se vuelve a leer una vez (puede ser una función recién publicada).
+// Si esa lectura falla, se sigue con la lista anterior mientras tenga menos de 10 minutos: un mal momento
+// de la cartelera de Life no apaga todos los mapas. Tras una falla no se insiste por 20 s.
+const LISTA_SIRVE = 600;   // segundos que la última lista buena sirve cuando Life no deja leer una nueva
 let funciones = null;   // { at, ids: Set }
 let leyendo = null;
+let fallo = 0;          // cuándo falló la última lectura de la cartelera
 async function leerFunciones() {
   const r = await pedirLife('/api/movie', CACHE.cartelera);
   if (!r.ok) throw new Error('cartelera ' + r.status);
@@ -28,9 +32,10 @@ async function leerFunciones() {
 }
 async function esFuncionReal(id, ahora = Date.now()) {
   const vieja = (seg) => !funciones || ahora - funciones.at > seg * 1000;
-  if (vieja(60) || (!funciones.ids.has(id) && vieja(20))) {
+  const toca = vieja(60) || (!funciones.ids.has(id) && vieja(20));
+  if (toca && (vieja(LISTA_SIRVE) || ahora - fallo > 20_000)) {
     leyendo ??= leerFunciones().finally(() => { leyendo = null; });
-    await leyendo;
+    try { await leyendo; } catch (e) { fallo = ahora; if (vieja(LISTA_SIRVE)) throw e; }
   }
   return funciones.ids.has(id);
 }

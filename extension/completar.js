@@ -2,25 +2,15 @@
 // desde el buscador (con #mdd=... en la dirección). Completa complejo, día, hora, forma de pago y
 // cantidad. NUNCA toca COMPRAR ni paga: eso lo hace la persona.
 (async () => {
-  const aviso = (msg, ok) => {
-    let d = document.getElementById('mddAviso');
-    if (!d) {
-      d = document.createElement('div'); d.id = 'mddAviso';
-      d.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(560px,92vw);padding:14px 18px;border-radius:12px;font:15px/1.4 system-ui,sans-serif;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer';
-      d.onclick = () => d.remove();
-      document.body.appendChild(d);
-    }
-    d.style.background = ok === false ? '#b3261e' : '#1d1d1d';
-    d.style.border = '2px solid ' + (ok === false ? '#ff8a80' : '#d10073');
-    d.innerHTML = msg;
-  };
-  const m = location.hash.match(/mdd=([A-Za-z0-9_-]+)/);
-  if (!m || window.__mddHecho) return;   // sin elección del buscador: no hace nada
-  window.__mddHecho = true;
+  // el cartel, la lectura de la elección y la pregunta "¿Completar?" son los mismos de Life y Grupocine (comun.js)
+  const C = window.mddComun, { esc, dormir, norm } = C;
+  C.borde = '#d10073';   // el color de Movie
+  const aviso = (msg, ok) => C.aviso(msg, ok);
+  const e = C.leer();
+  if (e === null) return;   // sin elección del buscador: no hace nada
   // la elección se usa una sola vez: se saca de la dirección para que recargar la página no vuelva a completar todo
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch {}
-  // la elección viaja en base64url (solo letras, números, - y _): Movie no la altera
-  let e; try { const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/')); e = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))); } catch { aviso('No pude leer la elección del buscador.', false); return; }
+  if (e === false) { aviso('No pude leer la elección del buscador.', false); return; }
   // validar lo que viene en la dirección: solo textos cortos y una cantidad de 1 a 10
   const texto = (v) => typeof v === 'string' && v.length <= 120;
   if (!e || !['c', 'd', 'f', 'h', 't'].every((k) => texto(e[k])) || (e.p != null && !texto(e.p)) || (e.a != null && !texto(e.a))
@@ -34,10 +24,7 @@
   if (e.f < hoyUy) { aviso('Esta elección es de un día que ya pasó. Volvé a CartelerasUY y elegí de nuevo.', false); return; }
   // tampoco una de dentro de varios meses: Movie muestra solo los próximos días, y "Jueves 24" sería el de esta semana
   if (e.f > new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10)) { aviso('La elección del buscador no es válida.', false); return; }
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);   // lo que viene en la dirección no se toma como HTML
-  const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
   const visible = (x) => x && x.offsetParent !== null;
-  const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
   // formato de la función: primero la que tiene exactamente las mismas palabras ("2D Esp" no es "2D Esp VIP"); si no hay, la que las contiene
   const pedidas = norm(e.t).split(/[\s.\-]+/).filter(Boolean);   // cortado igual que el texto de Movie: "4D E-Motion" son 4d, e, motion
   const palabras = (txt) => norm(txt.slice(e.h.length)).split(/[\s.\-]+/).filter(Boolean);
@@ -67,16 +54,7 @@
 
   if (e.a != null && !/^[\p{L}\p{N} ,.·:()\u2013\-]*$/u.test(e.a)) { aviso('La elección del buscador no es válida.', false); return; }
   // solo se completa sin preguntar si se llegó desde el buscador publicado; si no (otro sitio o el archivo local), se pide un toque
-  if (!/^https:\/\/rodrigopedettitrabajos-hub\.github\.io\//.test(document.referrer)) {
-    const si = await new Promise((res) => {
-      aviso(`¿Completar esta elección? <b>${esc(e.c)}</b> · ${esc(e.d)} · ${esc(e.h)} · ${e.q} entrada${e.q > 1 ? 's' : ''}<br><button type="button" id="mddSi" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:0;background:#d10073;color:#fff;font:inherit;cursor:pointer">Completar</button> <button type="button" id="mddNo" style="padding:6px 14px;border-radius:8px;border:1px solid #888;background:none;color:#fff;font:inherit;cursor:pointer">No</button>`);
-      const d = document.getElementById('mddAviso'); d.onclick = null; d.style.cursor = 'default';
-      d.querySelector('#mddSi').onclick = () => res(true);
-      d.querySelector('#mddNo').onclick = () => { d.remove(); res(false); };
-    });
-    if (!si) return;
-    const d = document.getElementById('mddAviso'); if (d) { d.onclick = () => d.remove(); d.style.cursor = 'pointer'; }
-  }
+  if (!(await C.confirmar(`<b>${esc(e.c)}</b> · ${esc(e.d)} · ${esc(e.h)} · ${e.q} entrada${e.q > 1 ? 's' : ''}`))) return;
   aviso('Completando tu elección…');
   try {
     let caja;

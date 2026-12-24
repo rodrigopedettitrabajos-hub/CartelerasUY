@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CartelerasUY – Completar",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Abre la web del cine con la función que elegiste en CartelerasUY (Movie, Life y Grupocine). Nunca compra ni paga.",
   "icons": {
     "16": "icon16.png",
@@ -15,6 +15,7 @@
         "https://movie.com.uy/movie/*"
       ],
       "js": [
+        "comun.js",
         "completar.js"
       ],
       "run_at": "document_idle"
