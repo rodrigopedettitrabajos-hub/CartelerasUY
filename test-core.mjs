@@ -388,10 +388,10 @@ console.log('OK: ¿Qué hay para ver? (v2.25)');
 {
   const ID = '0a1b2c3d-1111-2222-3333-444455556666', OTRO = 'ffffffff-1111-2222-3333-444455556666';
   const pedidos = [];
-  let lifeCae = false;
+  let lifeCae = false, carteleraCae = false;
   globalThis.fetch = async (u) => {
     pedidos.push(String(u).replace('https://www.lifecinemas.com.uy', ''));
-    if (lifeCae) return new Response('error', { status: 500 });
+    if (lifeCae || (carteleraCae && String(u).endsWith('/api/movie'))) return new Response('error', { status: 500 });
     if (String(u).endsWith('/api/movie')) return Response.json({ success: true, data: [{ name: 'Peli', schedules: [{ id: ID }] }] });
     return Response.json({ success: true, data: { seats: [] } });
   };
@@ -420,6 +420,30 @@ console.log('OK: ¿Qué hay para ver? (v2.25)');
   r = await pedir(w, '/api/movie');
   assert.equal(r.status, 500); assert.equal(r.headers.get('Cache-Control'), null, 'un error de Life no se guarda en el navegador');
   lifeCae = false;
+
+  // la cartelera de Life falla un rato: los mapas siguen saliendo con la última lista buena (hasta 10 minutos)
+  {
+    const reloj = Date.now; let t = reloj();
+    Date.now = () => t;
+    try {
+      w = await nuevo();
+      assert.equal((await pedir(w, `/api/seat/schedule/${ID}`)).status, 200);
+      t += 61e3; carteleraCae = true; pedidos.length = 0;
+      assert.equal((await pedir(w, `/api/seat/schedule/${ID}`)).status, 200, 'la cartelera falla una vez: el mapa sale igual con la lista anterior');
+      assert.deepEqual(pedidos, ['/api/movie', `/api/seat/schedule/${ID}`]);
+      pedidos.length = 0;
+      for (let i = 0; i < 5; i++) assert.equal((await pedir(w, `/api/seat/schedule/${ID}`)).status, 200);
+      assert.ok(!pedidos.includes('/api/movie'), 'tras la falla no se insiste con la cartelera por 20 s');
+      assert.equal((await pedir(w, `/api/seat/schedule/${OTRO}`)).status, 400, 'un id inventado sigue sin pasar');
+      t += 21e3; pedidos.length = 0;
+      await pedir(w, `/api/seat/schedule/${ID}`);
+      assert.equal(pedidos[0], '/api/movie', 'pasados los 20 s se vuelve a probar');
+      t += 600e3;
+      assert.equal((await pedir(w, `/api/seat/schedule/${ID}`)).status, 503, 'una lista de más de 10 minutos ya no sirve');
+      carteleraCae = false; t += 21e3;
+      assert.equal((await pedir(w, `/api/seat/schedule/${ID}`)).status, 200, 'cuando Life vuelve, todo sigue');
+    } finally { Date.now = reloj; carteleraCae = false; }
+  }
 
   r = await w.fetch(new Request('https://x.workers.dev/api/movie', { headers: { Origin: 'null' } }));
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://rodrigopedettitrabajos-hub.github.io', 'el origen null ya no se acepta');
@@ -570,3 +594,86 @@ console.log('OK: puntajes (v2.36)');
   assert.equal(l.map((m) => m.title).join(), 'C');
 }
 console.log('OK: próximos estrenos (v2.39)');
+
+// Mapas de Life: nunca más de 3 a la vez y freno de 30 s (regla del proyecto; v2.40.1)
+{
+  const { crearLectorLife } = ctx.MovieCore;
+  const sala = JSON.parse(readFileSync(new URL('./fixtures/life-seats.json', import.meta.url), 'utf8'));
+  const resp = (status, cuerpo = sala) => ({ status, ok: status >= 200 && status < 300, json: async () => cuerpo });
+  const falla = (p, texto) => p.then(() => assert.fail('tenía que fallar: ' + texto), (e) => { assert.match(e.message, texto); return e; });
+
+  // 1) 20 mapas pedidos juntos (como "Contar" y "Ver sala" a la vez): nunca más de 3 en vuelo
+  {
+    let vuelo = 0, max = 0, hechos = 0;
+    const L = crearLectorLife({ pedir: async () => { max = Math.max(max, ++vuelo); await new Promise((r) => setTimeout(r, 5)); vuelo--; hechos++; return resp(200); } });
+    const rs = await Promise.all(Array.from({ length: 20 }, (_, i) => L.leer('id' + i)));
+    assert.equal(max, 3, 'nunca más de 3 mapas de Life a la vez');
+    assert.equal(hechos, 20); assert.ok(rs.every((r) => r.total > 0), 'cada pedido devuelve su sala');
+    // un pedido que falla devuelve su turno: los que siguen no quedan esperando para siempre
+    let n = 0;
+    const M = crearLectorLife({ pedir: async () => { if (++n <= 2) throw new Error('sin red'); return resp(200); } });
+    const res = await Promise.allSettled(Array.from({ length: 6 }, () => M.leer('x')));
+    assert.equal(res.filter((r) => r.status === 'fulfilled').length, 4, 'tras dos pedidos sin red, los demás siguen');
+  }
+
+  // 2) freno: un 429 frena 30 s enseguida y no sale ni un pedido más hasta que pasan
+  {
+    let t = 1e6, pedidos = 0, estado = 429;
+    const L = crearLectorLife({ ahora: () => t, pedir: async () => { pedidos++; return resp(estado); } });
+    await falla(L.leer('a'), /demasiadas consultas/);
+    assert.equal(L.falta(), 30e3, 'quedan 30 s de freno');
+    await falla(L.leer('b'), /pidió esperar/); await falla(L.leer('c'), /pidió esperar/);
+    assert.equal(pedidos, 1, 'con el freno puesto no sale ningún pedido');
+    t += 29e3; await falla(L.leer('d'), /pidió esperar/); assert.equal(L.falta(), 1e3);
+    t += 1001; estado = 200;
+    assert.ok((await L.leer('e')).total > 0, 'pasados los 30 s vuelve a leer'); assert.equal(L.falta(), 0);
+  }
+
+  // 3) freno: 3 fallas seguidas (error del servidor, sin respuesta o colgado) también frenan; una lectura buena en el medio las borra
+  {
+    let t = 1e6, pedidos = 0; const guion = [];
+    const L = crearLectorLife({ ahora: () => t, pedir: async () => { pedidos++; const g = guion.shift(); if (g === 'red') throw new Error('sin respuesta'); return resp(g); } });
+    guion.push(500, 'red', 200, 503, 'red');
+    await falla(L.leer('a'), /problemas/); await falla(L.leer('b'), /sin respuesta/);
+    assert.ok((await L.leer('c')).total > 0); await falla(L.leer('d'), /problemas/); await falla(L.leer('e'), /sin respuesta/);
+    assert.equal(L.falta(), 0, 'dos fallas, una buena y dos fallas más: todavía no frena');
+    guion.push(500);
+    await falla(L.leer('f'), /problemas/);
+    assert.equal(L.falta(), 30e3, 'a la tercera falla seguida frena 30 s');
+    await falla(L.leer('g'), /pidió esperar/);
+    assert.equal(pedidos, 6);
+    L.otraVez();
+    assert.equal(L.falta(), 30e3, 'una búsqueda nueva o Actualizar no sacan el freno');
+  }
+
+  // 4) frenado mientras 20 esperan su turno: los que estaban en la cola no salen
+  {
+    let t = 1e6, pedidos = 0;
+    const L = crearLectorLife({ ahora: () => t, pedir: async () => { pedidos++; await new Promise((r) => setTimeout(r, 5)); return resp(429); } });
+    const res = await Promise.allSettled(Array.from({ length: 20 }, (_, i) => L.leer('id' + i)));
+    assert.ok(res.every((r) => r.status === 'rejected'));
+    assert.equal(pedidos, 3, 'Life pidió esperar con 3 en vuelo y 17 en la cola: salen solo esos 3');
+  }
+
+  // 5) sin mapa (403 o 404): con 3 seguidas se entiende que Life no deja leer ninguno; no es una falla y no frena
+  {
+    const guion = [404, 200, 403, 404, 404];
+    const L = crearLectorLife({ pedir: async () => resp(guion.shift()) });
+    assert.equal((await falla(L.leer('a'), /no permite leer el mapa/)).sinMapa, true);
+    await L.leer('b');
+    await falla(L.leer('c'), /no permite/); await falla(L.leer('d'), /no permite/);
+    assert.equal(L.hayMapa(), true, 'dos sin mapa después de una buena: todavía se intenta');
+    await falla(L.leer('e'), /no permite/);
+    assert.equal(L.hayMapa(), false, 'tres seguidas sin mapa: Life queda con libres y totales');
+    assert.equal(L.falta(), 0);
+    L.otraVez(); assert.equal(L.hayMapa(), true, 'cada búsqueda prueba de nuevo');
+  }
+
+  // 6) respuestas raras: una sala vacía o un error cualquiera no se toman como sala
+  {
+    const guion = [resp(200, {}), resp(418)];
+    const L = crearLectorLife({ pedir: async () => guion.shift() });
+    await falla(L.leer('a'), /no devolvió la sala/); await falla(L.leer('b'), /no respondió/);
+  }
+}
+console.log('OK: mapas de Life de a 3 y con freno (v2.40.1)');

@@ -7,6 +7,23 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.40.1 — 2026-12-24
+Lo que la auditoría de la 2.39.0 había dejado sin hacer o a medias.
+
+- Life: después de que Life pide esperar, ya no sale ni un mapa más (salía uno de los que estaban en la cola).
+- Celulares de 320 px: la cabecera pasa de 3 renglones a 2 (Actualizar va al lado de "N películas · actualizado…"). En los demás celulares, el botón de tema y Actualizar miden 44 px de ancho donde hay lugar; también los atajos de fecha ("Hoy") y el botón de buscar.
+- Mapa de Life que no se puede leer: aviso rojo con ícono, como los demás errores (antes iba en una caja gris).
+- Los avisos de los resultados también se le dicen a quien usa lector de pantalla.
+- Detalles parejos: tiras y pestañas con el mismo radio que campos y botones; la sala al costado, el espacio "Acá se abre la sala" y el cartel de la extensión con el mismo radio que los paneles; la tira "Ranking / Por complejo / Por día" y "Contar asientos" con la misma altura; el enlace a la web del cine igual en Próximos estrenos que en los resultados (con flecha); los afiches arrancan alineados con el resto del panel.
+- Limpieza (no cambia lo que se ve): el "dejar la búsqueda en cero" estaba copiado en cuatro lugares y ahora es una sola función; una ayuda de fecha y un texto repetidos quedaron una sola vez; el enlace a Grupocine ya no lleva dos datos que nadie leía.
+- Pruebas: el lector de mapas de Life (nunca más de 3 a la vez, freno de 30 segundos) pasó al núcleo y ahora lo prueba GitHub en cada cambio.
+
+**Intermediario de Life** (`intermediario-life/worker.js`; falta publicarlo en Cloudflare)
+- Si la cartelera de Life falla una vez, los mapas siguen saliendo con la última lista buena (hasta 10 minutos) en vez de contestar error a todos. Tras una falla no insiste por 20 segundos.
+
+**Extensión 1.2.2** (hay que subirla a la Chrome Web Store; reemplaza a la 1.2.1, que no llegó a subirse)
+- Movie usa las mismas ayudas que Life y Grupocine (cartel, lectura de la elección y pregunta "¿Completar?"): estaban escritas dos veces.
+
 ## 2.40.0 — 2026-12-24
 Auditoría completa (código, seguridad y diseño) y pruebas "a romper" con varios agentes sobre cines falsos. Todo lo encontrado, arreglado:
 
@@ -49,7 +66,7 @@ Auditoría completa (código, seguridad y diseño) y pruebas "a romper" con vari
 - Life en lista angosta: "107 libres de 177" en un mismo renglón. Al buscar con Enter el foco sigue a la pestaña nueva.
 - Tutorial: Escape y las flechas andan después de un clic afuera; al cerrarlo quedás donde estabas (pestaña y paso); si se achica la ventana vuelve a marcar algo que se ve.
 
-**Extensión 1.2.1** (hay que subirla a la Chrome Web Store)
+**Extensión 1.2.1** (no se subió a la tienda: la reemplaza la 1.2.2)
 - Elige la función del formato exacto ("2D Esp" no es "2D Esp VIP") y, si a esa hora quedó otra sala, lo avisa en vez de decir "Listo".
 - La cantidad de entradas espera a que el número cambie y avisa si quedó de más o de menos.
 - Recargar la página de Movie no vuelve a completar todo; una elección de un día que ya pasó no se completa.
