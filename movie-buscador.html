@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.40.1">
+<meta name="version" content="2.40.2">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -112,6 +112,16 @@
     main > aside.corto .pasoNav { background: var(--card); padding: 8px 0; margin-bottom: -8px; }
     main > aside.corto #go:disabled { opacity: 1; background: color-mix(in srgb, var(--pink) 45%, var(--card)); }   /* sin transparencia: abajo pasan los filtros */
     main > aside.corto .mv img { aspect-ratio: 1; }   /* afiches más bajos: así Complejo y Entradas quedan a la vista */
+    /* notebooks: Complejo y Entradas van en dos renglones; con todo un poco más apretado siguen a la vista arriba del botón */
+    @media (max-height: 720px) {
+      main > aside.corto .mv img { aspect-ratio: 5/4; }
+      main > aside.corto .panel { padding-top: 8px; padding-bottom: 8px; margin-bottom: 8px; }
+      main > aside.corto .seg.cadena { margin-bottom: 8px; } main > aside.corto .seg.pestanas { margin-bottom: 6px; }
+      main > aside.corto .panel > .movies { margin-top: 6px; }
+      main > aside.corto .tabs { margin-bottom: 8px; }
+      main > aside.corto #pasoCuando > .lbl { margin-bottom: 6px; }
+      main > aside.corto .entradas { margin-top: 6px; }
+    }
     #mvTitle { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   .mv { all: unset; cursor: pointer; border-radius: 7px; overflow: hidden; border: 2px solid transparent; background: var(--poster); position: relative; display: block; }
@@ -145,6 +155,10 @@
   .row { display: flex; gap: 10px; }
   .row > :first-child { flex: 1; }
   .stepper { display: flex; }
+  /* Entradas va en su renglón, con el rótulo al lado: así Complejo usa todo el ancho y su nombre no se recorta */
+  .entradas { align-items: center; margin-top: 10px; }
+  .entradas .lbl { margin: 0; }
+  .entradas .stepper { flex: 0 0 calc(50% - 5px); }   /* mismo ancho y lugar que "Hasta", que va abajo */
   .stepper button { width: 38px; border: 0; background: var(--pink); color: var(--on-pink); cursor: pointer; display: grid; place-items: center; }
   .stepper button:first-child { border-radius: 7px 0 0 7px; } .stepper button:last-child { border-radius: 0 7px 7px 0; }
   .stepper input { border-radius: 0; text-align: center; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
@@ -317,12 +331,13 @@
   .qvBar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: end; margin: 0 0 14px; }
   .qvBar .seg { max-width: 100%; overflow-x: auto; }
   @media (max-width: 600px) {
-    .qvBar { display: grid; grid-template-columns: 1fr 1fr; }
+    .qvBar { display: grid; grid-template-columns: max-content minmax(0, 1fr); }   /* Horario ocupa lo justo y Complejo el resto: su nombre no se recorta */
     .qvBar .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--border); overflow: visible; }
     .qvBar .seg button { border: 0; background: var(--card); padding: 9px 4px; }
     .qvBar .seg button + button { border-left: 0; }
     .qvBar .seg button:last-child { grid-column: span 2; }   /* 7 días en 4 columnas: sin hueco al final */
     .qvBar select { width: 100%; }
+    @media (max-width: 379px) { .qvBar label { grid-column: 1 / -1; } }   /* pantallas angostas: uno abajo del otro */
   }
   .qvBar .seg button { white-space: nowrap; }
   .qvBar label { display: grid; gap: 4px; font-size: 12px; color: var(--text-2); }
@@ -764,18 +779,14 @@
       </div>
 
       <div role="tabpanel" id="pasoCuando" aria-labelledby="tabCuando">
-        <div class="row">
-          <div>
-            <label class="lbl" for="cinema">Complejo</label>
-            <select id="cinema"><option value="">Todos</option></select>
-          </div>
-          <div style="flex:0 0 132px">
-            <label class="lbl" for="qty">Entradas</label>
-            <div class="stepper">
-              <button id="qm" type="button" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button>
-              <input type="number" id="qty" min="1" max="10" value="2" inputmode="numeric">
-              <button id="qp" type="button" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button>
-            </div>
+        <label class="lbl" for="cinema">Complejo</label>
+        <select id="cinema"><option value="">Todos</option></select>
+        <div class="row entradas">
+          <label class="lbl" for="qty">Entradas</label>
+          <div class="stepper">
+            <button id="qm" type="button" aria-label="Una entrada menos"><svg class="i"><use href="#i-minus"/></svg></button>
+            <input type="number" id="qty" min="1" max="10" value="2" inputmode="numeric">
+            <button id="qp" type="button" aria-label="Una entrada más"><svg class="i"><use href="#i-plus"/></svg></button>
           </div>
         </div>
         <div class="row dates">
@@ -2131,7 +2142,7 @@
   function actualizarComplejos() {
     if (!current) return;
     const v = $('cinema').value;
-    $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(corto(c.name))}</option>`).join('');
     if (current.cinemas.some((c) => c.id === v)) $('cinema').value = v;
   }
   // segundo tiempo de Grupocine: revisa todas las funciones y completa la cartelera sin tocar lo que estás haciendo
@@ -2351,7 +2362,7 @@
     enPasos = false; irPaso('cuando');
     $('out').innerHTML = `<div class="empty">Tocá <b>Siguiente: buscar funciones</b> para ver los días de <b>${esc(current.title)}</b>.</div>`;
     const lastCin = ls.get(K('cinema'), '');
-    $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    $('cinema').innerHTML = '<option value="">Todos</option>' + current.cinemas.map((c) => `<option value="${esc(c.id)}">${esc(corto(c.name))}</option>`).join('');
     if (current.cinemas.some((c) => c.id === lastCin)) $('cinema').value = lastCin;
     $('go').disabled = false; setBusy(false);
     $('movies').querySelectorAll('.mv').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
@@ -2439,7 +2450,7 @@
       <div class="qvBar">
         <div class="seg" role="group" aria-label="Día">${dias.map((d, i) => `<button type="button" data-qv-dia="${iso(d)}" aria-pressed="${explora.dia === iso(d)}">${nombreDia(d, i)}</button>`).join('')}</div>
         <label>Horario<select id="qvDesde">${horas.map(([v, l]) => `<option value="${v}"${explora.desde === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
-        <label>Complejo<select id="qvCine"><option value="">${cadena() === 'movie' ? 'Todos (más lento)' : 'Todos'}</option>${cines.map(([v, n]) => `<option value="${esc(v)}"${explora.cine === v ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+        <label>Complejo<select id="qvCine"><option value="">${cadena() === 'movie' ? 'Todos (más lento)' : 'Todos'}</option>${cines.map(([v, n]) => `<option value="${esc(v)}"${explora.cine === v ? ' selected' : ''}>${esc(corto(n))}</option>`).join('')}</select></label>
       </div>`;
     const foco = $('out').contains(document.activeElement) ? (document.activeElement.id ? '#' + document.activeElement.id : document.activeElement.dataset.qvDia ? `[data-qv-dia="${document.activeElement.dataset.qvDia}"]` : null) : null;
     const volverFoco = () => { if (foco) $('out').querySelector(foco)?.focus({ preventScroll: true }); };
