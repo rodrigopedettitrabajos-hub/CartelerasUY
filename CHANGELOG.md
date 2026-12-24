@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.39.0 — 2026-12-23
+- Pestaña **Próximos estrenos** al lado de "En cartelera": lo que anuncia cada cine, ordenado por fecha de estreno, con cuántos días faltan, de qué trata y enlace a la web del cine. Si un estreno ya tiene funciones publicadas, un botón lleva a buscarlas.
+- El asistente suma la opción **Próximos estrenos** en la primera pregunta, y el tutorial la explica.
+- Notebooks: "Buscar película" y "¿Qué hay para ver?" van en un solo renglón, así Complejo y Entradas siguen a la vista.
+- Pruebas nuevas en `test-core.mjs`.
+
 ## 2.38.0 — 2026-12-23
 - Puntaje de **Letterboxd** (sobre 5) junto a los otros, con su ícono y enlace a la película. Sale de MDBList, con la misma clave.
 

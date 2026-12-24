@@ -455,3 +455,11 @@ console.log('OK: duración (v2.35)');
   assert.deepEqual([...leerNotasImdb('tconst\taverageRating\tnumVotes\ntt1\t7.5\t100\ntt2\t5.0\t9\n', ['tt1', 'tt3'])], [['tt1', 7.5]]);
 }
 console.log('OK: puntajes (v2.36)');
+
+// Próximos estrenos: solo fechas futuras, por fecha y sin repetir (v2.39)
+{
+  const { ordenarEstrenos } = ctx.MovieCore, p = (title, estreno) => ({ title, estreno });
+  const l = ordenarEstrenos([p('Shrek 5', '2027-06-30'), p('Duna', '2026-12-16'), p('Hoy', '2026-12-24'), p('La Bola Negra', '2027-01-07'), p('Angry Birds 3', '2027-01-07'), p('SHREK 5', '2027-06-30'), p('Sin fecha', ''), p('Rara', undefined)], '2026-12-24');
+  assert.deepEqual(plain(l.map((m) => m.title)), ['Angry Birds 3', 'La Bola Negra', 'Shrek 5']);
+}
+console.log('OK: próximos estrenos (v2.39)');
