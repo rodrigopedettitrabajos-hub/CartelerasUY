@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.40.2 — 2026-12-24
+- **Complejo** ya no se recorta: tiene un renglón entero y **Entradas** va abajo, alineado con "Hasta". Antes "Movie Punta Carretas" se leía "Movie Punta C".
+- El desplegable de complejos ya no repite el nombre de la cadena, que está elegida arriba: dice "Punta Carretas", no "Movie Punta Carretas". Igual en «¿Qué hay para ver?».
+- «¿Qué hay para ver?» en el celular: Complejo usa el lugar que deja Horario, y en pantallas angostas van uno abajo del otro.
+- Notebooks de pantalla baja: el panel va un poco más apretado, así Complejo y Entradas siguen a la vista arriba del botón.
+
 ## 2.40.1 — 2026-12-24
 Lo que la auditoría de la 2.39.0 había dejado sin hacer o a medias.
 
