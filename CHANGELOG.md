@@ -18,7 +18,7 @@ Lo que la auditoría de la 2.39.0 había dejado sin hacer o a medias.
 - Limpieza (no cambia lo que se ve): el "dejar la búsqueda en cero" estaba copiado en cuatro lugares y ahora es una sola función; una ayuda de fecha y un texto repetidos quedaron una sola vez; el enlace a Grupocine ya no lleva dos datos que nadie leía.
 - Pruebas: el lector de mapas de Life (nunca más de 3 a la vez, freno de 30 segundos) pasó al núcleo y ahora lo prueba GitHub en cada cambio.
 
-**Intermediario de Life** (`intermediario-life/worker.js`; falta publicarlo en Cloudflare)
+**Intermediario de Life** (`intermediario-life/worker.js`; publicado en Cloudflare el 24/12/2026, versión 76d2baa9)
 - Si la cartelera de Life falla una vez, los mapas siguen saliendo con la última lista buena (hasta 10 minutos) en vez de contestar error a todos. Tras una falla no insiste por 20 segundos.
 
 **Extensión 1.2.2** (hay que subirla a la Chrome Web Store; reemplaza a la 1.2.1, que no llegó a subirse)
