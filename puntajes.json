@@ -1,0 +1,161 @@
+{
+ "at": "2026-12-25T16:42:34.458Z",
+ "pelis": {
+  "avengers doomsday": {
+   "id": "tt21357150",
+   "original": "Avengers: Doomsday",
+   "min": 152,
+   "imdb": 6.7,
+   "rt": 39,
+   "visto": "2026-12-25",
+   "publico": 81,
+   "lb": 2.9,
+   "lbPagina": "/film/avengers-doomsday/",
+   "rtPagina": "m/avengers_doomsday"
+  },
+  "duna parte tres": {
+   "id": "tt31378509",
+   "original": "Dune: Part Three",
+   "min": 151,
+   "imdb": 7.8,
+   "rt": 77,
+   "visto": "2026-12-25",
+   "publico": 88,
+   "lb": 4.1,
+   "lbPagina": "/film/dune-part-three/",
+   "rtPagina": "m/dune_part_three"
+  },
+  "hechizo bienvenidos a hexe": {
+   "id": "tt38077943",
+   "original": "Hexed",
+   "min": 103,
+   "imdb": 6.6,
+   "rt": 68,
+   "visto": "2026-12-25",
+   "publico": 89,
+   "lb": 3,
+   "lbPagina": "/film/hexed-2026/",
+   "rtPagina": "m/hexed_2026"
+  },
+  "los juegos del hambre amanecer en la cosecha": {
+   "id": "tt32558705",
+   "original": "The Hunger Games: Sunrise on the Reaping",
+   "min": 159,
+   "imdb": 7.4,
+   "rt": 66,
+   "visto": "2026-12-25",
+   "publico": 94,
+   "lb": 3.9,
+   "lbPagina": "/film/the-hunger-games-sunrise-on-the-reaping/",
+   "rtPagina": "m/the_hunger_games_sunrise_on_the_reaping"
+  },
+  "la nueva focker": {
+   "id": "tt34966140",
+   "original": "Focker In-Law",
+   "min": 105,
+   "imdb": 6.3,
+   "rt": 36,
+   "visto": "2026-12-25",
+   "publico": 86,
+   "lb": 3,
+   "lbPagina": "/film/focker-in-law/",
+   "rtPagina": "m/focker_in_law"
+  },
+  "puedes verlo todo": {
+   "id": "tt45368240",
+   "original": "You Can See Everything",
+   "min": 175,
+   "imdb": 8.6,
+   "rt": 96,
+   "visto": "2026-12-25",
+   "publico": 95,
+   "lb": 4.6,
+   "lbPagina": "/film/you-can-see-everything/",
+   "rtPagina": "m/you_can_see_everything"
+  },
+  "yo soy rocky": {
+   "id": "tt11995650",
+   "original": "I Play Rocky",
+   "min": 128,
+   "imdb": 8.1,
+   "rt": 87,
+   "visto": "2026-12-25",
+   "publico": 98,
+   "lb": 3.9,
+   "lbPagina": "/film/i-play-rocky/",
+   "rtPagina": "m/i_play_rocky"
+  },
+  "el gato con sombrero": {
+   "id": "tt2321555",
+   "original": "The Cat in the Hat",
+   "min": 108,
+   "imdb": 6.4,
+   "rt": 49,
+   "visto": "2026-12-25",
+   "publico": 87,
+   "lb": 3,
+   "lbPagina": "/film/the-cat-in-the-hat-2026/",
+   "rtPagina": "m/the_cat_in_the_hat"
+  },
+  "dos pianos": {
+   "id": "tt33518607",
+   "original": "Deux pianos",
+   "min": 115,
+   "imdb": 5.7,
+   "rt": 83,
+   "visto": "2026-12-25",
+   "publico": null,
+   "lb": 2.7,
+   "lbPagina": "/film/two-pianos/",
+   "rtPagina": "m/two_pianos"
+  },
+  "behemoth": {
+   "id": "tt36415529",
+   "original": "Behemoth!",
+   "min": 127,
+   "imdb": 7.2,
+   "rt": 79,
+   "visto": "2026-12-25",
+   "publico": 85,
+   "lb": 3.5,
+   "lbPagina": "/film/behemoth-2026/",
+   "rtPagina": "m/behemoth_2026"
+  },
+  "caballo salvaje nueve": {
+   "id": "tt15799564",
+   "original": "Wild Horse Nine",
+   "min": 117,
+   "imdb": 8.1,
+   "rt": 93,
+   "visto": "2026-12-25",
+   "publico": 92,
+   "lb": 4.1,
+   "lbPagina": "/film/wild-horse-nine/",
+   "rtPagina": "m/wild_horse_nine"
+  },
+  "tierra de mi padre": {
+   "id": "tt37304295",
+   "original": "Fatherland",
+   "min": 82,
+   "imdb": 7.3,
+   "rt": 93,
+   "visto": "2026-12-25",
+   "publico": 80,
+   "lb": 3.6,
+   "lbPagina": "/film/fatherland-2026/",
+   "rtPagina": "m/fatherland_2026"
+  },
+  "los colores del tiempo": {
+   "id": "tt31411349",
+   "original": "La Venue de l'avenir",
+   "min": 126,
+   "imdb": 7.2,
+   "rt": 96,
+   "visto": "2026-12-25",
+   "publico": 90,
+   "lb": 3.6,
+   "lbPagina": "/film/colours-of-time/",
+   "rtPagina": "m/colours_of_time"
+  }
+ }
+}
