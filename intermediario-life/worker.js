@@ -27,6 +27,7 @@ async function leerFunciones() {
   const j = await r.json();
   const ids = new Set();
   for (const m of Array.isArray(j?.data) ? j.data : []) for (const s of Array.isArray(m?.schedules) ? m.schedules : []) if (s?.id) ids.add(String(s.id).toLowerCase());
+  if (!ids.size) throw new Error('cartelera vacía');   // contestó 200 sin funciones: no pisa la última lista buena
   funciones = { at: Date.now(), ids };
   return funciones;
 }
