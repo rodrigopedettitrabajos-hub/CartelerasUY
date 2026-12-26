@@ -26,7 +26,7 @@ window.mddComun = {
   },
   // sin venir del buscador publicado (otro sitio o el archivo local), se pide un toque antes de hacer nada
   async confirmar(resumen) {
-    if (/^https:\/\/rodrigopedettitrabajos-hub\.github\.io\//.test(document.referrer)) return true;
+    if (/^https:\/\/(cartelerasuy\.pages\.dev|rodrigopedettitrabajos-hub\.github\.io)\//.test(document.referrer)) return true;
     const si = await new Promise((res) => {
       const d = this.aviso(`¿Completar esta elección? ${resumen}<br><button type="button" id="mddSi" style="margin-top:8px;padding:6px 14px;border-radius:8px;border:0;background:#e6a72a;color:#111;font:inherit;cursor:pointer">Completar</button> <button type="button" id="mddNo" style="padding:6px 14px;border-radius:8px;border:1px solid #888;background:none;color:#fff;font:inherit;cursor:pointer">No</button>`);
       d.onclick = null; d.style.cursor = 'default';

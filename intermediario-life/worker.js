@@ -3,7 +3,7 @@
 const LIFE = 'https://www.lifecinemas.com.uy';
 const PERMITIDAS = ['/api/movie', '/api/complex/active'];   // solo lectura de cartelera y complejos
 const MAPA = /^\/api\/seat\/schedule\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;   // mapa de una sala (solo lectura, como su web)
-const ORIGENES = ['https://rodrigopedettitrabajos-hub.github.io'];   // la web del buscador
+const ORIGENES = ['https://rodrigopedettitrabajos-hub.github.io', 'https://cartelerasuy.pages.dev'];   // la web del buscador: la dirección vieja y la nueva
 const CACHE = { mapa: 30, cartelera: 120 };   // segundos en la caché de Cloudflare: los mapas se llenan más rápido
 
 // pedido a Life, pasando por la caché de Cloudflare (la cartelera la comparten el buscador y el control de abajo)

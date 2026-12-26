@@ -447,6 +447,10 @@ console.log('OK: ¿Qué hay para ver? (v2.25)');
 
   r = await w.fetch(new Request('https://x.workers.dev/api/movie', { headers: { Origin: 'null' } }));
   assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://rodrigopedettitrabajos-hub.github.io', 'el origen null ya no se acepta');
+  for (const [origen, pasa] of [['https://cartelerasuy.pages.dev', true], ['https://rodrigopedettitrabajos-hub.github.io', true], ['https://prueba.cartelerasuy.pages.dev', false], ['https://cartelerasuy.pages.dev.otro.com', false]]) {
+    r = await w.fetch(new Request('https://x.workers.dev/api/movie', { headers: { Origin: origen } }));
+    assert.equal(r.headers.get('Access-Control-Allow-Origin') === origen, pasa, `origen ${origen}: ${pasa ? 'pasa' : 'no pasa'}`);
+  }
 
   let usados = 0;
   const env = { LIMITE: { limit: async ({ key }) => { assert.equal(key, '9.9.9.9'); return { success: ++usados <= 2 }; } } };
