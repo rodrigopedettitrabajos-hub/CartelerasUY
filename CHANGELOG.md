@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.42.0 — 2026-12-26
+- Si te falta la extensión, al tocar **Continuar en…** aparece un aviso antes de ir al cine: explica por qué hace falta, qué cambia con y sin ella en esa cadena, y deja instalarla o continuar igual. Tiene "No volver a mostrar este aviso".
+- No aparece en el celular (ahí no hay extensiones), con la extensión instalada, ni cuando el cine no informó la página de la película (la extensión tampoco podría completarla).
+
 ## 2.41.0 — 2026-12-26
 **Dirección nueva: https://cartelerasuy.pages.dev/** (Cloudflare Pages). La de GitHub sigue andando y muestra un aviso con la nueva. Las preferencias y la app instalada quedan atadas a cada dirección: en la nueva se eligen e instalan de nuevo.
 
