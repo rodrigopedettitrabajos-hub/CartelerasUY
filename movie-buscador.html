@@ -3013,7 +3013,7 @@
     compartida: { leer: () => { const c = ls.get('compraSinCancelar', {}); return typeof c.id === 'string' && ID_COMPRA.test(c.id) && reciente(c.at, LIBERA_MOVIE) ? c.id : null; },
       noAntes: () => { const n = ls.get('compraSinCancelar', {}).noAntes; return typeof n === 'number' && n - Date.now() <= ESPERA_ALTA ? n : 0; },
       // con el guardado lleno se hace lugar: sin esta anotación, otra pestaña no se entera de la compra
-      guardar: (id, noAntes) => { const v = id ? { id, at: Date.now(), ...(noAntes ? { noAntes } : {}) } : null; if (!ls.set('compraSinCancelar', v)) { limpiarCache(); try { localStorage.removeItem('movieDD.grupoCartelera'); } catch {} ls.set('compraSinCancelar', v); } } } });
+      guardar: (id, noAntes) => { const v = id ? { id, at: Date.now(), ...(noAntes ? { noAntes } : {}) } : null; if (!ls.set('compraSinCancelar', v)) { try { Object.keys(localStorage).filter((k) => k.startsWith(CACHE) || k === 'movieDD.grupoCartelera').forEach((k) => localStorage.removeItem(k)); } catch {} ls.set('compraSinCancelar', v); } } } });
 
   // Movie: igual que la web, abre una compra de 1 entrada normal, lee la sala y la cancela enseguida (ver crearLectorMovie).
   // En la dirección vieja no: el navegador no deja ver desde ahí si la nueva tiene una compra abierta, y nunca puede haber dos.
