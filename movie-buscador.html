@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.40.2">
+<meta name="version" content="2.41.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<script>if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location.replace(location.href); } catch {} }   // no se deja meter adentro de otro sitio (GitHub Pages no permite poner frame-ancestors)</script>
+<script>if (window.top !== window.self) { document.documentElement.hidden = true; try { window.top.location.replace(location.href); } catch {} }   // no se deja meter adentro de otro sitio (en Cloudflare también lo corta _headers; GitHub Pages no deja)</script>
 <script>try { const t = JSON.parse(localStorage.getItem('movieDD.tema') || 'null'); document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'); } catch { document.documentElement.dataset.tema = 'oscuro'; }</script>
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EAF2FF'/%3E%3Cg transform='translate(32 34) scale(1.0) translate(-32 -34)'%3E%3Cg fill='%23FFF3C4' stroke='%23E0A82E' stroke-width='1.2'%3E%3Ccircle cx='20' cy='22' r='7'/%3E%3Ccircle cx='29' cy='15' r='7.5'/%3E%3Ccircle cx='39' cy='17' r='7'/%3E%3Ccircle cx='46' cy='24' r='6'/%3E%3Ccircle cx='33' cy='24' r='6.5'/%3E%3C/g%3E%3CclipPath id='b'%3E%3Cpath d='M12 26h40l-5.5 32h-29z'/%3E%3C/clipPath%3E%3Cpath d='M12 26h40l-5.5 32h-29z' fill='%23fff'/%3E%3Cg clip-path='url(%23b)' fill='%230038A8'%3E%3Crect x='17.71' y='20' width='5.72' height='44'/%3E%3Crect x='29.14' y='20' width='5.72' height='44'/%3E%3Crect x='40.57' y='20' width='5.72' height='44'/%3E%3C/g%3E%3Cpath d='M12 26h40l-5.5 32h-29z' fill='none' stroke='%230038A8' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='10' y='24' width='44' height='5' rx='2.5' fill='%23FCD116' stroke='%23E0A82E' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E">
@@ -204,6 +204,7 @@
   /* avisos: siempre en recuadro, con ícono y lo importante en negrita, para que no pasen desapercibidos */
   .aviso { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 10px 12px; border: 1.5px solid var(--warn); border-radius: 8px;
            background: color-mix(in srgb, var(--warn) 13%, var(--card)); color: var(--text); font-size: 13px; line-height: 1.45; }
+  #mudanza { margin: 12px 20px 0; } @media (max-width: 900px) { #mudanza { margin: 12px 12px 0; } } #mudanza a { color: var(--pink-text); }
   .aviso > svg { width: 18px; height: 18px; color: var(--warn); margin-top: 1px; }
   .aviso b { color: var(--strong); }
   .aviso p { margin: 0; } .aviso p + p { margin-top: 4px; }
@@ -752,6 +753,7 @@
   <button class="ghost" id="openWiz" type="button">Asistente</button>
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
+<div id="mudanza" class="aviso" role="note" hidden><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg><div><p><b>CartelerasUY se mudó a <a href="https://cartelerasuy.pages.dev/">cartelerasuy.pages.dev</a></b></p><p>Guardá la dirección nueva. Tus preferencias no se pasan solas: se eligen de nuevo ahí. Si instalaste la app, instalala otra vez desde la dirección nueva.</p></div></div>
 <div id="extBanner" role="region" aria-label="Extensión" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>.<span class="extMas"> Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</span></div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
 
 <main>
@@ -866,7 +868,7 @@
     <details id="extManual">
       <summary>Otra forma: instalarla a mano, sin la tienda</summary>
       <ol class="ivSteps">
-        <li><a href="https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/CartelerasUY-Completar.zip" download>Descargar la extensión (.zip)</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
+        <li><a href="CartelerasUY-Completar.zip" download>Descargar la extensión (.zip)</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
         <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span> El navegador no deja abrirla con un enlace, por eso se copia.</li>
         <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
         <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
@@ -3259,7 +3261,9 @@
   const extInstalada = () => !!document.documentElement.dataset.movieExt;
   // sin la extensión (en computadora) se avisa bien visible arriba de la página, y al lado de Continuar en la sala
   const faltaExt = () => !extInstalada() && !tactil.matches;
-  if (faltaExt()) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
+  const mudada = location.hostname === 'rodrigopedettitrabajos-hub.github.io';   // la dirección vieja sigue andando, pero avisa cuál es la nueva
+  $('mudanza').hidden = !mudada;
+  if (faltaExt() && !mudada) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
   if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {

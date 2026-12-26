@@ -7,6 +7,19 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.41.0 — 2026-12-26
+**Dirección nueva: https://cartelerasuy.pages.dev/** (Cloudflare Pages). La de GitHub sigue andando y muestra un aviso con la nueva. Las preferencias y la app instalada quedan atadas a cada dirección: en la nueva se eligen e instalan de nuevo.
+
+- App instalada: abre sin conexión también en Cloudflare, que sirve la página sin el ".html".
+- Nadie puede mostrar la página adentro de otro sitio: en la dirección nueva lo corta además el servidor (`_headers`).
+- El `.zip` de la extensión se baja de la misma dirección en la que estás.
+
+**Intermediario de Life** (`intermediario-life/worker.js`; hay que publicarlo en Cloudflare)
+- Acepta también la dirección nueva.
+
+**Extensión 1.2.3** (hay que subirla a la Chrome Web Store)
+- Reconoce la dirección nueva. Hasta que se actualice, ahí el buscador dice que falta instalarla y la extensión pregunta antes de completar.
+
 ## 2.40.2 — 2026-12-24
 - **Complejo** ya no se recorta: tiene un renglón entero y **Entradas** va abajo, alineado con "Hasta". Antes "Movie Punta Carretas" se leía "Movie Punta C".
 - El desplegable de complejos ya no repite el nombre de la cadena, que está elegida arriba: dice "Punta Carretas", no "Movie Punta Carretas". Igual en «¿Qué hay para ver?».

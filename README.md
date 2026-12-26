@@ -6,7 +6,7 @@ Buscador de funciones de cine en Uruguay (Movie, Life Cinemas y Grupocine): mues
 
 ## Cómo usarlo
 
-**En línea:** https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/ (funciona también en el celular).
+**En línea:** https://cartelerasuy.pages.dev/ (funciona también en el celular). La dirección anterior, https://rodrigopedettitrabajos-hub.github.io/CartelerasUY/, sigue andando y avisa de la mudanza. Las dos se publican solas con cada cambio en `main`: Cloudflare Pages (proyecto `cartelerasuy`, sin compilación, sin versiones de prueba por rama) y GitHub Pages. `_headers` y `404.html` son para Cloudflare.
 
 **Sin internet de por medio:** abrí **`movie-buscador.html`** con doble clic en cualquier navegador (Chrome, Edge, Firefox). No hay que instalar nada: los datos se piden en vivo a la web de Movie.
 
