@@ -14,7 +14,7 @@ Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si 
 - Nadie puede mostrar la página adentro de otro sitio: en la dirección nueva lo corta además el servidor (`_headers`).
 - El `.zip` de la extensión se baja de la misma dirección en la que estás.
 
-**Intermediario de Life** (`intermediario-life/worker.js`; hay que publicarlo en Cloudflare)
+**Intermediario de Life** (`intermediario-life/worker.js`; publicado en Cloudflare el 26/12/2026, versión 0d989008)
 - Acepta también la dirección nueva.
 
 **Extensión 1.2.3** (hay que subirla a la Chrome Web Store)
