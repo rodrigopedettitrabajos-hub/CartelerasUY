@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.41.0">
+<meta name="version" content="2.42.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -506,6 +506,15 @@
   .pasos li span { color: var(--text-2); margin-right: 6px; } .pasos li span::after { content: ':'; }
   dialog#extInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
   dialog#extInfo::backdrop { background: rgba(0,0,0,.65); }
+  /* sin la extensión: aviso antes de salir a la web del cine */
+  dialog#extFalta { background: var(--card); color: var(--text); border: 2px solid var(--pink); border-radius: 12px; padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+  dialog#extFalta::backdrop { background: rgba(0,0,0,.7); }
+  .efComo { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+  .efComo li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--field); }
+  .efComo li.con { border-color: var(--pink); background: var(--pink-tint); }
+  .efComo b { display: block; }
+  .efBtns { display: grid; gap: 8px; margin: 14px 0 10px; }
+  .efBtns a { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 12px; font-size: 15px; text-align: center; text-decoration: none; }
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
   .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: var(--on-pink); font-weight: 700; text-decoration: none; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
@@ -877,6 +886,23 @@
     </div>
     <p class="hint" id="extArchivo" hidden>Estás usando el buscador como archivo de tu computadora: en <code>chrome://extensions</code>, en <b>Detalles</b> de la extensión, prendé <b>Permitir el acceso a URLs de archivo</b>. O usá la versión online.</p>
     <p class="hint">Después de instalarla y recargar esta página, acá va a decir "Extensión instalada". Si un cine cambia su página, la extensión te avisa qué no pudo completar y lo marcás a mano.</p>
+  </div>
+</dialog>
+
+<dialog id="extFalta" aria-labelledby="efTitle" aria-describedby="efPorque">
+  <div class="dlgHead"><h2 id="efTitle">Te falta la extensión</h2><button class="ghost" type="button" data-cerrar-ef>Cerrar</button></div>
+  <div class="ivBody">
+    <p class="ivLead" id="efPorque">Por seguridad, el navegador no deja que esta página marque tu elección en la web de <span id="efCine"></span>. La extensión <b>CartelerasUY – Completar</b> lo hace por vos.</p>
+    <ul class="efComo">
+      <li class="con"><b>Con la extensión</b><span id="efCon"></span></li>
+      <li><b>Sin la extensión</b><span id="efSin"></span></li>
+    </ul>
+    <p>Se instala una sola vez, en Chrome o Edge. <b>Nunca compra ni paga.</b> Cuando la tengas, recargá esta página. <button type="button" class="link" data-mk>Cómo funciona</button></p>
+    <div class="efBtns">
+      <a class="primary" id="efInstalar" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)<span class="sr"> (se abre en otra pestaña)</span></a>
+      <a class="ghost" id="efSeguir" target="_blank" rel="noopener">Continuar sin la extensión<span class="sr"> (se abre en otra pestaña)</span></a>
+    </div>
+    <label class="opt"><input type="checkbox" id="efNoMostrar"> No volver a mostrar este aviso</label>
   </div>
 </dialog>
 
@@ -3278,6 +3304,26 @@
     }
     else if (e.target.closest('[data-cerrar-mk]') || e.target === $('extInfo')) $('extInfo').close();
   });
+  // sin la extensión, "Continuar en…" primero explica para qué sirve. No se avisa si el cine no informó la página
+  // de la película: ahí se abre la portada y la extensión tampoco puede completar nada.
+  const avisarExt = () => faltaExt() && !ls.get('extFaltaOff', false) && !!(scan.movie.life || (scan.movie.grupo ? scan.movie.slugGrupo : scan.movie.slug));
+  function abrirExtFalta(link) {
+    const [con, sin] = {
+      movie: ['Movie se abre con complejo, día, hora, forma de pago y entradas ya marcados. Vos elegís los asientos.', 'Se abre la película y tenés que marcar todo eso a mano.'],
+      life: ['Life se abre en tu complejo y día, con el horario que elegiste marcado.', 'Se abre en tu complejo y día, y tenés que buscar el horario entre todos.'],
+      grupo: ['Grupocine abre directo el mapa de asientos de tu función.', 'Se abre la película y tenés que elegir complejo, día y hora a mano.'],
+    }[cadena()];
+    $('efCine').textContent = nombreCad(); $('efCon').textContent = con; $('efSin').textContent = sin;
+    $('efSeguir').href = link;
+    $('efNoMostrar').checked = false;
+    $('extFalta').showModal(); $('efInstalar').focus();
+  }
+  $('efNoMostrar').addEventListener('change', (e) => ls.set('extFaltaOff', e.target.checked));
+  // el segundo clic de un doble clic en Continuar cae sobre el fondo: no cierra el aviso recién abierto, ni le saca el foco ni pinta el título
+  $('extFalta').addEventListener('mousedown', (e) => { if (e.target === $('extFalta') && e.detail > 1) e.preventDefault(); });
+  $('extFalta').addEventListener('click', (e) => {
+    if (e.target.closest('[data-cerrar-ef], #efSeguir') || (e.target === $('extFalta') && e.detail < 2)) $('extFalta').close();
+  });
   const copiarSel = async () => {
     try { await navigator.clipboard.writeText(seguir.texto); $('copiado').textContent = ' Copiada.'; }
     catch { $('copiado').textContent = ' No se pudo copiar.'; }
@@ -3285,6 +3331,7 @@
   $('salaBody').addEventListener('click', (e) => {
     if (e.target.closest('#copiarSel')) copiarSel();
     const sb = e.target.closest('#seguirBtn');
+    if (sb && avisarExt()) { e.preventDefault(); abrirExtFalta(sb.href); return; }
     if (sb) { if (Date.now() < (sb.bloqueo || 0)) e.preventDefault(); sb.bloqueo = Date.now() + 1500; }
   });
 
@@ -4127,7 +4174,7 @@
     { sel: '#salaVacia', si: '#resultsArea', t: 'La sala', d: 'Tocá un horario y se abre su sala: el mapa con los asientos libres, la zona ideal en verde, el mejor lugar marcado y el botón Continuar para seguir en la web del cine.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
         ? `Ya tenés la extensión: al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con todo marcado', life: 'Life se abre en tu complejo y día con el horario marcado', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Lo demás (asientos y comprar) lo hacés vos.`
-        : `Instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón o Instalar en el cartel de arriba. También la encontrás en la sala, al lado de Continuar.` },
+        : `Instalá una vez la extensión CartelerasUY – Completar. Con ella, al tocar Continuar en ${nombreCad()} en una sala, ${{ movie: 'Movie se abre con complejo, día, hora, pago y entradas ya marcados', life: 'Life marca el horario elegido', grupo: 'Grupocine abre directo el mapa de asientos de tu función' }[cadena()]}. Se instala con un clic desde la Chrome Web Store: tocá este botón o Instalar en el cartel de arriba. Si te falta, al tocar Continuar te lo recuerda antes de ir al cine.` },
     { sel: '#tema', t: 'Claro u oscuro', d: 'Con este botón cambiás entre modo claro y oscuro. Y con Actualizar traés la cartelera de nuevo.' },
     { sel: '#openWiz', t: 'El asistente', d: 'Si preferís ir paso a paso, el asistente hace la búsqueda por vos. Lo abrís con este botón cuando quieras.' },
   ];
