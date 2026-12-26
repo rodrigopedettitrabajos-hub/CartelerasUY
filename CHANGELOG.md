@@ -7,6 +7,10 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.43.0 — 2026-12-26
+- El aviso de que falta la extensión muestra su logo y un dibujo de los dos pasos: elegís acá y la web del cine queda completa. El dibujo usa tu elección de verdad (complejo, día, hora, pago y entradas en Movie; el horario marcado en Life; el mapa de asientos en Grupocine).
+- El cartel de arriba también lleva el logo de la extensión.
+
 ## 2.42.0 — 2026-12-26
 - Si te falta la extensión, al tocar **Continuar en…** aparece un aviso antes de ir al cine: explica por qué hace falta, qué cambia con y sin ella en esa cadena, y deja instalarla o continuar igual. Tiene "No volver a mostrar este aviso".
 - No aparece en el celular (ahí no hay extensiones), con la extensión instalada, ni cuando el cine no informó la página de la película (la extensión tampoco podría completarla).
