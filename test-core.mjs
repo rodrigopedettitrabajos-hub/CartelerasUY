@@ -308,6 +308,21 @@ console.log('OK: mapa de Life (v2.22)');
     hora += ESPERA_ALTA;
     await B.leer(show); assert.equal(max, 1, 'nunca dos abiertas'); assert.equal(abiertas.size, 0, 'la que apareció tarde queda cancelada');
   }
+  { // la pestaña se cierra o se recarga mientras Movie todavía está abriendo: la que sigue espera antes de cancelar y abrir (v2.45)
+    const { ESPERA_ALTA } = ctx.MovieCore;
+    let hora = 0, guardada = null; const abiertas = new Set(); let max = 0, adds = 0;
+    const abrir = (id) => { abiertas.add(id); max = Math.max(max, abiertas.size); };
+    const api = async () => ({ areaLayout: [[{ rows: [{ physicalName: 'A', seats: [{ id: '1', status: 0 }] }] }]] });
+    const compartida = { leer: () => guardada?.id || null, noAntes: () => guardada?.noAntes || 0, guardar: (id, noAntes) => { guardada = id ? { id, noAntes } : null; } };
+    let tarde; const muerta = async (path, b) => { tarde = b.userSessionId; return new Promise(() => {}); };
+    const viva = async (path, b) => { if (path.includes('tickets/add')) { adds++; abrir(b.userSessionId); } else abiertas.delete(b.userSessionId); return { resultCode: 0 }; };
+    const A = ctx.MovieCore.crearLectorMovie({ post: muerta, api, uuid, sleep, client: {}, compartida, ahora: () => hora });
+    const B = ctx.MovieCore.crearLectorMovie({ post: viva, api, uuid, sleep, client: {}, compartida, ahora: () => hora });
+    A.leer(show).catch(() => {}); await new Promise((r) => setTimeout(r, 5));
+    hora = 2e3; await assert.rejects(B.leer(show), /compra sin cancelar/); assert.equal(B.esperando(), true); assert.equal(adds, 0, 'no se abre otra mientras no se sabe');
+    abrir(tarde);   // Movie termina de abrir la primera
+    hora = ESPERA_ALTA; await B.leer(show); assert.equal(max, 1, 'nunca dos abiertas'); assert.equal(abiertas.size, 0);
+  }
   { // al cerrarse, una pestaña cancela solo la compra que abrió ella: la anotada por otra pestaña la está usando esa otra (v2.40)
     let guardada = 'f'.repeat(32);   // otra pestaña tiene una compra abierta
     const F = falsa();
@@ -661,6 +676,14 @@ console.log('OK: próximos estrenos (v2.39)');
     const L = crearLectorLife({ pedir: async () => ({ status: 200, ok: true, json: async () => { max = Math.max(max, ++bajando); await new Promise((r) => setTimeout(r, 5)); bajando--; return sala; } }) });
     await Promise.all(Array.from({ length: 12 }, (_, i) => L.leer('id' + i)));
     assert.equal(max, 3, 'tampoco hay más de 3 mapas bajando a la vez');
+  }
+
+  // 1c) el mapa que se corta o se cuelga a la mitad cuenta como falla: a la tercera se frena (v2.45)
+  {
+    let pedidos = 0;
+    const L = crearLectorLife({ ahora: () => 1e6, pedir: async () => { pedidos++; return { status: 200, ok: true, json: async () => { throw new Error('cortado'); } }; } });
+    await Promise.allSettled(Array.from({ length: 20 }, (_, i) => L.leer('id' + i)));
+    assert.ok(pedidos <= 5, 'no sigue pidiendo las 20'); assert.equal(L.falta(), 30e3); assert.match(L.motivo(), /no está respondiendo/);
   }
 
   // 2) freno: un 429 frena 30 s enseguida y no sale ni un pedido más hasta que pasan

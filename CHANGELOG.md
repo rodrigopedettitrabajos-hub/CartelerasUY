@@ -7,6 +7,30 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.45.0 — 2026-12-26
+Auditoría completa con dos pasadas (39 fallas distintas, todas arregladas):
+
+Movie, nunca más de una compra de prueba abierta:
+- La dirección vieja (github.io) ya no lee salas de Movie: avisa y manda a la nueva. Con las dos abiertas a la vez podía haber dos compras.
+- Si Movie tarda mucho en abrir una compra, o la página se cierra o se recarga en ese momento, se espera un minuto y se cancela de nuevo antes de abrir otra. El aviso dice que Movie está tardando.
+- Con el guardado del navegador lleno se hace lugar para anotar la compra abierta.
+
+Life y Grupocine:
+- Nunca más de 3 mapas de Life a la vez, tampoco cuando el mapa llega de a poco. Un mapa cortado o colgado también cuenta para frenar.
+- "Life pidió esperar" se dice solo cuando Life lo pidió; si está caído, "Life no está respondiendo".
+- Si Grupocine contesta mal, se avisa y se puede reintentar (antes decía que no tenía películas). Un día u hora que no existe no se muestra, tampoco en Movie.
+- El intermediario de Life no tira la última lista buena cuando la cartelera llega vacía (hay que volver a publicarlo en Cloudflare).
+
+Uso:
+- Un toque en un horario justo al terminar de contar abre la función que estaba en ese lugar; antes se perdía.
+- Si no se pudo leer una sala, hay Reintentar y también Continuar.
+- Asistente: Reintentar si el cine no responde al entrar; cada paso arranca desde arriba; en el celular lo elegido va en un renglón; en Grupocine los complejos aparecen aunque vayas rápido; en Life no pregunta cómo pagás; un doble toque en Saltar no lo vuelve a abrir.
+- El aviso de la extensión y el tutorial no quedan tapados al achicar la ventana.
+- Si pasa la medianoche con una sala abierta, se cierra y se dice por qué.
+- "¿Qué hay para ver?" vuelve a prender el tipo de sala o idioma apagado, y avisa si la función no acepta tus formas de pago.
+- "Torre de los Profesionales" no se corta, Continuar no queda pegado al borde y el tutorial no tapa lo que explica en pantallas chicas.
+- La página de privacidad nombra los asientos sugeridos.
+
 ## 2.44.0 — 2026-12-26
 Mini tutorial en la primera pantalla del asistente:
 - Los tres botones van en fila, del mismo tamaño y en este orden: Busco una película, No sé qué ver, Próximos estrenos. Cada uno muestra con un dibujo y sus pasos qué pasa al tocarlo.
