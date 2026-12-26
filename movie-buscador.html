@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.42.0">
+<meta name="version" content="2.43.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -507,14 +507,34 @@
   dialog#extInfo { background: var(--card); color: var(--text); border: 1px solid var(--border-2); border-radius: 12px; padding: 0; width: min(620px, calc(100vw - 24px)); }
   dialog#extInfo::backdrop { background: rgba(0,0,0,.65); }
   /* sin la extensión: aviso antes de salir a la web del cine */
-  dialog#extFalta { background: var(--card); color: var(--text); border: 2px solid var(--pink); border-radius: 12px; padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); }
+  dialog#extFalta { background: var(--card); color: var(--text); border: 2px solid var(--pink); border-radius: 12px; padding: 0; width: min(700px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
   dialog#extFalta::backdrop { background: rgba(0,0,0,.7); }
-  .efComo { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
-  .efComo li { padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--field); }
-  .efComo li.con { border-color: var(--pink); background: var(--pink-tint); }
-  .efComo b { display: block; }
-  .efBtns { display: grid; gap: 8px; margin: 14px 0 10px; }
-  .efBtns a { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 12px; font-size: 15px; text-align: center; text-decoration: none; }
+  .efMarca { display: flex; align-items: center; gap: 12px; min-width: 0; } .efMarca img { width: 44px; height: 44px; flex: none; }
+  .efMarca small { display: block; font-size: 13px; font-weight: 400; color: var(--text-2); }
+  #extFalta .ivLead { font-size: 21px; font-weight: 700; line-height: 1.3; margin: 0 0 12px; } #extFalta .ivLead span { color: var(--pink-text); }
+  /* el dibujo: 1 elegís acá → 2 la web del cine queda completa, con tu elección de verdad */
+  .efDibujo { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.25fr); gap: 10px; align-items: center; margin-bottom: 12px; }
+  .efPaso { align-self: stretch; display: flex; flex-direction: column; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--field); }
+  .efPaso h3 { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; font-size: 15px; color: var(--text); }
+  .efPaso h3 i { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); color: var(--on-pink); font-style: normal; font-size: 14px; }
+  #extFalta .efPaso p { margin: 0 0 12px; font-size: 13px; color: var(--text-2); }
+  .efPeli { display: block; margin-bottom: 12px; padding-left: 10px; border-left: 3px solid var(--pink); font-size: 16px; line-height: 1.3; overflow-wrap: anywhere; }
+  .efBoton { display: block; margin-top: auto; padding: 9px 8px; border-radius: 8px; background: var(--pink); color: var(--on-pink); font-size: 12px; font-weight: 700; text-align: center; text-transform: uppercase; }
+  #extFalta .efFlecha { width: 30px; height: 30px; color: var(--pink-text); }
+  .efWeb { border: 1px solid var(--border-2); border-radius: 8px; background: var(--card); overflow: hidden; font-size: 13px; line-height: 1.35; }
+  .efBarra { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); font-size: 11px; }
+  .efBarra::before { content: ''; width: 34px; height: 8px; margin-right: 4px; background: radial-gradient(circle at 4px 4px, var(--field-line) 3.5px, transparent 4px) 0 0 / 13px 8px; }
+  .efDatos { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 5px; }
+  .efDatos li { display: flex; gap: 7px; min-width: 0; } .efDatos li::before { content: '✓'; color: var(--ok-check); font-weight: 700; }
+  .efDatos span { color: var(--text-2); } .efDatos b { min-width: 0; overflow-wrap: anywhere; }
+  .efHoras { display: flex; align-items: center; gap: 6px; padding: 2px 10px 10px; }
+  .efHoras i { flex: 1; height: 28px; border: 1px solid var(--border-2); border-radius: 6px; }
+  .efHoras b { padding: 4px 10px; border: 2px solid var(--pink); border-radius: 6px; background: var(--pink-tint); box-shadow: 0 0 0 3px var(--pink-tint); }
+  .efMapa { display: block; width: 150px; margin: 2px auto 10px; color: var(--seat-free); }
+  .efNota { display: flex; flex-wrap: wrap; gap: 2px 14px; } .efNota .ok { color: var(--good); font-weight: 700; }
+  .efBtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 10px; }
+  .efBtns a { display: grid; place-items: center; box-sizing: border-box; width: 100%; margin: 0; padding: 12px; font-size: 15px; text-align: center; text-decoration: none; }
+  @media (max-width: 600px) { .efDibujo, .efBtns { grid-template-columns: 1fr; } .efPaso:first-child, .efFlecha, .efPaso h3 i { display: none; } }   /* angosto: alcanza con cómo queda la web del cine */
   .ivSteps { padding-left: 20px; display: grid; gap: 8px; }
   .mkBtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: var(--pink); color: var(--on-pink); font-weight: 700; text-decoration: none; }
   #pagoSel { background: var(--bg); color: var(--text); border: 1px solid var(--border-2); border-radius: 6px; padding: 3px 6px; font: inherit; max-width: 100%; }
@@ -685,7 +705,7 @@
   }
   .tilde { color: var(--ok-check); font-weight: 700; }
   .extAviso { display: flex; align-items: center; gap: 12px; margin: 12px 20px 0; padding: 12px 16px; border: 1px solid var(--pink); border-radius: 10px; background: var(--pink-tint); color: var(--text); font-size: 14px; line-height: 1.45; }
-  .extAviso .extIco { font-size: 22px; } .extAviso > div { flex: 1; min-width: 0; }
+  .extAviso .extIco { width: 40px; height: 40px; flex: none; } .extAviso > div { flex: 1; min-width: 0; }
   .extAviso .primary.chico { width: auto; margin: 0; padding: 9px 16px; white-space: nowrap; display: inline-block; text-decoration: none; text-align: center; }
   .extAviso > .extBtns { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
   .extBtns .link { font-size: 12px; }
@@ -695,7 +715,7 @@
   #extManual summary { cursor: pointer; color: var(--text-2); font-size: 13px; padding: 4px 0; }
   /* pantalla baja (notebooks): el cartel ocupa una línea y deja lugar a los filtros y a la lista */
   @media (min-width: 861px) and (max-height: 920px) {
-    .extAviso { padding: 6px 14px; margin-top: 8px; } .extMas { display: none; }
+    .extAviso { padding: 6px 14px; margin-top: 8px; } .extAviso .extIco { width: 30px; height: 30px; } .extMas { display: none; }
     .extAviso > .extBtns { flex-direction: row-reverse; gap: 12px; }
   }
   @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso > .extBtns { width: 100%; } .extAviso .primary.chico { width: 100%; } }
@@ -763,7 +783,7 @@
   <button class="ghost" id="reload" type="button"><svg class="i"><use href="#i-reload"/></svg><span class="btxt">Actualizar</span></button>
 </header>
 <div id="mudanza" class="aviso" role="note" hidden><svg class="i" aria-hidden="true"><use href="#i-alerta"/></svg><div><p><b>CartelerasUY se mudó a <a href="https://cartelerasuy.pages.dev/">cartelerasuy.pages.dev</a></b></p><p>Guardá la dirección nueva. Tus preferencias no se pasan solas: se eligen de nuevo ahí. Si instalaste la app, instalala otra vez desde la dirección nueva.</p></div></div>
-<div id="extBanner" role="region" aria-label="Extensión" hidden><div class="extAviso" role="note"><span class="extIco" aria-hidden="true">🧩</span><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>.<span class="extMas"> Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</span></div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
+<div id="extBanner" role="region" aria-label="Extensión" hidden><div class="extAviso" role="note"><img class="extIco" src="iconos/icono-192.png" alt="" width="40" height="40"><div><b>Falta un paso para que el cine se complete solo:</b> instalá la extensión <b>CartelerasUY – Completar</b>.<span class="extMas"> Con ella, al tocar <b>Continuar</b> la web del cine abre con tu elección marcada (en Movie, Life y Grupocine). Se instala con un clic desde la Chrome Web Store.</span></div><div class="extBtns"><a class="primary chico" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)</a><button type="button" class="link" data-mk>Cómo funciona</button></div></div></div>
 
 <main>
   <aside>
@@ -890,14 +910,16 @@
 </dialog>
 
 <dialog id="extFalta" aria-labelledby="efTitle" aria-describedby="efPorque">
-  <div class="dlgHead"><h2 id="efTitle">Te falta la extensión</h2><button class="ghost" type="button" data-cerrar-ef>Cerrar</button></div>
+  <div class="dlgHead"><div class="efMarca"><img src="iconos/icono-192.png" alt="" width="44" height="44"><h2 id="efTitle">Te falta la extensión<small>CartelerasUY – Completar</small></h2></div><button class="ghost" type="button" data-cerrar-ef>Cerrar</button></div>
   <div class="ivBody">
-    <p class="ivLead" id="efPorque">Por seguridad, el navegador no deja que esta página marque tu elección en la web de <span id="efCine"></span>. La extensión <b>CartelerasUY – Completar</b> lo hace por vos.</p>
-    <ul class="efComo">
-      <li class="con"><b>Con la extensión</b><span id="efCon"></span></li>
-      <li><b>Sin la extensión</b><span id="efSin"></span></li>
-    </ul>
-    <p>Se instala una sola vez, en Chrome o Edge. <b>Nunca compra ni paga.</b> Cuando la tengas, recargá esta página. <button type="button" class="link" data-mk>Cómo funciona</button></p>
+    <p class="ivLead" id="efPorque">Elegís la función acá. <span id="efLema"></span></p>
+    <div class="efDibujo">
+      <div class="efPaso"><h3><i>1</i>Elegís en CartelerasUY</h3><b class="efPeli" id="efPeli"></b><p>Ya elegiste la función. Falta pasarla a la web del cine.</p><span class="efBoton" aria-hidden="true">Continuar en <span class="efCine"></span> →</span></div>
+      <svg class="i efFlecha" aria-hidden="true"><use href="#i-arrow"/></svg>
+      <div class="efPaso"><h3><i>2</i><span id="efPaso2"></span></h3><div class="efWeb"><div class="efBarra" id="efSitio"></div><div id="efWeb"></div></div></div>
+    </div>
+    <p><b>Sin la extensión:</b> <span id="efSin"></span> El navegador, por seguridad, no deja que esta página lo haga sola.</p>
+    <p class="efNota"><span class="ok">✓ Nunca compra ni paga por vos</span><span>Se instala una vez, en Chrome o Edge. Después recargá esta página.</span></p>
     <div class="efBtns">
       <a class="primary" id="efInstalar" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)<span class="sr"> (se abre en otra pestaña)</span></a>
       <a class="ghost" id="efSeguir" target="_blank" rel="noopener">Continuar sin la extensión<span class="sr"> (se abre en otra pestaña)</span></a>
@@ -3308,21 +3330,30 @@
   // de la película: ahí se abre la portada y la extensión tampoco puede completar nada.
   const avisarExt = () => faltaExt() && !ls.get('extFaltaOff', false) && !!(scan.movie.life || (scan.movie.grupo ? scan.movie.slugGrupo : scan.movie.slug));
   function abrirExtFalta(link) {
-    const [con, sin] = {
-      movie: ['Movie se abre con complejo, día, hora, forma de pago y entradas ya marcados. Vos elegís los asientos.', 'Se abre la película y tenés que marcar todo eso a mano.'],
-      life: ['Life se abre en tu complejo y día, con el horario que elegiste marcado.', 'Se abre en tu complejo y día, y tenés que buscar el horario entre todos.'],
-      grupo: ['Grupocine abre directo el mapa de asientos de tu función.', 'Se abre la película y tenés que elegir complejo, día y hora a mano.'],
+    const [lema, paso2, sitio, sin] = {
+      movie: ['Movie se abre con todo marcado.', 'Movie se completa solo', 'movie.com.uy', 'se abre la película y tenés que marcar todo eso a mano.'],
+      life: ['Life se abre con tu horario marcado.', 'Life te marca el horario', 'lifecinemas.com.uy', 'tenés que buscar tu horario entre todos los de ese día.'],
+      grupo: ['Grupocine abre tu mapa de asientos.', 'Se abre el mapa de tu función', 'grupocine.com.uy', 'se abre la película y tenés que elegir complejo, día y hora a mano.'],
     }[cadena()];
-    $('efCine').textContent = nombreCad(); $('efCon').textContent = con; $('efSin').textContent = sin;
+    // el dibujo usa la elección de verdad (la misma de "Copiar la elección"); los asientos y, fuera de Movie, las entradas y el pago los marca la persona
+    const datos = seguir.texto.split('\n').slice(1).map((l) => [l.slice(0, l.indexOf(': ')), l.slice(l.indexOf(': ') + 2)]);
+    const marca = { movie: ['Complejo', 'Día', 'Hora', 'Forma de pago', 'Entradas'], life: ['Complejo', 'Día'], grupo: ['Complejo', 'Día', 'Hora'] }[cadena()];
+    const hora = datos.find(([k]) => k === 'Hora')[1].split(' ')[0];
+    const extra = { movie: '', life: `<div class="efHoras"><i></i><b>${esc(hora)}</b><i></i><i></i></div>`,
+      grupo: '<svg class="efMapa" viewBox="0 0 150 52" aria-hidden="true"><path d="M20 5Q75 -1 130 5" fill="none" stroke="currentColor" stroke-width="2"/>' + [0, 1, 2].map((f) => [...Array(10)].map((_, c) => `<rect x="${10 + c * 13 + (c > 4 ? 4 : 0)}" y="${13 + f * 13}" width="9" height="9" rx="2" fill="${f === 1 && (c === 4 || c === 5) ? 'var(--zone-a)' : 'currentColor'}"/>`).join('')).join('') + '</svg>' }[cadena()];
+    $('efPeli').textContent = scan.movie.title; $('efLema').textContent = lema; $('efPaso2').textContent = paso2; $('efSitio').textContent = sitio; $('efSin').textContent = sin;
+    $('extFalta').querySelector('.efCine').textContent = nombreCad();
+    $('efWeb').innerHTML = `<ul class="efDatos">${datos.filter(([k]) => marca.includes(k)).map(([k, v]) => `<li><span>${esc(k)}</span><b>${esc(v)}</b></li>`).join('')}</ul>${extra}`;
     $('efSeguir').href = link;
     $('efNoMostrar').checked = false;
-    $('extFalta').showModal(); $('efInstalar').focus();
+    $('extFalta').showModal(); $('extFalta').scrollTop = 0; $('efInstalar').focus({ preventScroll: true });
+    abrirExtFalta.t = Date.now();
   }
   $('efNoMostrar').addEventListener('change', (e) => ls.set('extFaltaOff', e.target.checked));
-  // el segundo clic de un doble clic en Continuar cae sobre el fondo: no cierra el aviso recién abierto, ni le saca el foco ni pinta el título
-  $('extFalta').addEventListener('mousedown', (e) => { if (e.target === $('extFalta') && e.detail > 1) e.preventDefault(); });
+  // el segundo clic de un doble clic en Continuar cae sobre el aviso recién abierto: no cuenta (ni cierra, ni toca un botón, ni pinta texto)
+  for (const ev of ['mousedown', 'click']) $('extFalta').addEventListener(ev, (e) => { if (e.detail > 1 && Date.now() - abrirExtFalta.t < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
   $('extFalta').addEventListener('click', (e) => {
-    if (e.target.closest('[data-cerrar-ef], #efSeguir') || (e.target === $('extFalta') && e.detail < 2)) $('extFalta').close();
+    if (e.target.closest('[data-cerrar-ef], #efSeguir') || e.target === $('extFalta')) $('extFalta').close();
   });
   const copiarSel = async () => {
     try { await navigator.clipboard.writeText(seguir.texto); $('copiado').textContent = ' Copiada.'; }
