@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.45.0">
+<meta name="version" content="2.45.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -559,6 +559,7 @@
   .seg.cadena { display: flex; margin-bottom: 12px; } .seg.cadena button { flex: 1; }
   /* tutorial guiado */
   .ghost.round { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; font-weight: 700; }
+  body.touring::after { content: ''; display: block; height: 70vh; }   /* lugar para subir lo último de la página y que el cuadro del tutorial entre abajo */
   #tour { position: fixed; inset: 0; z-index: 50; }
   .tourShade { position: absolute; inset: 0; }
   .tourHole { position: fixed; border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0,0,0,.74); outline: 2px solid var(--pink-text); outline-offset: 2px; transition: top .3s ease-out, left .3s ease-out, width .3s ease-out, height .3s ease-out; pointer-events: none; }
@@ -1365,6 +1366,12 @@
     return { enCola, leer, cancelar, sinPendiente, pendiente, propia, esperando };
   }
 
+  // si el candado del navegador existe pero lo rechaza (sin haber entrado a leer), se usa el de reserva
+  const conReserva = (candado, reserva) => async (fn) => {
+    let entro = false;
+    try { return await candado(() => { entro = true; return fn(); }); } catch (e) { if (entro) throw e; return reserva(fn); }
+  };
+
   // Candado entre pestañas para navegadores sin Web Locks (iPhone con iOS 15.3 o anterior): se anota quién lee en lo
   // guardado del navegador. Es aproximado (dos pestañas pueden mirar en el mismo instante), por eso después de anotarse
   // espera un momento y vuelve a mirar. Un candado de una pestaña que murió vence solo. Si el navegador no deja guardar,
@@ -1482,7 +1489,7 @@
     }).sort((a, b) => a.estreno.localeCompare(b.estreno) || a.title.localeCompare(b.title, 'es'));
   }
 
-  root.MovieCore = { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, ESPERA_ALTA, fechaReal, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
+  root.MovieCore = { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, conReserva, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, ESPERA_ALTA, fechaReal, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, POR_PAGINA, cortarPagina, aContarDe, semanaDe, tramos, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, sortKey, resumenSala, juntos, nivel, mejorBloque, vacios, mejores, puntaje, zonaDe, compactar, rehidratar, resumenGrupo, resumenLife, sirve };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 
@@ -1490,7 +1497,7 @@
 (() => {
   // navegadores viejos (iPhone con iOS 15, Chrome anterior a 103) no traen AbortSignal.timeout: sin esto la página quedaba en "Cargando cartelera…"
   if (!AbortSignal.timeout) AbortSignal.timeout = (ms) => { const c = new AbortController(); setTimeout(() => c.abort(new DOMException('Tiempo agotado', 'TimeoutError')), ms); return c.signal; };
-  const { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, ESPERA_ALTA, fechaReal, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, sirve } = window.MovieCore;
+  const { crearLectorLife, LIFE_A_LA_VEZ, GRACIA_ASIENTOS, candadoGuardado, conReserva, ordenarEstrenos, claveTitulo, minutosLife, duracionTxt, LIBERA_MOVIE, ESPERA_ALTA, fechaReal, sinRespuesta, pagosElegidos, recordarPagos, ajustarRango, vencida, cortarPagina, aContarDe, semanaDe, msFuncion, enHorario, crearLectorMovie, tipoSala, diasDisponibles, topes, juntos, nivel, mejorBloque, vacios, mejores, compactar, rehidratar, resumenGrupo, sirve } = window.MovieCore;
   // Versión: cambiala acá y en <meta name="version">, y anotá el cambio en CHANGELOG.md
   const VERSION = document.querySelector('meta[name=version]').content;
   const API = 'https://api.movie.com.uy/api/';
@@ -3024,9 +3031,9 @@
   // Movie, de a una compra también entre pestañas: con el candado del navegador (Web Locks) o, si no lo tiene
   // (iPhone viejo), con uno anotado en lo guardado. La compra abierta queda anotada para que otra pestaña la cancele.
   const ID_COMPRA = /^[0-9a-f]{32}$/;   // lo guardado se usa solo si tiene la forma de un id nuestro (y no es del futuro)
+  const candadoAnotado = candadoGuardado({ sleep, yo: uuid(), guardado: { leer: () => { const c = ls.get('movieLock', {}); return typeof c.yo === 'string' && typeof c.at === 'number' ? c : null; }, guardar: (v) => ls.set('movieLock', v) } });
   const lector = crearLectorMovie({ post: (...a) => post(...a), api: (...a) => api(...a), uuid, sleep, client: CLIENT,
-    entrePestanas: navigator.locks ? (fn) => navigator.locks.request('cartelerasuy-movie-compra', fn)
-      : candadoGuardado({ sleep, yo: uuid(), guardado: { leer: () => { const c = ls.get('movieLock', {}); return typeof c.yo === 'string' && typeof c.at === 'number' ? c : null; }, guardar: (v) => ls.set('movieLock', v) } }),
+    entrePestanas: navigator.locks ? conReserva((fn) => navigator.locks.request('cartelerasuy-movie-compra', fn), candadoAnotado) : candadoAnotado,
     compartida: { leer: () => { const c = ls.get('compraSinCancelar', {}); return typeof c.id === 'string' && ID_COMPRA.test(c.id) && reciente(c.at, LIBERA_MOVIE) ? c.id : null; },
       noAntes: () => { const n = ls.get('compraSinCancelar', {}).noAntes; return typeof n === 'number' && n - Date.now() <= ESPERA_ALTA ? n : 0; },
       // con el guardado lleno se hace lugar: sin esta anotación, otra pestaña no se entera de la compra
@@ -3457,8 +3464,15 @@
   $('efNoMostrar').addEventListener('change', (e) => ls.set('extFaltaOff', e.target.checked));
   // el segundo clic de un doble clic en Continuar cae sobre el aviso recién abierto: no cuenta (ni cierra, ni toca un botón, ni pinta texto)
   for (const ev of ['mousedown', 'click']) $('extFalta').addEventListener(ev, (e) => { if (e.detail > 1 && Date.now() - abrirExtFalta.t < 600) { e.preventDefault(); e.stopPropagation(); } }, true);
+  // el segundo toque de un doble toque que cierra una ventana (asistente, aviso de la extensión) caía en lo que había debajo:
+  // reabría el asistente, repetía la búsqueda o cambiaba la sala
+  const ultimoClic = { x: -999, y: -999, cierre: 0 };
+  document.addEventListener('click', (e) => {
+    if (e.detail > 0 && Date.now() - ultimoClic.cierre < 600 && Math.hypot(e.clientX - ultimoClic.x, e.clientY - ultimoClic.y) < 40) { e.preventDefault(); e.stopPropagation(); return; }
+    ultimoClic.x = e.clientX; ultimoClic.y = e.clientY;
+  }, true);
   $('extFalta').addEventListener('click', (e) => {
-    if (e.target.closest('[data-cerrar-ef], #efSeguir') || e.target === $('extFalta')) $('extFalta').close();
+    if (e.target.closest('[data-cerrar-ef], #efSeguir') || e.target === $('extFalta')) { $('extFalta').close(); ultimoClic.cierre = Date.now(); }
   });
   const copiarSel = async () => {
     try { await navigator.clipboard.writeText(seguir.texto); $('copiado').textContent = ' Copiada.'; }
@@ -4297,7 +4311,7 @@
     if (dobleToque(e)) return; if (wiz.paso < PASOS.length - 1) { wiz.paso++; pintarAsistente(); } else terminarAsistente(); });
   $('wizSkip').addEventListener('click', () => $('wiz').close());
   $('wiz').addEventListener('close', () => {
-    wiz.cerrado = Date.now();
+    ultimoClic.cierre = Date.now();
     if (!wiz.terminando && wiz.pre && !wiz.pre.esperando) wiz.pre = null;   // se cerró sin buscar: no seguir trayendo
     if (!wiz.terminando && wiz.movie && wiz.movie !== current?.id) pickMovie(wiz.movie);   // la película elegida queda elegida
     // el diálogo devuelve el foco a donde estaba antes (a veces el tutorial, ya oculto): llevarlo a algo útil
@@ -4307,7 +4321,7 @@
     }, 0);
   });
   $('wizNoMostrar').addEventListener('change', (e) => ls.set('wizOff', e.target.checked));
-  $('openWiz').addEventListener('click', (e) => { if (e.detail > 1 && Date.now() - (wiz.cerrado || 0) < 600) return; abrirAsistente(); });   // el segundo toque de un doble toque en «Saltar» caía acá
+  $('openWiz').addEventListener('click', abrirAsistente);
   // la rueda sobre el encabezado o el pie del asistente mueve la lista del asistente, no la página de atrás
   $('wiz').addEventListener('wheel', (e) => {
     if ($('wizBody').contains(e.target) || e.ctrlKey) return;

@@ -7,6 +7,13 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.45.1 — 2026-12-26
+Lo que había quedado sin cubrir en la auditoría:
+- Movie: si el navegador rechaza el candado entre pestañas, se usa uno propio. Dos pestañas nunca tienen dos compras de prueba abiertas.
+- Un doble clic en "Continuar sin la extensión" ya no cambia la sala de atrás, y un doble toque en Buscar, en el asistente, ya no repite la búsqueda ni tapa la lista.
+- El tutorial tiene lugar para mostrar los resultados y la sala en celulares chicos, aunque no hayas buscado nada.
+- Las páginas de privacidad y de "no encontrada" se leen mejor con lector de pantalla.
+
 ## 2.45.0 — 2026-12-26
 Auditoría completa con dos pasadas (39 fallas distintas, todas arregladas):
 
