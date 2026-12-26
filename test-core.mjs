@@ -336,6 +336,14 @@ console.log('OK: mapa de Life (v2.22)');
       assert.equal(F.st.adds, 1, 'no abrió otra'); assert.equal(F.st.max, 1);
     }
   }
+  { // el candado del navegador rechaza: dos pestañas se coordinan con el anotado en el guardado (v2.45.1)
+    const { conReserva, candadoGuardado } = ctx.MovieCore;
+    const F = falsa(); let v = null; const guardado = { leer: () => v, guardar: (x) => { v = x; } }, pausa = (ms) => new Promise((r) => setTimeout(r, ms / 20));
+    const [A, B] = ['a', 'b'].map((yo) => ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas: conReserva(() => Promise.reject(new Error('denegado')), candadoGuardado({ guardado, sleep: pausa, yo })) }));
+    await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? A : B)).map((L) => L.enCola(() => L.leer(show))));
+    assert.equal(F.st.max, 1, 'nunca dos abiertas'); assert.equal(F.st.adds, 8); assert.equal(F.st.abiertas.size, 0);
+    let n = 0; await assert.rejects(conReserva((fn) => fn(), () => { n++; })(async () => { throw new Error('de la lectura'); }), /de la lectura/); assert.equal(n, 0, 'un error de la lectura no se repite con la reserva');
+  }
   { // el candado entre pestañas rechaza (navegador raro): la lectura sigue con la cola de la pestaña, no queda colgada (v2.40)
     const F = falsa();
     const L = ctx.MovieCore.crearLectorMovie({ post: F.post, api: F.api, uuid, sleep, client: {}, entrePestanas: () => Promise.reject(new Error('locks no anda')) });
