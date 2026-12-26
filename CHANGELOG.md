@@ -7,6 +7,12 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
+## 2.44.0 — 2026-12-26
+Mini tutorial en la primera pantalla del asistente:
+- Los tres botones van en fila, del mismo tamaño y en este orden: Busco una película, No sé qué ver, Próximos estrenos. Cada uno muestra con un dibujo y sus pasos qué pasa al tocarlo.
+- Recuadro nuevo «Cómo ver los mejores asientos»: los tres pasos y qué significa cada marca del mapa.
+- En el celular cada botón ocupa un renglón, con el dibujo al costado.
+
 ## 2.43.0 — 2026-12-26
 - El aviso de que falta la extensión muestra su logo y un dibujo de los dos pasos: elegís acá y la web del cine queda completa. El dibujo usa tu elección de verdad (complejo, día, hora, pago y entradas en Movie; el horario marcado en Life; el mapa de asientos en Grupocine).
 - El cartel de arriba también lleva el logo de la extensión.

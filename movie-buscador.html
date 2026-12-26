@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.43.0">
+<meta name="version" content="2.44.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -597,17 +597,50 @@
   dialog { overscroll-behavior: contain; }
   .wizSearch { margin-bottom: 14px; font-size: 15px !important; padding: 10px 12px !important; }
   .wizMovies { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
-  .wizModo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-  .wizModo button { display: grid; gap: 6px; align-content: start; text-align: left; padding: 20px; border-radius: 12px; border: 1px solid var(--border-2); background: var(--field); color: var(--text); cursor: pointer; min-height: 132px; }
+  .wizModo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .wizModo button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-content: start; align-items: center; text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-2); background: var(--field); color: var(--text); font: inherit; cursor: pointer; }
   .wizModo button:hover:not(:disabled) { border-color: var(--pink-text); background: var(--pink-tint); }
   .wizModo button:disabled { opacity: .55; cursor: progress; }   /* cargando la cartelera de otra cadena */
   .wizModo.sinCartelera button:disabled { cursor: not-allowed; }   /* no se pudo leer la cartelera */
   .wizModo button:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
-  .wizModo .ico { font-size: 26px; line-height: 1; }
+  .wizModo .ico { font-size: 24px; line-height: 1; }
   .wizModo b { font-size: 18px; color: var(--strong); }
-  .wizModo button:nth-child(3) { grid-column: 1 / -1; min-height: 0; }
-  .wizModo span:last-child { font-size: 13px; color: var(--text-2); line-height: 1.4; }
-  @media (max-width: 600px) { .wizModo { grid-template-columns: minmax(0, 1fr); } .wizModo button { min-height: 0; padding: 16px; } }
+  .wizModo :is(.que, .fig, .pas) { grid-column: 1 / -1; }
+  .wizModo .que { font-size: 13px; color: var(--text-2); line-height: 1.4; }
+  /* mini tutorial: cada botón muestra con un dibujo y sus pasos qué pasa al tocarlo */
+  .wizModo .fig { --s: 10px; --g: 4px; display: flex; align-items: center; justify-content: center; gap: 8px; height: 82px; margin: 4px 0; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); overflow: hidden; }
+  .fig .sala { display: grid; gap: var(--g); justify-items: center; } .fig .sala > span { display: flex; gap: var(--g); }
+  .fig .sala::before { content: ''; width: 90%; height: 5px; border-top: 2px solid var(--text-2); border-radius: 50% 50% 0 0 / 5px 5px 0 0; }
+  .fig .s:nth-child(5) { margin-right: 5px; }   /* pasillo */
+  .fig .hs { display: grid; grid-template-columns: auto auto auto; gap: 7px 6px; align-items: center; font-size: 12px; }
+  .fig .hs i { font-style: normal; font-weight: 700; padding: 3px 8px; border: 1px solid var(--border-2); border-radius: 6px; font-variant-numeric: tabular-nums; } .fig .hs i.on { border-color: var(--pink-text); background: var(--pink-tint); box-shadow: 0 0 0 1px var(--pink-text); }
+  .fig .hs u { width: 62px; height: 8px; margin-right: 6px; border-radius: 4px; background: var(--border-2); }   /* título de una película cualquiera */
+  .fig .dia { display: grid; justify-items: center; width: 44px; border: 1px solid var(--border-2); border-radius: 7px; background: var(--card); overflow: hidden; font-size: 17px; font-weight: 800; line-height: 1.5; }
+  .fig .dia small { width: 100%; background: var(--pink); color: var(--on-pink); font-size: 10px; text-align: center; text-transform: uppercase; line-height: 1.6; }
+  .wizModo .pas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 7px; font-size: 13px; line-height: 1.35; } .wizModo .pas i { font-style: normal; font-weight: 800; color: var(--pink-text); }
+  .wizAsientos { --s: 13px; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--zone-a); border-radius: 12px; background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
+  .wizAsientos h3 { margin: 0 0 8px; font-size: 16px; } .wizAsientos h3 span { color: var(--zone-a-text, var(--zone-a)); }
+  .wizAsientos ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; font-size: 13px; line-height: 1.4; counter-reset: p; }
+  .wizAsientos li { display: flex; gap: 9px; counter-increment: p; }
+  .wizAsientos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--zone-a-text, var(--zone-a)); color: var(--card); font-weight: 800; }
+  .wizAsientos .legend { margin: 10px 0 0; gap: 6px 16px; color: var(--text); } .wizAsientos .legend .s { margin: 2px; }
+  @media (max-width: 760px) { .wizAsientos ol { grid-template-columns: minmax(0, 1fr); } }
+  /* celular: un botón por renglón, con el dibujo al costado; los pasos los cuenta el recuadro de abajo */
+  @media (max-width: 760px) {
+    .wizModo { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    .wizModo button { grid-template-columns: minmax(0, 1fr) 130px; padding: 10px 12px; }
+    .wizModo b { font-size: 16px; align-self: end; } .wizModo .ico { display: none; }   /* el dibujo ya hace de ícono */
+    .wizModo .que { grid-column: 1; align-self: start; } .wizModo .pas { display: none; }
+    .wizModo .fig { --s: 7px; --g: 3px; grid-column: 2; grid-row: 1 / 3; height: 62px; margin: 0; gap: 5px; }
+    .fig .hs { gap: 6px 4px; font-size: 11px; } .fig .hs i { padding: 2px 5px; } .fig .hs u { width: 16px; margin-right: 0; } .fig .dia { width: 38px; font-size: 15px; }
+  }
+  @media (max-width: 340px) { #wizBody .seg.cadena.grande button { font-size: 14px; } .wizModo button { grid-template-columns: minmax(0, 1fr); } .wizModo .fig { display: none; } }
+  /* notebooks: todo más apretado, para que el recuadro de los asientos se vea sin bajar; en las más bajas los pasos los cuenta solo el recuadro */
+  @media (min-width: 761px) and (max-height: 800px) {
+    #wiz.entrada .wizHead { padding: 12px 28px 0; } #wiz.entrada .wizHead h2 { font-size: 30px; margin: 0 0 4px; } #wiz.entrada .wizLbl:not(:first-child) { margin-top: 12px; }
+    #wiz.entrada .seg.cadena.grande button { padding-block: 12px; } .wizModo .fig { height: 78px; } .wizAsientos { margin-top: 12px; padding-block: 10px; }
+  }
+  @media (min-width: 761px) and (max-height: 680px) { .wizModo .pas { display: none; } .wizModo .fig { --g: 3px; height: 68px; } }
   .wmv { all: unset; cursor: pointer; border-radius: 9px; overflow: hidden; border: 2px solid transparent; background: var(--poster); position: relative; display: block; }
   .wmv[hidden] { display: none; }
   .wmv:hover { border-color: var(--border-2); }
@@ -627,7 +660,6 @@
   .seg.cadena.grande button[aria-pressed=true] { font-weight: 800; box-shadow: inset 0 -4px 0 var(--pink); }
   .seg.cadena.grande button[aria-pressed=true]::before { content: '✓ '; }
   @media (max-width: 400px) { .seg.cadena.grande button { padding-inline: 2px; font-size: 16px; } }   /* "✓ Grupocine" entero en celulares angostos */
-  .wizModo { margin-top: 0; }
   .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: var(--on-pink); font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
   .wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .wtiles.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -3855,6 +3887,10 @@
     });
     if ($('wizSinPelis')) $('wizSinPelis').hidden = n > 0;
   }
+  // dibujos del mini tutorial de la entrada: una sala con los mismos colores que el mapa de verdad, y los próximos jueves (día de estreno)
+  const SALA_DIBUJO = ['fofffoffof', 'ffoiiiifff', 'offimmiffo', 'fffoffofff'].map((f) => `<span>${[...f].map((c) => `<i class="s ${{ f: 'f', o: 'o', i: 'f zA', m: 'f zA mej' }[c]}"></i>`).join('')}</span>`).join('');
+  const proximosJueves = () => { const h = hoyUy(); return [0, 7, 14].map((n) => new Date(h.getFullYear(), h.getMonth(), h.getDate() + ((3 - h.getDay() + 7) % 7) + 1 + n)); };
+  const pas = (...t) => `<span class="pas">${t.map((x, n) => `<i>${n + 1}</i><span>${x}</span>`).join('')}</span>`;
   function pintarAsistente(enfocar = true) {
     // sin cartelera no hay películas para elegir: se ve la pregunta de entrada, que dice qué pasa y deja cambiar de cine.
     // No se cambia wiz.inicio: cuando la cartelera llega, quien ya estaba eligiendo película vuelve a su lista.
@@ -3873,10 +3909,17 @@
         ${movies.length ? '' : carteleraCargando ? `<p class="wnote" role="status">Cargando la cartelera de ${esc(nombreCad())}…</p>`
           : aviso([carteleraFalla ? `<b>No pude leer la cartelera de ${esc(nombreCad())}.</b> Elegí otro cine o tocá Actualizar en un rato.` : `<b>${esc(nombreCad())} no tiene películas con funciones publicadas ahora.</b> Elegí otro cine.`], 'peligro')}
         <div class="wizModo${movies.length ? '' : ' sinCartelera'}">
-          <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span>Mirá todas las películas de ${esc(nombreCad())} con sus horarios de hoy y elegí desde ahí.</span></button>
-          <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span>Elegí la película y te ayudo a encontrar día, horario, forma de pago y los mejores asientos.</span></button>
-          <button type="button" data-wiz-estrenos${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">📅</span><b>Próximos estrenos</b><span>Mirá qué películas anuncia ${esc(nombreCad())} y cuándo llegan.</span></button>
-        </div>`;
+          <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span class="que">Ya sabés cuál: te busco el mejor lugar.</span>
+            <span class="fig" aria-hidden="true"><span class="sala">${SALA_DIBUJO}</span></span>${pas('Elegís película, día y cuántos van', 'Contamos los asientos de cada función', 'Seguís en la web del cine')}</button>
+          <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span class="que">Mirá todo lo que hay en ${esc(nombreCad())}, con horarios.</span>
+            <span class="fig" aria-hidden="true"><span class="hs"><u></u><i>18:00</i><i class="on">20:30</i><u></u><i>19:15</i><i>22:00</i></span></span>${pas('Ves todas las películas del día', 'Tocás un horario que te sirva', 'Se abre su sala con los asientos')}</button>
+          <button type="button" data-wiz-estrenos${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">📅</span><b>Próximos estrenos</b><span class="que">Mirá qué anuncia ${esc(nombreCad())} y cuándo llega.</span>
+            <span class="fig" aria-hidden="true">${proximosJueves().map((d) => `<span class="dia"><small>${MESES[d.getMonth()].slice(0, 3)}</small>${d.getDate()}</span>`).join('')}</span>${pas('Ves los estrenos por fecha', 'Leés de qué trata cada uno', 'Si ya hay entradas, ves sus funciones')}</button>
+        </div>
+        <section class="wizAsientos" aria-labelledby="wizAsT"><h3 id="wizAsT"><span aria-hidden="true">★</span> Cómo ver los mejores asientos</h3>
+          <ol><li><span>En <b>Busco una película</b>, en el último paso elegí <b>Sí, contá los asientos</b>.</span></li><li><span>Mirá el <b>Ranking</b>: arriba quedan las funciones con mejores lugares.</span></li><li><span>Tocá un horario y se abre el <b>mapa de la sala</b>, con los mejores marcados.</span></li></ol>
+          <div class="legend"><span><i class="s f zA"></i>Zona ideal: al centro, ni muy cerca ni muy lejos</span><span><i class="s f zA mej"></i>Las mejores</span><span><i class="s f zA rec"></i>Mejor lugar para tu grupo</span></div>
+        </section>`;
       $('wizBack').hidden = true; $('wizNext').hidden = true;
       if (enfocar) setTimeout(() => $('wizTitle')?.focus(), 30);
       return;
