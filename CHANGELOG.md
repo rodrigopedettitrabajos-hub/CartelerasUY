@@ -7,15 +7,6 @@ La versión se ve al lado del título del buscador. Para publicar una nueva:
 
 Formato: `MAYOR.MENOR.ARREGLO` — MAYOR si cambia la forma de usarlo, MENOR si suma algo, ARREGLO si solo corrige.
 
-## 2.46.0 — 2026-12-27
-Seis arreglos de diseño:
-- El nombre del logo va en un solo color, el del cine elegido (antes la "Y" tenía franjas en degradé). El balde de pop sigue igual.
-- Sin emojis: los botones del asistente quedan con su dibujo, y el sol, la luna, las tildes y la estrella del mapa son dibujos propios.
-- Al compartir el link se ven imagen, título y descripción (`iconos/compartir.png`).
-- Los datos separados por puntos medios ahora son frases ("Aventura de 2 h 7 min (127 min), calificada +13").
-- Los títulos usan Big Shoulders Display, servida desde `fuentes/` (licencia OFL) y guardada para abrir sin conexión.
-- Los grises del texto toman el tono de cada cine, en claro y oscuro (contraste de 5:1 o más).
-
 ## 2.45.1 — 2026-12-26
 Lo que había quedado sin cubrir en la auditoría:
 - Movie: si el navegador rechaza el candado entre pestañas, se usa uno propio. Dos pestañas nunca tienen dos compras de prueba abiertas.

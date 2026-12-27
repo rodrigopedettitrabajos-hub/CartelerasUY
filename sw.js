@@ -1,8 +1,8 @@
 // Service worker mínimo para que el buscador se pueda instalar como app.
 // Siempre pide la versión nueva a la red; si no hay conexión, muestra la última que se abrió.
 // No toca las consultas a los cines (Movie, Life, Grupocine): esas van directo.
-const CACHE = 'buscador-v3';
-const PROPIOS = ['./movie-buscador.html', './manifest.webmanifest', './iconos/icono-192.png', './iconos/icono-512.png', './fuentes/big-shoulders-display.woff2'];
+const CACHE = 'buscador-v2';
+const PROPIOS = ['./movie-buscador.html', './manifest.webmanifest', './iconos/icono-192.png', './iconos/icono-512.png'];
 // Cloudflare Pages sirve movie-buscador.html en /movie-buscador (redirige): se reconocen las dos formas, y la copia se guarda
 // sin la marca de "redirigida", porque el navegador no acepta abrir una página con esa marca desde lo guardado
 const BUSCADOR = /\/movie-buscador(\.html)?$/;

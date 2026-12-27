@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="version" content="2.46.0">
+<meta name="version" content="2.45.1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https: data:; connect-src https://api.movie.com.uy https://life-buscador.aukan3d.workers.dev https://grupocine.com.uy https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,31 +11,14 @@
 <script>try { const t = JSON.parse(localStorage.getItem('movieDD.tema') || 'null'); document.documentElement.dataset.tema = t === 'claro' || t === 'oscuro' ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'oscuro'); } catch { document.documentElement.dataset.tema = 'oscuro'; }</script>
 <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23EAF2FF'/%3E%3Cg transform='translate(32 34) scale(1.0) translate(-32 -34)'%3E%3Cg fill='%23FFF3C4' stroke='%23E0A82E' stroke-width='1.2'%3E%3Ccircle cx='20' cy='22' r='7'/%3E%3Ccircle cx='29' cy='15' r='7.5'/%3E%3Ccircle cx='39' cy='17' r='7'/%3E%3Ccircle cx='46' cy='24' r='6'/%3E%3Ccircle cx='33' cy='24' r='6.5'/%3E%3C/g%3E%3CclipPath id='b'%3E%3Cpath d='M12 26h40l-5.5 32h-29z'/%3E%3C/clipPath%3E%3Cpath d='M12 26h40l-5.5 32h-29z' fill='%23fff'/%3E%3Cg clip-path='url(%23b)' fill='%230038A8'%3E%3Crect x='17.71' y='20' width='5.72' height='44'/%3E%3Crect x='29.14' y='20' width='5.72' height='44'/%3E%3Crect x='40.57' y='20' width='5.72' height='44'/%3E%3C/g%3E%3Cpath d='M12 26h40l-5.5 32h-29z' fill='none' stroke='%230038A8' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='10' y='24' width='44' height='5' rx='2.5' fill='%23FCD116' stroke='%23E0A82E' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E">
-<meta name="description" content="Funciones de Movie, Life y Grupocine con lugar para vos: mirá el mapa de cada sala, encontrá los mejores asientos y filtrá por forma de pago.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="CartelerasUY">
-<meta property="og:locale" content="es_UY">
-<meta property="og:title" content="CartelerasUY: encontrá el mejor asiento del cine">
-<meta property="og:description" content="Funciones de Movie, Life y Grupocine con lugar para vos: mirá el mapa de cada sala, encontrá los mejores asientos y filtrá por forma de pago.">
-<meta property="og:url" content="https://cartelerasuy.pages.dev/">
-<meta property="og:image" content="https://cartelerasuy.pages.dev/iconos/compartir.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="CartelerasUY, con el mapa de una sala y los mejores asientos marcados en verde">
-<meta name="twitter:card" content="summary_large_image">
-<title>CartelerasUY: Movie</title>
-<link rel="preload" href="fuentes/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
+<title>CartelerasUY · Movie</title>
 <style>
-  /* letra de los títulos: Big Shoulders Display (licencia OFL, en fuentes/). Es angosta: size-adjust la lleva al tamaño de la letra del texto */
-  @font-face { font-family: "Big Shoulders Display"; src: url(fuentes/big-shoulders-display.woff2) format("woff2"); font-weight: 100 900; font-display: swap; size-adjust: 114%; }
   /* Life Cinemas: negro y dorado como su web (texto oscuro sobre dorado: 9:1) */
   /* Grupocine: rojo y negro como su web */
-  body.esGrupo { --pink: #d9043d; --pink-text: #ff5c7a; --pink-tint: #2b0f16; --on-pink: #ffffff; --bg: #0a0a0a; --card: #171717; --field: #222222; --chrome: #000000; --text: #f2eded; --text-2: #b3a2a3; --placeholder: #a39193; }
+  body.esGrupo { --pink: #d9043d; --pink-text: #ff5c7a; --pink-tint: #2b0f16; --on-pink: #ffffff; --bg: #0a0a0a; --card: #171717; --field: #222222; --chrome: #000000; }
   body.esLife {
     --pink: #e6a72a; --pink-text: #f2b84b; --pink-tint: #2b2210; --on-pink: #111111;
     --bg: #0b0b0b; --card: #181818; --field: #222222; --chrome: #000000;
-    --text: #f1eee7; --text-2: #aea48f; --placeholder: #9f957f;
   }
   :root {
     color-scheme: dark;
@@ -49,9 +32,9 @@
     --border: #3a3a3a;
     --field-line: #757575;   /* borde de los campos: ≥3:1 sobre la tarjeta y sobre el campo */
     --border-2: #4a4a4a;
-    --text: #f1edef;
-    --text-2: #b0a2a9;        /* texto secundario (≥6:1) */
-    --placeholder: #a0929a;   /* ≥4.5:1 sobre --field */
+    --text: #eeeeee;
+    --text-2: #a3a3a3;        /* texto secundario (≥6:1) */
+    --placeholder: #959595;   /* ≥4.5:1 sobre --field */
     --danger: #ff6b6b;
     --chrome: #000000;         /* cabeceras */
     --good: #4cd18a;
@@ -77,7 +60,6 @@
   /* títulos que reciben el foco solo para que el lector de pantalla los anuncie: no son controles, sin recuadro */
   [tabindex="-1"]:is(h1, h2, h3):focus, [tabindex="-1"]:is(h1, h2, h3):focus-visible { outline: none; }
   button { font: inherit; color: inherit; }
-  h1, h2, h3, .wizBrand, .wizModo b { font-family: "Big Shoulders Display", "Segoe UI", Roboto, Arial, sans-serif; font-weight: 800; letter-spacing: .01em; }
   svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
   header h1 { white-space: nowrap; }
@@ -309,7 +291,7 @@
   .s.w { background: var(--seat-wheel) radial-gradient(circle, #fff 0 2px, transparent 2.5px); }
   .s.c { background: var(--seat-comp); box-shadow: inset 0 -3px 0 rgba(0,0,0,.45); }
   .s.f.zA.mej { background: var(--zone-a); box-shadow: 0 0 0 1.5px var(--card), 0 0 0 3px var(--zone-a); z-index: 1; }   /* las mejores: verde lleno con estrella */
-  .s.mej::after { content: ''; position: absolute; inset: 8%; background: #0d2a1b; clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 58%, 81% 95%, 50% 72%, 19% 95%, 31% 58%, 0 36%, 38% 36%); }
+  .s.mej::after { content: '★'; position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--s) - 1px); line-height: 1; color: #0d2a1b; }
   .s.rec { outline: 2px solid var(--strong); outline-offset: 1px; z-index: 1; }
   .s.gap { background: transparent; }
   @media (max-width: 520px) { #salaBody { --s: 10px; --g: 2px; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .stats:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stats b { font-size: 20px; } .rn { width: 14px; } }
@@ -322,7 +304,7 @@
   .legend .legMej { color: var(--zone-a-text, var(--zone-a)); font-weight: 600; }
   .mejoresBox { margin-top: 14px; padding: 4px 12px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--zone-a) 45%, transparent); background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
   .mejoresBox h3 { margin-top: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .mejoresBox .tagMejor { margin-left: 0; vertical-align: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; letter-spacing: 0; }
+  .mejoresBox .tagMejor { margin-left: 0; vertical-align: 0; }
   .vacios h3 { font-size: 15px; margin: 14px 0 6px; font-weight: 600; }
   .vacios ul { margin: 0; padding: 0; list-style: none; columns: 2 180px; column-gap: 20px; font-size: 13px; }
   .vacios li { padding: 2px 0; break-inside: avoid; font-variant-numeric: tabular-nums; }
@@ -507,7 +489,7 @@
   }
   /* donde hay lugar (casi todos los celulares de hoy), los botones redondos y Actualizar miden 44 px también de ancho */
   @media (min-width: 380px) and (max-width: 600px) { header .ghost.round, #reload { width: 44px; padding: 0; justify-content: center; } }
-  /* celulares muy angostos (320 px): Actualizar baja al segundo renglón, al lado de "N películas, actualizado…" o del cartel del tutorial.
+  /* celulares muy angostos (320 px): Actualizar baja al segundo renglón, al lado de "N películas · actualizado…" o del cartel del tutorial.
      Antes quedaba solo en un tercer renglón */
   @media (max-width: 340px) {
     header .ghost.round, #reload { width: 44px; padding: 0; justify-content: center; }
@@ -543,7 +525,7 @@
   .efBarra { display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-bottom: 1px solid var(--border); color: var(--text-2); font-size: 11px; }
   .efBarra::before { content: ''; width: 34px; height: 8px; margin-right: 4px; background: radial-gradient(circle at 4px 4px, var(--field-line) 3.5px, transparent 4px) 0 0 / 13px 8px; }
   .efDatos { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 5px; }
-  .efDatos li { display: flex; gap: 7px; min-width: 0; } .efDatos li::before { content: ''; flex: none; width: .32em; height: .65em; border: solid currentColor; border-width: 0 .15em .15em 0; transform: rotate(45deg); margin: .3em .15em 0; color: var(--ok-check); }
+  .efDatos li { display: flex; gap: 7px; min-width: 0; } .efDatos li::before { content: '✓'; color: var(--ok-check); font-weight: 700; }
   .efDatos span { color: var(--text-2); } .efDatos b { min-width: 0; overflow-wrap: anywhere; }
   .efHoras { display: flex; align-items: center; gap: 6px; padding: 2px 10px 10px; }
   .efHoras i { flex: 1; height: 28px; border: 1px solid var(--border-2); border-radius: 6px; }
@@ -617,12 +599,13 @@
   .wizSearch { margin-bottom: 14px; font-size: 15px !important; padding: 10px 12px !important; }
   .wizMovies { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 12px; }
   .wizModo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .wizModo button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px 10px; align-content: start; align-items: center; text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-2); background: var(--field); color: var(--text); font: inherit; cursor: pointer; }
+  .wizModo button { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 10px; align-content: start; align-items: center; text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-2); background: var(--field); color: var(--text); font: inherit; cursor: pointer; }
   .wizModo button:hover:not(:disabled) { border-color: var(--pink-text); background: var(--pink-tint); }
   .wizModo button:disabled { opacity: .55; cursor: progress; }   /* cargando la cartelera de otra cadena */
   .wizModo + .aviso { margin-top: 14px; }
   .wizModo.sinCartelera button:disabled { cursor: not-allowed; }   /* no se pudo leer la cartelera */
   .wizModo button:focus-visible { outline: 2px solid var(--pink-text); outline-offset: 2px; }
+  .wizModo .ico { font-size: 24px; line-height: 1; }
   .wizModo b { font-size: 18px; color: var(--strong); }
   .wizModo :is(.que, .fig, .pas) { grid-column: 1 / -1; }
   .wizModo .que { font-size: 13px; color: var(--text-2); line-height: 1.4; }
@@ -638,7 +621,7 @@
   .fig .dia small { width: 100%; background: var(--pink); color: var(--on-pink); font-size: 10px; text-align: center; text-transform: uppercase; line-height: 1.6; }
   .wizModo .pas { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 7px; font-size: 13px; line-height: 1.35; } .wizModo .pas i { font-style: normal; font-weight: 800; color: var(--pink-text); }
   .wizAsientos { --s: 13px; margin-top: 14px; padding: 12px 16px; border: 1px solid var(--zone-a); border-radius: 12px; background: color-mix(in srgb, var(--zone-a) 10%, transparent); }
-  .wizAsientos h3 { margin: 0 0 8px; font-size: 16px; }
+  .wizAsientos h3 { margin: 0 0 8px; font-size: 16px; } .wizAsientos h3 span { color: var(--zone-a-text, var(--zone-a)); }
   .wizAsientos ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 18px; font-size: 13px; line-height: 1.4; counter-reset: p; }
   .wizAsientos li { display: flex; gap: 9px; counter-increment: p; }
   .wizAsientos li::before { content: counter(p); flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--zone-a-text, var(--zone-a)); color: var(--card); font-weight: 800; }
@@ -648,7 +631,7 @@
   @media (max-width: 760px) {
     .wizModo { grid-template-columns: minmax(0, 1fr); gap: 9px; }
     .wizModo button { grid-template-columns: minmax(0, 1fr) 130px; padding: 10px 12px; }
-    .wizModo b { font-size: 16px; align-self: end; }
+    .wizModo b { font-size: 16px; align-self: end; } .wizModo .ico { display: none; }   /* el dibujo ya hace de ícono */
     .wizModo .que { grid-column: 1; align-self: start; } .wizModo .pas { display: none; }
     .wizModo .fig { --s: 7px; --g: 3px; grid-column: 2; grid-row: 1 / 3; height: 62px; margin: 0; gap: 5px; }
     .fig .hs { gap: 6px 4px; font-size: 11px; } .fig .hs i { padding: 2px 5px; } .fig .hs u { width: 16px; margin-right: 0; } .fig .dia { width: 38px; font-size: 15px; }
@@ -677,8 +660,8 @@
   #wizBody .seg.cadena.grande { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; margin: 0; border-radius: 12px; border-width: 2px; }
   .seg.cadena.grande button { padding: 18px 10px; font-size: 18px; font-weight: 600; }
   .seg.cadena.grande button[aria-pressed=true] { font-weight: 800; box-shadow: inset 0 -4px 0 var(--pink); }
-  .seg.cadena.grande button[aria-pressed=true]::before { content: ''; display: inline-block; width: .32em; height: .65em; border: solid currentColor; border-width: 0 .15em .15em 0; transform: rotate(45deg); margin: 0 .45em .1em .1em; }
-  @media (max-width: 400px) { .seg.cadena.grande button { padding-inline: 2px; font-size: 16px; } }   /* la tilde y "Grupocine" enteros en celulares angostos */
+  .seg.cadena.grande button[aria-pressed=true]::before { content: '✓ '; }
+  @media (max-width: 400px) { .seg.cadena.grande button { padding-inline: 2px; font-size: 16px; } }   /* "✓ Grupocine" entero en celulares angostos */
   .wmv .tag { position: absolute; top: 6px; left: 6px; background: var(--pink); color: var(--on-pink); font-size: 10px; padding: 1px 6px; border-radius: 3px; text-transform: uppercase; }
   .wtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 18px; }
   .wtiles.two { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
@@ -771,7 +754,6 @@
   }
   @media (max-width: 700px) { .extAviso { flex-wrap: wrap; } .extAviso > .extBtns { width: 100%; } .extAviso .primary.chico { width: 100%; } }
   .tourHint { border: 1px solid var(--pink); background: var(--pink-tint); color: var(--text); border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
-  :is(.tourHint, .ok, .tilde) svg.i { vertical-align: -.2em; }
   .tourHint b { color: var(--pink-text); } .tourHint:hover { background: var(--pink); color: var(--on-pink); } .tourHint:hover b { color: inherit; }
   @media (max-width: 700px) { .tourHint { font-size: 12px; padding: 6px 10px; order: 99; flex-basis: 100%; text-align: center; } header .meta:has(+ .tourHint:not([hidden])) { display: none; } }
   @media (prefers-reduced-motion: no-preference) { .tourHint { animation: asomar .5s ease-out both; } @keyframes asomar { from { opacity: 0; transform: translateX(8px); } } }
@@ -780,7 +762,11 @@
     #openTour.brillo, #openExt.brillo { animation: respirar 2.2s ease-in-out 2; }   /* respira 2 veces y queda con brillo fijo (WCAG 2.2.2: menos de 5 s) */
     @keyframes respirar { 0%, 100% { box-shadow: 0 0 4px 0 color-mix(in srgb, var(--pink) 35%, transparent); } 50% { box-shadow: 0 0 16px 5px color-mix(in srgb, var(--pink) 75%, transparent); } }
   }
-  .cart, .yUY { color: var(--pink-text); }   /* el nombre entero en el color del cine elegido */
+  .yUY { display: inline-block; line-height: 1; color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(to bottom, #fff 0 22%, #0038a8 22% 32%, #fff 32% 42%, #0038a8 42% 52%, #fff 52% 62%, #0038a8 62% 72%, #fff 72% 82%, #0038a8 82% 92%, #fff 92%);
+    -webkit-text-stroke: .5px rgba(255,255,255,.35); }   /* franjas de la bandera de Uruguay */
+  @media (forced-colors: active) { .yUY { color: CanvasText; background: none; -webkit-text-stroke: 0; } }
+  .cart { color: var(--pink-text); }   /* toma el color del cine elegido */
   .uy { white-space: nowrap; } .pop { height: 1.08em; width: .93em; vertical-align: -0.14em; margin: 0 .02em 0 .04em; }
   /* Sorpresa del logo: cada toque al balde baja el pop un escalón (--comido) y caen migas */
   .uy { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
@@ -793,14 +779,15 @@
   html[data-tema=claro] body {
     --pink: #d10073; --pink-text: #a8005c; --pink-tint: #fbe4ef; --on-pink: #ffffff;
     --bg: #f3f3f6; --card: #ffffff; --field: #eeeef2; --border: #d3d3da; --border-2: #bdbdc6; --field-line: #80808a;
-    --text: #22191e; --text-2: #61505a; --placeholder: #6d5c66; --danger: #c62828; --chrome: #ffffff;
+    --text: #1c1c21; --text-2: #55555f; --placeholder: #66666f; --danger: #c62828; --chrome: #ffffff;
     --good: #146c3d; --warn: #8f5a00;
     --zone-a: #1f9d63; --seat-free: #74747e; --seat-taken-line: #888892; --seat-taken: #e6e6eb; --seat-wheel: #2f5fe0; --seat-comp: #b07608;   /* ocupado y acompañante: ≥3:1 sobre blanco */
     --strong: #000000; --poster: #e3e3e8; --track: #dedee4; --line: #e6e6eb; --ok-check: #146c3d;
     --zone-a-text: #0f6e43;   /* verde para textos (≥5:1 sobre blanco y los tonos de la cadena) */
   }
-  html[data-tema=claro] body.esLife { --pink: #e6a72a; --pink-text: #855400; --pink-tint: #fbefd6; --on-pink: #111111; --bg: #f5f4f0; --card: #ffffff; --field: #efeee9; --chrome: #ffffff; --danger: #c62828; --warn: #8f5a00; --text: #201b12; --text-2: #5e543f; --placeholder: #695f4a; }
-  html[data-tema=claro] body.esGrupo { --pink: #d9043d; --pink-text: #b0002f; --pink-tint: #fde2e8; --on-pink: #ffffff; --bg: #f4f3f4; --card: #ffffff; --field: #efedef; --chrome: #ffffff; --danger: #b3261e; --warn: #8f5a00; --text: #231919; --text-2: #635152; --placeholder: #6e5c5d; }
+  html[data-tema=claro] body.esLife { --pink: #e6a72a; --pink-text: #855400; --pink-tint: #fbefd6; --on-pink: #111111; --bg: #f5f4f0; --card: #ffffff; --field: #efeee9; --chrome: #ffffff; --danger: #c62828; --warn: #8f5a00; }
+  html[data-tema=claro] body.esGrupo { --pink: #d9043d; --pink-text: #b0002f; --pink-tint: #fde2e8; --on-pink: #ffffff; --bg: #f4f3f4; --card: #ffffff; --field: #efedef; --chrome: #ffffff; --danger: #b3261e; --warn: #8f5a00; }
+  html[data-tema=claro] .yUY { -webkit-text-stroke: .6px rgba(0,56,168,.55); }
   html[data-tema=claro] .rank.top { background: var(--zone-a-text); color: #ffffff; }
   html[data-tema=claro] .ibar i { background: var(--zone-a-text); }   /* barra de ideales: ≥3:1 sobre su riel */
   /* Life en claro: la raya dorada de la pestaña elegida casi no se veía (1,9:1); con el dorado oscuro da 5,6:1 */
@@ -814,7 +801,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="currentColor"/></symbol><symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
   <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
-  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol><symbol id="i-luna" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
 </svg>
@@ -822,9 +808,9 @@
 <header>
   <h1><span class="cart">Carteleras</span><b class="uy"><span class="sr">U</span><svg class="pop" viewBox="0 0 24 28" aria-hidden="true"><g class="maiz" fill="#fff3cf" stroke="#e8c15a" stroke-width=".6"><circle cx="6" cy="9" r="3.2"/><circle cx="10.5" cy="6.2" r="3.4"/><circle cx="15" cy="7.4" r="3.2"/><circle cx="18.6" cy="10" r="2.8"/><circle cx="12.5" cy="10" r="3"/></g><path d="M3.5 11h17l-2.6 16H6.1z" fill="#fff"/><path d="M6.6 11h2.9l.7 16H8.1zM13.8 11h2.9l-1.3 16h-2.1z" fill="var(--pink)"/><path d="M3.5 11h17l-2.6 16H6.1z" fill="none" stroke="var(--pink)" stroke-width=".9" stroke-linejoin="round"/></svg><span class="yUY">Y</span></b> <span class="ver" id="ver" title="Versión del buscador"></span></h1>
   <span class="meta" id="meta">Cargando cartelera…</span>
-  <button type="button" class="tourHint" id="tourHint" hidden>¿Es tu primera vez? <b>Probá el tutorial <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></b></button>
+  <button type="button" class="tourHint" id="tourHint" hidden>¿Es tu primera vez? <b>Probá el tutorial</b> <span aria-hidden="true">→</span></button>
   <button class="ghost round" id="openTour" type="button" aria-label="Ver el tutorial" title="Ver el tutorial">?</button>
-  <button class="ghost round" id="tema" type="button" aria-label="Cambiar a modo claro" title="Modo claro / oscuro"><svg class="i" aria-hidden="true"><use href="#i-sol"/></svg></button>
+  <button class="ghost round" id="tema" type="button" aria-label="Cambiar a modo claro" title="Modo claro / oscuro"><span aria-hidden="true">☀</span></button>
   <button class="ghost" id="openExt" type="button" data-mk>Extensión</button>
   <button class="ghost" id="instalar" type="button" hidden>Instalar app</button>
   <button class="ghost" id="openWiz" type="button">Asistente</button>
@@ -852,9 +838,9 @@
          porque sus opciones salen de las funciones encontradas -->
     <section class="panel" id="filtros">
       <div class="tabs" role="tablist" aria-label="Pasos de la búsqueda">
-        <button type="button" role="tab" id="tabCuando" data-paso="cuando" aria-controls="pasoCuando" aria-selected="true"><span class="tabT">1. Cuándo</span><small id="resCuando"></small></button>
-        <button type="button" role="tab" id="tabSala" data-paso="sala" aria-controls="salaBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">2. Sala</span><small id="resSala">—</small></button>
-        <button type="button" role="tab" id="tabPago" data-paso="pago" aria-controls="payBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">3. Pago</span><small id="resPago">—</small></button>
+        <button type="button" role="tab" id="tabCuando" data-paso="cuando" aria-controls="pasoCuando" aria-selected="true"><span class="tabT">1 · Cuándo</span><small id="resCuando"></small></button>
+        <button type="button" role="tab" id="tabSala" data-paso="sala" aria-controls="salaBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">2 · Sala</span><small id="resSala">—</small></button>
+        <button type="button" role="tab" id="tabPago" data-paso="pago" aria-controls="payBox" aria-selected="false" tabindex="-1" disabled><span class="tabT">3 · Pago</span><small id="resPago">—</small></button>
       </div>
 
       <div role="tabpanel" id="pasoCuando" aria-labelledby="tabCuando">
@@ -945,7 +931,7 @@
     <details id="extManual">
       <summary>Otra forma: instalarla a mano, sin la tienda</summary>
       <ol class="ivSteps">
-        <li><a href="CartelerasUY-Completar.zip" download>Descargar la extensión (.zip)</a> y descomprimila (clic derecho y <b>Extraer todo</b>).</li>
+        <li><a href="CartelerasUY-Completar.zip" download>Descargar la extensión (.zip)</a> y descomprimila (clic derecho → <b>Extraer todo</b>).</li>
         <li>Abrí <code>chrome://extensions</code> en una pestaña nueva (en Edge: <code>edge://extensions</code>). <button type="button" class="link" data-copiar-ext>Copiar la dirección</button><span class="hint" id="extCopiado" role="status"></span> El navegador no deja abrirla con un enlace, por eso se copia.</li>
         <li>Prendé el <b>Modo de desarrollador</b> (arriba a la derecha).</li>
         <li>Tocá <b>Cargar descomprimida</b> y elegí la carpeta que descomprimiste.</li>
@@ -967,7 +953,7 @@
       <div class="efPaso"><h3><i>2</i><span id="efPaso2"></span></h3><div class="efWeb"><div class="efBarra" id="efSitio"></div><div id="efWeb"></div></div></div>
     </div>
     <p><b>Sin la extensión:</b> <span id="efSin"></span> El navegador, por seguridad, no deja que esta página lo haga sola.</p>
-    <p class="efNota"><span class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Nunca compra ni paga por vos</span><span>Se instala una vez, en Chrome o Edge. Después recargá esta página.</span></p>
+    <p class="efNota"><span class="ok">✓ Nunca compra ni paga por vos</span><span>Se instala una vez, en Chrome o Edge. Después recargá esta página.</span></p>
     <div class="efBtns">
       <a class="primary" id="efInstalar" href="https://chromewebstore.google.com/detail/hlokpnhinoiikkkcfcikcpmlnjolncbf" target="_blank" rel="noopener">Instalar (1 clic)<span class="sr"> (se abre en otra pestaña)</span></a>
       <a class="ghost" id="efSeguir" target="_blank" rel="noopener">Continuar sin la extensión<span class="sr"> (se abre en otra pestaña)</span></a>
@@ -1226,7 +1212,7 @@
   // "las mejores": libres de la zona ideal que están casi tan bien ubicados como el mejor libre (hasta 0,06 de puntaje
   // menos). Solo si se distinguen: si todas las libres ideales quedan dentro, devuelve null (no hay diferencia que marcar).
   const MARGEN_MEJOR = 0.06;
-  // Con qty, también entra el mejor bloque para el grupo si está en la zona ideal (así lo recomendado siempre lleva la estrella).
+  // Con qty, también entra el mejor bloque para el grupo si está en la zona ideal (así lo recomendado siempre lleva ★).
   function mejores(r, qty) {
     if (!r.filas) return null;
     const b = qty ? mejorBloque(r, qty) : null, delBloque = new Set(b && b.zona === 'A' ? b.ids.map((_, i) => b.ri + ':' + (b.k + i)) : []);
@@ -1883,7 +1869,7 @@
       const corta = (v) => v ? fechaCorta(v) : '…';
       const d = $('desde').value, h = $('hasta').value;
       const fechas = at ? at.textContent : d && d === h ? corta(d) : `${corta(d)}–${corta(h)}`;
-      return `${fechas}, ${qtyNow()} ent.`;   // corto, para que entre en la pestaña
+      return `${fechas} · ${qtyNow()} ent.`;   // corto, para que entre en la pestaña
     }
     if (!scan) return '—';
     if (p === 'pago') return scan.movie.life ? 'no aplica' : deChips([...$('pays').children]);
@@ -1893,7 +1879,7 @@
     const partes = [tipos.length > 1 || (conSala && tipos[0]?.getAttribute('aria-pressed') === 'false') ? deChips(tipos) : tipos.map(nombre).join('')];
     if (idiomas.length > 1) { const on = idiomas.filter((b) => b.getAttribute('aria-pressed') === 'true'); if (on.length < idiomas.length) partes.push(on.length ? on.map((b) => b.dataset.idioma).join('/') : 'sin idioma'); }
     else if (idiomas.length) partes.push(idiomas[0].dataset.idioma);
-    return partes.filter(Boolean).join(', ') || '—';
+    return partes.filter(Boolean).join(' · ') || '—';
   }
   function pintarPasos() {
     if (!pasoDisponible(pasoActual)) return irPaso('cuando');
@@ -1902,7 +1888,7 @@
       const t = $(TAB_PASO[q]), hecho = !!scan && i < iActual, res = resumenPaso(q);
       t.disabled = !pasoDisponible(q);
       t.classList.toggle('hecho', hecho);
-      const titulo = hecho ? `<svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg>${NOMBRE_PASO[q]}` : `${i + 1}. ${NOMBRE_PASO[q]}`;
+      const titulo = hecho ? `<svg class="i tick" aria-hidden="true"><use href="#i-check"/></svg>${NOMBRE_PASO[q]}` : `${i + 1} · ${NOMBRE_PASO[q]}`;
       const tt = t.querySelector('.tabT'); if (tt.innerHTML !== titulo) tt.innerHTML = titulo;
       const sm = t.querySelector('small'); if (sm.textContent !== res) { sm.textContent = res; t.title = res; }
     });
@@ -2234,7 +2220,7 @@
   let carteleraFalla = false;   // la cartelera no se pudo leer: el panel y el asistente lo dicen (no "Sin resultados")
   // cuándo se leyó lo que se muestra: si salió de lo guardado, la hora es la de esa lectura, no la de ahora
   const horaDatos = () => new Date(cadena() === 'life' ? lifeCache?.at || Date.now() : cadena() === 'grupo' ? grupoCache?.at || grupoBaseCache?.at || Date.now() : Date.now()).toLocaleString('es-UY', { dateStyle: 'short', timeStyle: 'short' });
-  const pintarMeta = () => { $('meta').textContent = plural(movies.length, 'película', 'películas') + ', actualizado ' + horaDatos(); };
+  const pintarMeta = () => { $('meta').textContent = plural(movies.length, 'película', 'películas') + ' · actualizado ' + horaDatos(); };
   // el asistente abierto en su primer paso mientras llegaba (o fallaba) la cartelera: se redibuja con lo que hay ahora
   function refrescarAsistente() {
     if (!$('wiz').open) return;
@@ -2300,8 +2286,8 @@
   // segundo tiempo de Grupocine: revisa todas las funciones y completa la cartelera sin tocar lo que estás haciendo
   function completarGrupo(tok, forzar) {
     const viejo = () => tok !== cargaId || cadena() !== 'grupo';
-    const base = $('meta').textContent.replace(/, .*/, '');
-    grupoDatos(forzar, (n, t) => { if (!viejo()) $('meta').textContent = `${base}, revisando funciones ${n} de ${t}…`; }).then((G) => {
+    const base = $('meta').textContent.replace(/ · .*/, '');
+    grupoDatos(forzar, (n, t) => { if (!viejo()) $('meta').textContent = `${base} · revisando funciones ${n} de ${t}…`; }).then((G) => {
       if (viejo()) return;
       const nuevas = armarGrupo(G);
       movies = nuevas.map((m) => (m.id === current?.id ? Object.assign(current, m) : m));
@@ -2329,14 +2315,14 @@
     pedidoInstalar = null; $('instalar').hidden = true;
   });
   // modo claro / oscuro: arranca como el sistema; si lo cambiás, queda guardado
-  const temaBtn = () => { const claro = document.documentElement.dataset.tema === 'claro'; $('tema').innerHTML = `<svg class="i" aria-hidden="true"><use href="#${claro ? 'i-luna' : 'i-sol'}"/></svg>`; $('tema').setAttribute('aria-label', claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'); };
+  const temaBtn = () => { const claro = document.documentElement.dataset.tema === 'claro'; $('tema').innerHTML = `<span aria-hidden="true">${claro ? '☾' : '☀'}</span>`; $('tema').setAttribute('aria-label', claro ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'); };
   $('tema').addEventListener('click', () => { const t = document.documentElement.dataset.tema === 'claro' ? 'oscuro' : 'claro'; document.documentElement.dataset.tema = t; ls.set('tema', t); temaBtn(); marcarCadena(); });
   matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => { if (ls.get('tema', null)) return; document.documentElement.dataset.tema = e.matches ? 'claro' : 'oscuro'; temaBtn(); marcarCadena(); });
   temaBtn();
   function marcarCadena() {
     document.querySelectorAll('[data-cadena]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cadena === cadena()));
     const cad = cadena(), life = cad === 'life', grupo = cad === 'grupo';
-    document.title = `CartelerasUY: ${life ? 'Life Cinemas' : grupo ? 'Grupocine' : 'Movie'}`;
+    document.title = `CartelerasUY · ${life ? 'Life Cinemas' : grupo ? 'Grupocine' : 'Movie'}`;
     document.body.classList.toggle('esLife', life);
     document.body.classList.toggle('esGrupo', grupo);
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', document.documentElement.dataset.tema === 'claro' ? '#ffffff' : life ? '#1a1300' : grupo ? '#1a0008' : '#000000');
@@ -2410,11 +2396,6 @@
   const enEscala = (n, tope) => typeof n === 'number' && n >= 0 && n <= tope;
   // Life no publica la duración: sale del mismo archivo o, si no está, de la hora de fin de sus funciones
   const duracionDe = (m) => duracionTxt(m.duration || puntajeDe(m)?.min) || (m.minAprox ? duracionTxt(m.minAprox) + ' aprox.' : '');
-  // "Acción de 2 h 10 min (130 min), calificada +13". Con los datos que haya: sin ninguno queda vacío
-  const fraseDe = (m, dura) => {
-    const frase = [m.genre || (dura || m.rating ? 'Película' : ''), dura && `de ${dura}`].filter(Boolean).join(' ');
-    return m.rating ? `${frase}${dura ? ',' : ''} calificada ${m.rating}` : frase;
-  };
   const decimal = (n) => Number(n).toLocaleString('es-UY', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const notaImdb = (p) => (p?.imdb > 0 && enEscala(p.imdb, 10) ? decimal(p.imdb) + ' / 10' : '');
   const notaLb = (p) => (p?.lb > 0 && enEscala(p.lb, 5) ? decimal(p.lb) + ' / 5' : '');
@@ -2461,7 +2442,7 @@
     const dato = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
     const f = $('ficha'), sinopsis = textoPlano(m.sinopsis);
     f.innerHTML = `${m.tag ? `<span class="tag">${esc(m.tag)}</span>` : ''}<b class="fT">${esc(m.title)}</b>
-      <dl>${dato('Estreno', estrenos ? fechaLarga(m.estreno) : '')}${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', estrenos ? '' : m.cinemas.map((c) => corto(c.name)).join(', '))}</dl>${estrenos ? '' : notasHtml(m, false)}${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
+      <dl>${dato('Estreno', estrenos ? fechaLarga(m.estreno) : '')}${dato('Duración', duracionDe(m) || (m.life ? 'Life no la publica' : ''))}${dato('Género', m.genre)}${dato('Calificación', m.rating)}${dato('Dirección', String(m.director || '').trim())}${dato(m.cinemas.length === 1 ? 'Complejo' : 'Complejos', estrenos ? '' : m.cinemas.map((c) => corto(c.name)).join(' · '))}</dl>${estrenos ? '' : notasHtml(m, false)}${sinopsis ? `<p>${esc(sinopsis)}</p>` : ''}`;
     f.hidden = false; fichaDe = b; b.setAttribute('aria-describedby', 'ficha');
     ubicarFicha();
   }
@@ -2645,7 +2626,7 @@
       const cinesHtml = [...porCine].sort((a, b) => a[0].localeCompare(b[0], 'es')).map(([n, xs]) => `<div class="qvCine"><span class="qvNom"><svg aria-hidden="true"><use href="#i-pin"/></svg><b>${esc(n)}</b><small>${plural(xs.length, 'función', 'funciones')}</small></span><div class="horas">${xs.map((x) => chip(m, x)).join('')}</div></div>`).join('');
       return `<article class="qv">
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src')">
-        <div><h3>${esc(m.title)}</h3><div class="sub">${esc(fraseDe(m, duracionDe(m)))}</div>${notasHtml(m)}
+        <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, duracionDe(m)].filter(Boolean).map(esc).join(' · ')}</div>${notasHtml(m)}
         <div class="qvCines${explora.cine ? ' solo' : ''}">${cinesHtml}</div></div></article>`;
     }).join('');
     $('out').innerHTML = head + avisoFalta(items.falta) + (explora.salto && explora.dia === manana ? aviso([`<b>Hoy ya no quedan funciones${enCine}.</b> Te muestro las de mañana.`]) : '') + (lista
@@ -2749,7 +2730,7 @@
       const ya = enCartelera(m), desc = textoPlano(m.sinopsis);
       return `<article class="qv pe" data-pe="${esc(m.id)}" tabindex="-1">
         <img loading="lazy" ${m.poster ? `src="${esc(m.poster)}"` : ''} alt="" onerror="this.removeAttribute('src')">
-        <div><h3>${esc(m.title)}</h3><div class="sub">${esc(fraseDe(m, duracionTxt(m.duration)))}</div>
+        <div><h3>${esc(m.title)}</h3><div class="sub">${[m.genre, m.rating, duracionTxt(m.duration)].filter(Boolean).map(esc).join(' · ')}</div>
         ${desc ? `<p class="desc">${esc(desc)}</p>` : ''}
         <div class="peBtns">${ya ? `<button type="button" class="primary chico" data-pe-ver="${esc(ya.id)}">Ya tiene funciones: verlas</button>` : ''}<a href="${esc(enlacePeli(m))}" target="_blank" rel="noopener">Ver en la web de ${esc(nombreCad())} <svg class="i"><use href="#i-arrow"/></svg></a></div></div></article>`;
     }).join('')}</section>`).join('') || `<div class="empty">${lista.length ? 'Ningún estreno coincide con eso.' : `${esc(nombreCad())} no tiene próximos estrenos publicados ahora.`}</div>`);
@@ -2958,7 +2939,7 @@
     if (id !== searchId) return;
     setBusy(false); progress(0, 0);
     const failed = scan.shows.filter((x) => x.failed).length;
-    status(`${plural(scan.shows.length, 'función revisada', 'funciones revisadas')}${failed ? `, ${failed} sin respuesta` : ''}.`, failed > 0);
+    status(`${plural(scan.shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`, failed > 0);
     renderChips(scan.shows); render(); guardarCache();
   }
 
@@ -2979,7 +2960,7 @@
     if (movie.life) for (const x of shows) salas.set(x.cinemaId + '-' + x.session, salaLife(x));
     renderChips(shows);
     const failed = shows.filter((s) => s.failed).length;
-    status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? `, ${failed} sin respuesta` : ''}.`, failed > 0);
+    status(`${plural(shows.length, 'función revisada', 'funciones revisadas')}${failed ? ` · ${failed} sin respuesta` : ''}.`, failed > 0);
     progress(0, 0);
     // desde «Siguiente: buscar funciones»: la lista y el conteo de asientos esperan a «Ver funciones» (último paso),
     // así solo se cuentan las salas que pasan los filtros de sala y pago
@@ -3239,7 +3220,7 @@
     const show = showsByKey.get(key); if (!show) return;
     if (vencerSalas() && !counting) render();   // que la lista no siga mostrando lo que se acaba de borrar
     const dlg = $('sala');
-    $('salaTitle').textContent = `${show.label} a las ${show.hour}`;
+    $('salaTitle').textContent = `${show.label} · ${show.hour}`;
     dlg.dataset.painted = '';
     dlg.dataset.key = key;
     if (dlg.open && dlg.matches(':modal') === alCostado.matches) dlg.close();   // cambió el ancho: reabrir del modo que corresponde
@@ -3259,7 +3240,7 @@
       return;
     }
     if (salas.get(key)?.st !== 'ok' && !movieEnLaNueva()) {
-      $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)}, ${esc(show.fmt)}</p>
+      $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p>
         <div class="stats sk">${'<div><b>&nbsp;</b><span>&nbsp;</span></div>'.repeat(4)}</div>
         <div class="pick sk">&nbsp;</div>
         <div class="skMap"><span id="skTxt" role="status">Leyendo la sala…</span></div>`;
@@ -3277,10 +3258,10 @@
     if (!s || s.st !== 'ok') {   // sin mapa igual se puede seguir en la web del cine
       const falla = movieEnLaNueva() ? aviso([AVISO_NUEVA])
         : aviso([`<b>No pude leer la sala</b> (${esc(s?.msg || 'sin respuesta')}). ${s?.sinEntrada ? '' : '<button type="button" class="link" data-releer-sala>Reintentar</button>'}`], 'peligro');
-      $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)}, ${esc(show.fmt)}</p>${falla}${seguir(key, show, qty, null, enlacePeli(scan.movie))}`;
+      $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p>${falla}${seguir(key, show, qty, null, enlacePeli(scan.movie))}`;
       return;
     }
-    if (!s.r.total) { $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)}, ${esc(show.fmt)}</p><p class="pick">${esc(nombreCad())} no publicó el mapa de esta sala. Los asientos se eligen en su web.</p>${seguir(key, show, qtyNow(), null, enlacePeli(scan.movie))}`; return; }
+    if (!s.r.total) { $('salaBody').innerHTML = `<p class="salaSub">${esc(show.cinema)} · ${esc(show.fmt)}</p><p class="pick">${esc(nombreCad())} no publicó el mapa de esta sala. Los asientos se eligen en su web.</p>${seguir(key, show, qtyNow(), null, enlacePeli(scan.movie))}`; return; }
     const pintado = key + '|' + qty + '|' + s.at.getTime() + '|' + (okPorKey.get(key) || []).join(',');
     if (dlg.dataset.painted === pintado) return;          // nada cambió: no redibujar
     dlg.dataset.painted = pintado;
@@ -3291,7 +3272,7 @@
     if (r.simple) {
       const pct = r.total ? Math.round(100 * (r.total - r.libres) / r.total) : 0;
       $('salaBody').innerHTML = `
-        <p class="salaSub">${esc(show.cinema)}${show.screen ? ', sala ' + esc(show.screen) : ''}, ${esc(show.fmt)}</p>
+        <p class="salaSub">${esc(show.cinema)}${show.screen ? ' · Sala ' + esc(show.screen) : ''} · ${esc(show.fmt)}</p>
         <div class="stats">
           <div><b class="${r.libres >= qty ? 'ok' : 'bad'}">${r.libres}</b><span>libres de ${r.total}</span></div>
           <div><b>${pct}%</b><span>de la sala ocupada</span></div>
@@ -3315,12 +3296,12 @@
     };
 
     $('salaBody').innerHTML = `
-      <p class="salaSub">${[show.cinema, r.sala || (show.screen ? 'Sala ' + show.screen : ''), show.fmt].filter(Boolean).map(esc).join(', ')}</p>
+      <p class="salaSub">${esc(show.cinema)} · ${esc(r.sala || (show.screen ? 'Sala ' + show.screen : ''))} · ${esc(show.fmt)}</p>
       <div class="stats">
         <div><b class="${nivel(r, qty)}">${r.libres}</b><span>libres de ${r.total}</span></div>
         <div><b class="zt-A">${r.zonas.A.libres}</b><span>libres en zona ideal (de ${r.zonas.A.total})</span></div>
-        <div><b>${j.mejor}</b><span>juntos como máximo (${j.filas} fila${j.filas === 1 ? '' : 's'} con ${qty})</span></div>
-        ${r.silla || r.acomp ? `<div><b>${r.silla}</b><span>para silla de ruedas${r.acomp ? ` y ${r.acomp} para acompañante` : ''}</span></div>` : ''}
+        <div><b>${j.mejor}</b><span>juntos como máximo · ${j.filas} fila${j.filas === 1 ? '' : 's'} con ${qty}</span></div>
+        ${r.silla || r.acomp ? `<div><b>${r.silla}</b><span>para silla de ruedas${r.acomp ? ` · ${r.acomp} para acompañante` : ''}</span></div>` : ''}
       </div>
       ${r.ventaWeb ? '' : aviso([`<b>Esta función no se vende por la web de ${esc(nombreCad())}.</b> Las entradas se compran en la boletería del cine.`], 'peligro')}
       ${b ? `<div class="pick"><b>Mejor para ${qty}:</b> fila ${esc(b.fila)}, asiento${qty > 1 ? 's' : ''} ${esc(rangoTxt(b.rango))} ${b.zona === 'A' ? '<span class="ztag zt-A">zona ideal</span>' : '<span class="ztag zt-out">fuera de la zona ideal</span>'} <span class="hint">(marcado con borde)</span></div>`
@@ -3335,9 +3316,9 @@
         <div class="map">${r.filas.map((f, ri) => `<div class="mrow"><span class="rn">${esc(f.nombre)}</span>${f.cells.map((c, k) => celda(f, ri, c, k)).join('')}<span class="rn">${esc(f.nombre)}</span></div>`).join('')}</div>
       </div>
       <div class="vacios">
-        ${top ? `<div class="mejoresBox"><h3><span class="tagMejor">Las mejores</span> ${top.n} libre${top.n === 1 ? '' : 's'} en el centro de la zona ideal</h3><ul>${top.lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango.replaceAll(' · ', '; '))}</li>`).join('')}</ul></div>` : ''}
+        ${top ? `<div class="mejoresBox"><h3><span class="tagMejor">★ Las mejores</span> ${top.n} libre${top.n === 1 ? '' : 's'} en el centro de la zona ideal</h3><ul>${top.lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul></div>` : ''}
         <h3>Libres en zona ideal${lista.length ? ` (${lista.reduce((n, x) => n + x.n, 0)})` : ''}</h3>
-        ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango.replaceAll(' · ', '; '))}</li>`).join('')}</ul>` : (r.libres ? '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>' : '<p class="hint">La sala está llena.</p>')}
+        ${lista.length ? `<ul>${lista.map((x) => `<li><b>Fila ${esc(x.fila)}:</b> ${esc(x.rango)}</li>`).join('')}</ul>` : (r.libres ? '<p class="hint">No quedan libres en la zona ideal. El mejor lugar disponible es el marcado arriba.</p>' : '<p class="hint">La sala está llena.</p>')}
       </div>
       <p class="salaFoot">Leído a las ${s.at.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}; puede cambiar en cualquier momento.${m.grupo || m.life ? '' : ' Puede haber ±1 por la entrada que se abre para leer la sala.'}</p>
       ${seguir(key, show, qty, b, link)}`;
@@ -3359,7 +3340,7 @@
   // datos por la dirección, así que se abre la película y se deja a la vista lo que hay que marcar.
   function seguir(key, show, qty, b, link) {
     if (scan.movie.life) {
-      const pasosL = [['Complejo', show.cinema], ['Día', show.label], ['Hora', `${show.hour}, ${show.fmt}${show.screen ? `, sala ${show.screen}` : ''}`], ['Entradas', String(qty)]];
+      const pasosL = [['Complejo', show.cinema], ['Día', show.label], ['Hora', `${show.hour} · ${show.fmt}${show.screen ? ` · Sala ${show.screen}` : ''}`], ['Entradas', String(qty)]];
       seguir.texto = `${scan.movie.title}\n` + pasosL.map(([k, v]) => `${k}: ${v}`).join('\n');
       // Life abre directo en el complejo y el día (los toma de la dirección); con la extensión, además marca el horario
       const [dd, mm, yy] = show.date.split('/').map(Number);
@@ -3367,7 +3348,7 @@
       link = `${link}?${q}#mdd=${b64url(JSON.stringify({ h: show.hour, t: show.fmt }))}`;
       return `<div class="eleccion">
         <h3>Tu elección</h3>
-        <p class="hint">Al tocar <b>Continuar en Life</b> se abre <b>${esc(scan.movie.title)}</b> en lifecinemas.com.uy con el complejo y el día ya elegidos. ${extInstalada() ? '<b class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Con la extensión</b> también queda marcado el horario: solo tocalo.' : `Tocá el horario de las <b>${esc(show.hour)}</b>${tactil.matches ? '' : ' (o <button type="button" class="link" data-mk>instalá la extensión</button> para que quede marcado)'}.`}</p>
+        <p class="hint">Al tocar <b>Continuar en Life</b> se abre <b>${esc(scan.movie.title)}</b> en lifecinemas.com.uy con el complejo y el día ya elegidos. ${extInstalada() ? '<b class="ok">✓ Con la extensión</b> también queda marcado el horario: solo tocalo.' : `Tocá el horario de las <b>${esc(show.hour)}</b>${tactil.matches ? '' : ' (o <button type="button" class="link" data-mk>instalá la extensión</button> para que quede marcado)'}.`}</p>
         <ol class="pasos">${pasosL.map(([k, v]) => `<li><span>${k}</span><b>${esc(v)}</b></li>`).join('')}</ol>
         <button type="button" class="link" id="copiarSel">Copiar la elección</button><span class="hint" id="copiado" role="status"></span>
       </div>
@@ -3377,7 +3358,7 @@
     const pasos = [
       ['Complejo', show.cinema],
       ['Día', show.label],
-      ['Hora', `${show.hour}, ${show.fmt}${show.screen ? `, sala ${show.screen}` : ''}`],
+      ['Hora', `${show.hour} · ${show.fmt}${show.screen ? ` · Sala ${show.screen}` : ''}`],
       ['Entradas', String(qty)],
       ['Forma de pago', pagoElegido(pagos) || 'la que prefieras'],
       ['Asientos', b ? `Fila ${b.fila}, ${qty > 1 ? 'asientos' : 'asiento'} ${b.rango}` : 'los mejores libres que veas'],
@@ -3391,7 +3372,7 @@
       return `<div class="eleccion">
         <h3>Tu elección</h3>
         <p class="hint">${extInstalada() && scan.movie.slugGrupo
-          ? `<b class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Con la extensión</b>, al tocar <b>Continuar en Grupocine</b> se abre directo el mapa de asientos de esta función, en este complejo. Después elegís las entradas:`
+          ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Grupocine</b> se abre directo el mapa de asientos de esta función, en este complejo. Después elegís las entradas:`
           : !scan.movie.slugGrupo ? `Al tocar <b>Continuar en Grupocine</b> se abre la portada de grupocine.com.uy (Grupocine no informó la página de esta película). Buscá <b>${esc(scan.movie.title)}</b> ahí y marcá esto en este orden:`
           : `Al tocar <b>Continuar en Grupocine</b> se abre <b>${esc(scan.movie.title)}</b> en grupocine.com.uy. Marcá esto en este orden${tactil.matches ? '' : ' (o <button type="button" class="link" data-mk>instalá la extensión</button> para abrir directo el mapa de asientos)'}:`}</p>
         <ol class="pasos">${pasos.map(([k, v]) => `<li><span>${k}</span>${k === 'Forma de pago' && selG ? selG : `<b>${esc(v)}</b>`}</li>`).join('')}</ol>
@@ -3405,7 +3386,7 @@
       <h3>Tu elección</h3>
       <p class="hint">${sinPagina ? `Al tocar <b>Continuar en Movie</b> se abre la portada de movie.com.uy (Movie no informó la página de esta película). Buscá <b>${esc(scan.movie.title)}</b> ahí y marcá esto en este orden:`
         : extInstalada()
-        ? `<b class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado (los asientos los elegís vos):`
+        ? `<b class="ok">✓ Con la extensión</b>, al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b> con esto ya marcado (los asientos los elegís vos):`
         : tactil.matches
           ? `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (en la computadora, con la extensión, se marca solo):`
           : `Al tocar <b>Continuar en Movie</b> se abre <b>${esc(scan.movie.title)}</b>. Marcá esto en este orden (o <button type="button" class="link" data-mk>instalá la extensión</button> para que se marque solo):`}</p>
@@ -3443,14 +3424,14 @@
   const mudada = location.hostname === 'rodrigopedettitrabajos-hub.github.io';   // la dirección vieja sigue andando, pero avisa cuál es la nueva
   $('mudanza').hidden = !mudada;
   if (faltaExt() && !mudada) $('extBanner').hidden = false;   // el cartel ya es el llamado principal: el botón Extensión no brilla
-  if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
+  if (extInstalada()) { $('openExt').innerHTML = '<span class="tilde" aria-hidden="true">✓</span> Extensión'; $('openExt').title = 'La extensión CartelerasUY – Completar está instalada'; }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copiar-ext]')) {
       navigator.clipboard?.writeText('chrome://extensions').then(() => { $('extCopiado').textContent = ' Copiada: pegala en una pestaña nueva.'; }, () => { $('extCopiado').textContent = ' No se pudo copiar.'; });
       return;
     }
     if (e.target.closest('[data-mk]')) {
-      $('extEstado').innerHTML = extInstalada() ? `<b class="ok"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Extensión instalada</b> (versión ${esc(document.documentElement.dataset.movieExt)}). Ya está: tocá <b>Continuar en Movie</b>.` : 'Todavía no está instalada en este navegador.';
+      $('extEstado').innerHTML = extInstalada() ? `<b class="ok">✓ Extensión instalada</b> (versión ${esc(document.documentElement.dataset.movieExt)}). Ya está: tocá <b>Continuar en Movie</b>.` : 'Todavía no está instalada en este navegador.';
       $('extArchivo').hidden = location.protocol !== 'file:' || extInstalada();
       $('extPasos').hidden = extInstalada();
       $('extInfo').showModal(); $('extInfo').querySelector('[data-cerrar-mk]').focus();
@@ -3588,7 +3569,7 @@
     const head = `<div class="head">
         ${m.poster ? `<img src="${esc(m.poster)}" alt="">` : ''}
         <div><h2 tabindex="-1">${esc(m.title)}</h2>
-        <div class="sub">${esc(fraseDe(m, duracionDe(m)))}</div>${notasHtml(m)}
+        <div class="sub">${[m.genre, m.rating, duracionDe(m)].filter(Boolean).map(esc).join(' · ')}</div>${notasHtml(m)}
         <a href="${esc(link)}" target="_blank" rel="noopener">Comprar en ${m.grupo ? 'grupocine.com.uy' : m.life ? 'lifecinemas.com.uy' : 'movie.com.uy'} <svg class="i"><use href="#i-arrow"/></svg></a></div>
         ${notes ? `<div class="headAvisos">${notes}</div>` : ''}</div>`;   // avisos a la derecha del título (abajo en pantallas angostas)
 
@@ -3639,7 +3620,7 @@
         </div>
         ${salas.size && !counting && resumenMejor() ? `<p class="best pick">${esc(linea).replace(/^([^:]{3,40}:)/, '<b>$1</b>')}</p>` : `<p class="best">${esc(linea)}</p>`}
         ${salas.size && !lifeSimple ? '<p class="common"><b>Ideales:</b> lugares libres en el centro de la sala, ni muy cerca ni muy lejos de la pantalla.</p>' : ''}
-        ${comunes.length && !m.life ? `<p class="common"><b>Formas de pago que sirven en todas:</b> ${comunes.map(esc).join(', ')}</p>` : ''}
+        ${comunes.length && !m.life ? `<p class="common"><b>Formas de pago que sirven en todas:</b> ${comunes.map(esc).join(' · ')}</p>` : ''}
       </div>`;
 
     // los avisos van arriba de la lista, para que no pasen desapercibidos
@@ -3688,7 +3669,7 @@
   }
   const paginador = (desde, hasta, total, paginas) => paginas < 2 ? '' : `<nav class="pager" aria-label="Páginas de funciones">
       <button type="button" class="ghost" data-pag="-1"${pagina === 0 ? ' disabled' : ''}>‹ Anterior</button>
-      <span><span class="pgLargo">${desde + 1}–${hasta} de ${total}. </span>Página ${pagina + 1} de ${paginas}</span>
+      <span><span class="pgLargo">${desde + 1}–${hasta} de ${total} · </span>Página ${pagina + 1} de ${paginas}</span>
       <button type="button" class="ghost" data-pag="1"${pagina >= paginas - 1 ? ' disabled' : ''}>Siguiente ›</button></nav>`;
 
   function grupos(filas, qty) {
@@ -3703,7 +3684,7 @@
       const top = contadas.length && claveOrden(contadas[0], qty)[0] === 0 ? calidad(contadas[0]) : null;
       const mejores = new Set(top ? contadas.filter((f) => calidad(f) === top).map((f) => f.key) : []);
       if (mejores.size === contadas.length) mejores.clear();
-      return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${mejores.size ? `<b class="mejoresTxt">${mejores.size === 1 ? 'La mejor' : `Las ${mejores.size} mejores`} en verde</b>. ` : ''}<span data-contadas>${contadas.length}</span> de ${l.length} contadas</span></div>
+      return `<section class="group"><div class="gh"><h3>Ranking</h3><span>${mejores.size ? `<b class="mejoresTxt">${mejores.size === 1 ? 'La mejor' : `Las ${mejores.size} mejores`} en verde</b> · ` : ''}<span data-contadas>${contadas.length}</span> de ${l.length} contadas</span></div>
         <ol class="rows" start="${desde + 1}">${l.slice(desde, hasta).map((f, j) => fila(f, qty, { rank: contado(f) ? desde + j + 1 : null, mejor: mejores.has(f.key), conCine: true, conDia: true })).join('')}</ol></section>` + paginador(desde, hasta, l.length, paginas);
     }
     const porCine = vista === 'complejo';
@@ -3728,7 +3709,7 @@
       const cont = l.filter(contado), con = cont.filter((f) => ideales(salas.get(f.key).r) >= qty && salas.get(f.key).r.ventaWeb), soloLibres = scan.movie.life && !lectorLife.hayMapa();
       const titulo = porCine ? esc(k) : (() => { const [wd, ...r] = l[0].day.split(' '); return `<span>${esc(wd)}</span> ${esc(r.join(' '))}`; })();
       const meta = cont.length
-        ? `${con.length} de ${l.length} con ${soloLibres ? 'lugar' : 'ideales'}${con.length ? `, mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
+        ? `${con.length} de ${l.length} con ${soloLibres ? 'lugar' : 'ideales'}${con.length ? ` · mejor: ${esc(con[0].hour)}${porCine ? '' : ' ' + esc(con[0].cinema.replace(/^(Movie|Life|Grupocine) /, ''))} (${ideales(salas.get(con[0].key).r)})` : ''}`
         : `${l.length} ${l.length === 1 ? 'función' : 'funciones'}`;
       return `<section class="group"><div class="gh"><h3 class="${porCine ? 'gc' : 'gd'}">${titulo}${sigue ? ' <small>(sigue)</small>' : ''}</h3><span>${meta}</span></div>
         <ul class="rows">${deEsta.map((f) => fila(f, qty, { conCine: !porCine, conDia: porCine })).join('')}</ul></section>`;
@@ -3739,11 +3720,11 @@
     const s = salas.get(f.key);
     const apagada = s && (s.st === 'err' || (s.st === 'ok' && (!s.r.ventaWeb || ideales(s.r) < qty)));
     const [wd, num] = String(f.day).split(' ');   // "Jueves 24 de diciembre" → "Jue 24"; si Movie no manda el nombre del día queda "24/12" entero
-    const lugar = [conDia ? (num ? `${wd.slice(0, 3)} ${num}` : wd) : '', conCine ? corto(f.cinema) : ''].filter(Boolean).join(', ');
+    const lugar = [conDia ? (num ? `${wd.slice(0, 3)} ${num}` : wd) : '', conCine ? corto(f.cinema) : ''].filter(Boolean).join(' · ');
     return `<li><button type="button" class="frow${apagada ? ' off' : ''}${mejor ? ' mejor' : ''}" data-key="${esc(f.key)}">
       ${rank ? `<span class="rank${mejor ? ' top' : ''}" ${mejor ? 'title="De las mejores"' : ''}>${rank}</span>` : ''}
-      <span class="c-h"><b>${esc(f.hour)}</b>${mejor ? '<em class="tagMejor">Mejor</em>' : ''}${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
-      <span class="c-i">${esc(f.fmt)}${f.screen ? ', sala ' + esc(f.screen) : ''}${f.otras.length ? `<span class="x" title="${esc(f.otras.join(', '))}">+ ${f.otras.map(esc).join(', ')}</span>` : ''}</span>
+      <span class="c-h"><b>${esc(f.hour)}</b>${mejor ? '<em class="tagMejor">★ Mejor</em>' : ''}${lugar ? `<small>${esc(lugar)}</small>` : ''}</span>
+      <span class="c-i">${esc(f.fmt)}${f.screen ? ' · Sala ' + esc(f.screen) : ''}${f.otras.length ? `<span class="x" title="${esc(f.otras.join(' · '))}">+ ${f.otras.map(esc).join(' · ')}</span>` : ''}</span>
       ${dyn(f.key, qty)}
       <span class="c-go" aria-hidden="true">Ver sala <svg class="i"><use href="#i-arrow"/></svg></span><span class="sr">, ${esc(f.day)}, ${esc(f.cinema)}. Ver sala</span>
     </button></li>`;
@@ -3767,7 +3748,7 @@
         const a = r.zonas.A, b = mejorBloque(r, qty);
         lib = `${r.libres} <span class="mut">libres</span>`;
         ide = `<b class="${a.libres >= qty ? 'ide' : 'zero'}">${a.libres} ideal${a.libres === 1 ? '' : 'es'}</b><span class="ibar" aria-hidden="true"><i style="width:${a.total ? Math.round(100 * a.libres / a.total) : 0}%"></i></span>`;
-        mej = b ? `Fila ${esc(b.fila)}: ${esc(rangoTxt(b.rango, true))}` : `<span class="err">no hay ${qty} juntos</span>`;
+        mej = b ? `Fila ${esc(b.fila)} · ${esc(rangoTxt(b.rango, true))}` : `<span class="err">no hay ${qty} juntos</span>`;
       }
     }
     return `<span class="dyn"><span class="c-l">${lib}</span><span class="c-z">${ide}</span><span class="c-m">${mej}</span></span>`;
@@ -4020,14 +4001,14 @@
         ${movies.length ? '' : carteleraCargando ? `<p class="wnote" role="status">Cargando la cartelera de ${esc(nombreCad())}…</p>`
           : aviso([carteleraFalla ? `<b>No pude leer la cartelera de ${esc(nombreCad())}.</b> Elegí otro cine o <button type="button" class="link" data-wiz-retry>Reintentar</button>` : `<b>${esc(nombreCad())} no tiene películas con funciones publicadas ahora.</b> Elegí otro cine.`], 'peligro')}
         <div class="wizModo${movies.length ? '' : ' sinCartelera'}">
-          <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><b>Busco una película</b><span class="que">Ya sabés cuál: te busco el mejor lugar.</span>
+          <button type="button" data-wiz-buscar${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🎬</span><b>Busco una película</b><span class="que">Ya sabés cuál: te busco el mejor lugar.</span>
             <span class="fig" aria-hidden="true"><span class="sala">${SALA_DIBUJO}</span></span>${pas('Elegís película, día y cuántos van', movieVieja() ? 'Te muestro las funciones que te sirven' : cadena() === 'movie' ? 'Contamos los asientos, de a 15 funciones' : 'Contamos los asientos de cada función', 'Seguís en la web del cine')}</button>
-          <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><b>No sé qué ver</b><span class="que">Mirá todo lo que hay en ${esc(nombreCad())}, con horarios.</span>
+          <button type="button" data-wiz-quever${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">🍿</span><b>No sé qué ver</b><span class="que">Mirá todo lo que hay en ${esc(nombreCad())}, con horarios.</span>
             <span class="fig" aria-hidden="true"><span class="hs"><u></u><i>18:00</i><i class="on">20:30</i><u></u><i>19:15</i><i>22:00</i></span></span>${pas('Ves todas las películas del día', 'Tocás un horario que te sirva', 'Se abre su sala con los asientos')}</button>
-          <button type="button" data-wiz-estrenos${movies.length ? '' : ' disabled'}><b>Próximos estrenos</b><span class="que">Mirá qué anuncia ${esc(nombreCad())} y cuándo llega.</span>
+          <button type="button" data-wiz-estrenos${movies.length ? '' : ' disabled'}><span class="ico" aria-hidden="true">📅</span><b>Próximos estrenos</b><span class="que">Mirá qué anuncia ${esc(nombreCad())} y cuándo llega.</span>
             <span class="fig" aria-hidden="true">${proximosJueves().map((d) => `<span class="dia"><small>${MESES[d.getMonth()].slice(0, 3)}</small>${d.getDate()}</span>`).join('')}</span>${pas('Ves los estrenos por fecha', cadena() === 'life' ? 'Mirás el afiche y el género' : 'Leés de qué trata cada uno', 'Si ya hay entradas, ves sus funciones')}</button>
         </div>
-        ${movieVieja() ? aviso([AVISO_NUEVA]) : `<section class="wizAsientos" aria-labelledby="wizAsT"><h3 id="wizAsT">Cómo ver los mejores asientos</h3>
+        ${movieVieja() ? aviso([AVISO_NUEVA]) : `<section class="wizAsientos" aria-labelledby="wizAsT"><h3 id="wizAsT"><span aria-hidden="true">★</span> Cómo ver los mejores asientos</h3>
           <ol><li><span>En <b>Busco una película</b>, en el último paso elegí <b>Sí, contá los asientos</b>.</span></li><li><span>Mirá el <b>Ranking</b>: arriba quedan las funciones con mejores lugares.</span></li><li><span>Tocá un horario y se abre el <b>mapa de la sala</b>, con los mejores marcados.</span></li></ol>
           <div class="legend"><span><i class="s f zA"></i>Zona ideal: al centro, ni muy cerca ni muy lejos</span><span><i class="s f zA mej"></i>Las mejores</span><span><i class="s f zA rec"></i>Mejor lugar para tu grupo</span></div>
         </section>`}`;
@@ -4043,14 +4024,14 @@
     if (pasoNuevo) { wiz.pasoPintado = wiz.paso; wiz.bloqueo = Date.now() + 280; wiz.bx = wiz.px; wiz.by = wiz.py; }   // un doble toque no cae en el paso nuevo
     const m = movies.find((x) => x.id === wiz.movie);
     if (m) wiz.titulo = m.title;
-    $('wizStep').textContent = `Paso ${wiz.paso + 1} de ${PASOS.length}${OPCIONAL.has(wiz.paso) ? ' (opcional)' : ''}`;
+    $('wizStep').textContent = `Paso ${wiz.paso + 1} de ${PASOS.length}${OPCIONAL.has(wiz.paso) ? ' · opcional' : ''}`;
     $('wizTitle').innerHTML = `<span class="sr">Paso ${wiz.paso + 1} de ${PASOS.length}: </span>${esc(tituloPaso())}`;
     $('wizDots').innerHTML = PASOS.map((_, i) => `<i class="${i === wiz.paso ? 'on' : i < wiz.paso ? 'done' : ''}"></i>`).join('');
     const etRango = { hoy: 'Hoy', manana: 'Mañana', finde: 'Este finde', todas: 'Toda la semana', otra: 'Fechas elegidas' }[wiz.rango];
     $('wizResumen').innerHTML = wiz.paso === 0 ? '' : [
       m && `<button type="button" class="wchip" data-ir="0">${esc(m.title)}</button>`,
       wiz.paso > 1 && `<button type="button" class="wchip" data-ir="1">${esc(etRango)}</button>`,
-      wiz.paso > 2 && `<button type="button" class="wchip" data-ir="2">${wiz.qty} entrada${wiz.qty > 1 ? 's' : ''} en ${esc(m?.cinemas.find((c) => c.id === wiz.cinema)?.name || 'todos los complejos')}</button>`,
+      wiz.paso > 2 && `<button type="button" class="wchip" data-ir="2">${wiz.qty} entrada${wiz.qty > 1 ? 's' : ''} · ${esc(m?.cinemas.find((c) => c.id === wiz.cinema)?.name || 'Todos los complejos')}</button>`,
       wiz.paso > P_SALA && `<button type="button" class="wchip" data-ir="${P_SALA}">${esc(resumenSalaPago())}</button>`
     ].filter(Boolean).join('');
 
@@ -4061,7 +4042,7 @@
         if (!x.cinemas.length) return '';
         if (x.cinemas.length === todos.size && todos.size > 1) return 'En todos los complejos';
         const n = x.cinemas.map((c) => corto(c.name));
-        return n.length > 3 ? `${n.slice(0, 3).join(', ')} y ${n.length - 3} más` : n.join(', ');
+        return n.length > 3 ? `${n.slice(0, 3).join(' · ')} +${n.length - 3}` : n.join(' · ');
       };
       html = `<div class="seg cadena" role="group" aria-label="Cadena de cines">
           <button type="button" data-cadena="movie" aria-pressed="${cadena() === 'movie'}">Movie</button><button type="button" data-cadena="life" aria-pressed="${cadena() === 'life'}">Life</button><button type="button" data-cadena="grupo" aria-pressed="${cadena() === 'grupo'}">Grupocine</button>
@@ -4204,7 +4185,7 @@
     const life = cadena() === 'life';   // sin formas de pago
     if (!wiz.pre?.done) return life ? 'Sala: todas' : 'Sala y pago: todas';
     const t = wiz.selTipo.size || wiz.selIdioma.size ? 'algunas salas' : 'todas las salas';
-    return life ? t[0].toUpperCase() + t.slice(1) : `${t}, ${wiz.selPago.size ? `${wiz.selPago.size} forma${wiz.selPago.size === 1 ? '' : 's'} de pago` : 'cualquier forma de pago'}`;
+    return life ? t[0].toUpperCase() + t.slice(1) : `${t} · ${wiz.selPago.size ? `${wiz.selPago.size} forma${wiz.selPago.size === 1 ? '' : 's'} de pago` : 'cualquier forma de pago'}`;
   }
 
   function terminarAsistente() {
@@ -4362,9 +4343,9 @@
     { sel: '.pestanas', t: 'En cartelera o próximos estrenos', d: 'En cartelera están las películas que ya podés ir a ver. En Próximos estrenos, las que el cine anuncia, ordenadas por fecha de estreno.' },
     { sel: '#queVer', t: '¿Qué hay para ver?', d: '¿No sabés qué ver? Acá ves todas las películas de un día con sus horarios, por complejo y desde la hora que quieras. Tocá un horario y vas directo a esa función con su sala. Si hoy ya no quedan funciones, te muestra las de mañana.' },
     { sel: '#movies', t: 'O elegí la película', d: () => 'Tocá un afiche de la cartelera. Arriba podés escribir el nombre para encontrarla rápido.' + (matchMedia('(hover: hover)').matches ? ' Si dejás el mouse sobre un afiche, ves su puntaje, cuánto dura, de qué trata y en qué complejos está.' : '') },
-    { sel: '#filtros', t: 'Paso 1: Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente: buscar funciones y pasás al paso 2.' },
+    { sel: '#filtros', t: 'Paso 1 · Cuándo', d: 'Elegí el complejo, cuántos van y las fechas: Hoy, Mañana, Finde o Todas (los próximos 7 días). Tocá Siguiente: buscar funciones y pasás al paso 2.' },
     { sel: '#autoCount', up: '.opt', t: 'Mejores asientos', d: () => `Con esta casilla, al tocar Ver funciones también se cuentan los asientos libres y el mejor lugar de cada sala. ${cadena() !== 'movie' ? `En ${nombreCad()} se lee el mapa directamente, sin abrir compras.` : 'En Movie se cuentan las 15 funciones de la página: abre y cancela una compra de 1 entrada por función, de a una. No se paga nada.'}` },
-    { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2: Sala' : 'Pasos 2 y 3: Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
+    { sel: '#filtros .tabs', t: () => cadena() === 'life' ? 'Paso 2 · Sala' : 'Pasos 2 y 3 · Sala y Pago', d: () => `Después de buscar elegís tipo de sala e idioma${cadena() === 'life' ? '' : ', y en Pago tus formas de pago (con su tope de entradas)'}. Debajo de cada pestaña ves lo elegido. Al final tocá Ver funciones.` },
     { sel: '#resultsArea', t: 'Los resultados', d: 'Las funciones en el Ranking de mejores lugares (arriba las mejores, en verde), Por complejo o Por día. En cada una ves los libres, los ideales (en el centro, ni muy cerca ni muy lejos de la pantalla) y el mejor lugar para tu grupo. Los avisos van arriba, en un recuadro: si un cine no respondió, ahí está Reintentar.' },
     { sel: '#salaVacia', si: '#resultsArea', t: 'La sala', d: 'Tocá un horario y se abre su sala: el mapa con los asientos libres, la zona ideal en verde, el mejor lugar marcado y el botón Continuar para seguir en la web del cine.' },
     { sel: '#openExt', t: 'La extensión', d: () => extInstalada()
@@ -4518,7 +4499,7 @@
 
   limpiarCache();
   $('ver').textContent = 'v' + VERSION;
-  document.title += ` (v${VERSION})`;
+  document.title += ' · v' + VERSION;
   loadMovies();
 })();
 </script>
